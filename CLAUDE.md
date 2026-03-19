@@ -73,6 +73,26 @@ Peter is VERY particular about tone and lore accuracy:
 - Queries in `src/db/queries/`
 - Use `drizzle-kit push` for schema changes (not migrations in dev)
 
+## Environment Variables
+
+```env
+DATABASE_URL=postgresql://user:pass@host:5432/atrias_wiki
+# Note: .env.example incorrectly shows Sanity config — ignore it.
+# The only required env var is DATABASE_URL for PostgreSQL/Drizzle.
+```
+
+Create `.env.local` (Next.js convention) with `DATABASE_URL`. The `drizzle.config.ts` reads `.env.local` via dotenv.
+
+## Deploy
+
+Self-hosted / local for now. Run `npm run build && npm run start` for production.  
+No Vercel/Netlify config detected — this is a personal D&D group tool.
+
+## Current State
+
+Active — the wiki is a living document. 176+ entities, 7 continents, interactive map.  
+Used by Peter's Brazilian D&D group as a reference during sessions.
+
 ## Conventions
 
 - English code, but content text may be in Portuguese (it's for a Brazilian D&D group)
