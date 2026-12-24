@@ -28,6 +28,15 @@ acesso ao painel administrativo, que mantém sua autenticação atual. Atribuiç
 do último editor é registrada pelas rotas `/api/wiki/entities` e aparece nas páginas públicas.
 O teste da confirmação de senha do cadastro é `npm run test:signup-password`.
 
+### Testes locais rápidos
+
+Na raiz do projeto, após instalar as dependências, execute `node --import tsx tests/smoke.mjs`.
+O comando roda 14 testes síncronos no mesmo processo e para na primeira falha.
+Inclui validações de personagens, lugares, dados, cadastro, mapas e edição da wiki.
+Mantenha testes com banco, navegador, mocks globais ou operações assíncronas em
+processos separados. Os comandos individuais continuam disponíveis.
+
+
 ### Edição por membros
 
 Antes do rollout, aplique `supabase/migrations/20260908083000_wiki_entity_editing.sql` no
