@@ -2,6 +2,13 @@
 
 A Wikipedia-style wiki for the Átrias RPG universe, built as a surprise gift for the DM who created this world.
 
+## Lint local
+
+Use `npm run lint:local` para repetir o lint durante a edição. O ESLint compara o
+conteúdo dos arquivos com o cache em `node_modules/.cache/atrias-eslint/`.
+A primeira execução preenche o cache. Após atualizar plugins ou alterar dependências
+entre módulos, rode `npm run lint` para conferir tudo sem cache.
+
 ## Contas da mesa
 
 Em `/login`, membros podem criar uma conta com nome, sobrenome, nome público, email,
