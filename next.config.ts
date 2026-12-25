@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Only the build child of scripts/build-vercel.mjs has a separate tsc gate.
+  typescript: { ignoreBuildErrors: process.env.ATRIAS_PARALLEL_TSC === '1' },
 };
 
 export default nextConfig;
