@@ -1,5 +1,7 @@
 # Átrias Wiki — Agent Instructions
 
+@AGENTS.md
+
 > A D&D world wiki — a gift for Peter's D&D group. Every detail matters. Treat the lore with respect.
 
 Átrias is a homebrew D&D world with 176+ entities, 7 continents, and a rich narrative. The wiki is a living document of the campaign, narrated by Thaveus (an in-world chronicler).
