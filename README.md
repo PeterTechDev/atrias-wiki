@@ -272,3 +272,9 @@ See `src/db/schema.ts` for full schema details.
 ## License
 
 Private project - All rights reserved.
+
+### Cache de compilação
+
+O Next.js reutiliza o cache de disco experimental do Turbopack em builds sucessivos.
+Para investigar divergências, compare com um redeploy sem cache no Vercel.
+A verificação de tipos continua ativa em cada build.
