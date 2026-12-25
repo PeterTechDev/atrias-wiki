@@ -27,7 +27,7 @@ export const mapLocations = [
   { name: 'Norbria', coords: [2359, 2824], type: 'Reino', link: '/places/norbria', description: 'Reino central', category: 'reino' as LocationCategory },
   { name: 'Humma', coords: [2786, 3263], type: 'Reino', link: '/places/humma', description: 'Pedraluna já foi um burgo de Humma. As muralhas da vila se foram, mas Latélia Hugmore ainda guarda o título de burgo-mestra.', category: 'reino' as LocationCategory },
   { name: 'Elendel', coords: [1723, 3642], type: 'Reino', link: '/places/elendel', description: 'Depois da Ruptura, grande parte dos Eldaren se estabeleceu em Elendel. Nas cidades da fronteira, muitos meio-elfos também fizeram sua casa.', category: 'reino' as LocationCategory },
-  { name: 'Nerania', coords: [2554, 3865], type: 'Reino', link: null, description: 'Região central', category: 'reino' as LocationCategory },
+  { name: 'Nerânia', coords: [2554, 3865], type: 'Reino', link: '/places/nerania', description: 'Terra das três ordens de cavalaria. No extremo sul fica o Forte da Aliança.', category: 'reino' as LocationCategory },
   { name: 'Falandir', coords: [1724, 5003], type: 'Reino', link: '/places/falandir', description: 'Numa aldeia da fronteira de Falandir, a chuva apagou uma pira. Da madeira que ainda há pouco era brasa nasceu um broto. E o vento juntou as cinzas na forma de um homem.', category: 'reino' as LocationCategory },
   { name: 'Zarkovia', coords: [2481, 5447], type: 'Reino', link: null, description: 'Reino ao sul', category: 'reino' as LocationCategory },
   { name: 'Ardanore', coords: [2588, 6211], type: 'Reino', link: null, description: 'Reino ao extremo sul', category: 'reino' as LocationCategory },
@@ -49,19 +49,38 @@ export type MapLocation = typeof mapLocations[number] & {
 // provide world coordinates for separate buildings.
 type AtlasEntry = { aliases?: string[]; image?: string; notes?: [string, string][]; related?: string[] }
 export const atlas: Partial<Record<string, AtlasEntry>> = {
+  nerania: {
+    aliases: ['Reino de Nerânia', 'Cavaleiros de Nerânia'],
+    related: ['forte-da-alianca', 'balsa-longa'],
+    notes: [
+      ['Ordem do Cálice', 'Reunia os sábios e estrategistas da cavalaria.'],
+      ['Ordem da Manopla', 'Reunia os cavaleiros que se destacavam em combate.'],
+      ['Ordem da Rosa', 'Seus cavaleiros tinham a honra como guia.'],
+    ],
+  },
+  'abrigo-de-solaria': {
+    aliases: ['Solária', 'Colinas do Serpeio'],
+    related: ['vigilia-de-akos'],
+    notes: [
+      ['Leão Vermelho', 'Na taverna de Thorne, Idris Rucandel costumava trocar histórias com os vizinhos.'],
+      ['Sândalo Dourado', 'Abigail mantém aqui seu herbário e fornece ervas a mercadores de passagem.'],
+      ['Biblioteca de Solária', 'Quem procura uma resposta nos livros recorre a Isadora, a bibliotecária da vila.'],
+    ],
+  },
   'pengram': {"related": ["calygraph", "balsa-longa", "kanoa"], "aliases": ["SPEAR"], "notes": [["Pináculo de Meandor", "Filial da S.P.E.A.R., a Sociedade Protetora de Estudos Arqueológicos e Relíquias."], ["A Lareira Desgastada", "Uma taverna de fachada de madeira no vale."]]},
-  'balsa-longa': {"related": ["pengram", "kanoa", "calygraph"], "aliases": ["Balsalonga"]},
+  'balsa-longa': {"related": ["pengram", "kanoa", "calygraph", "nerania"], "aliases": ["Balsalonga"]},
   'kanoa': {"related": ["ilhas-sekati", "balsa-longa"], "notes": [["Sereia e Tridente", "Taverna de dois andares junto ao porto."], ["Estaleiro de Ahnon", "Casco de Sangue dirige a construção e o conserto de barcos."], ["Templo de Ondine", "Pescadores pedem proteção antes de partir."]]},
   'calygraph': {"related": ["balsa-longa", "pengram"], "notes": [["Grande biblioteca", "Os tomos de Pengram dão passagem até a ilha."]]},
   'ilhas-sekati': {"related": ["kanoa"], "aliases": ["Ilha Sekati"]},
-  'forte-da-alianca': {"aliases": ["Protetorado de Vellenor"]},
+  'forte-da-alianca': { related: ['nerania'], aliases: ['Protetorado de Vellenor'], notes: [['Kael Veynor', 'Agente do Protetorado a serviço no forte.']] },
   'skelligard': {"related": ["vedren", "horundarfell", "brynor", "khal-guldur"], "aliases": ["Skelligard", "Estreito de Razmus"]},
   'horundarfell': {"related": ["brynor", "vedren", "skelligard"], "aliases": ["Horundarfel"], "notes": [["Rio Syrnec", "Referência na região entre Horundarfell e Brynor."]]},
   'brynor': {"related": ["skelligard", "horundarfell"]},
   'vedren': {"related": ["horundarfell", "brynor", "skelligard"]},
   'vigilia-de-akos': {
     image: 'akos',
-    related: ['mortalha'],
+    aliases: ['Patrulheiros de Akos', 'Patrulheiros da Vigília de Akos'],
+    related: ['mortalha', 'abrigo-de-solaria'],
     notes: [
       ['Estalagem da Lua Crescente', 'Na estalagem de Grombard Pedravermelha, os viajantes trocam histórias à mesa, entre a sopa de cogumelos e o ensopado de javali.'],
       ['Companhia de Comércio Augustine', 'Lorian Augustine dirige a filial e acompanha a compra e a venda de mercadorias locais e importadas.'],
