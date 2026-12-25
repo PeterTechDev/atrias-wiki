@@ -1,17 +1,25 @@
-import { createNeonAuth } from '@neon/auth/next/server'
+import { betterAuth } from 'better-auth'
+import { headers } from 'next/headers'
+import { db } from '@/db'
 import { neonMode } from './neonMode'
+import { wikiAccountOptions } from './wikiAccountOptions'
+
+function createWikiAuth() {
+  const secret = process.env.BETTER_AUTH_SECRET
+  const baseURL = process.env.BETTER_AUTH_URL
+  if (!neonMode || !secret || !baseURL) throw new Error('Wiki authentication not configured')
+  return betterAuth({ ...wikiAccountOptions, database: db.$client, secret, baseURL })
+}
+
+let instance: ReturnType<typeof createWikiAuth> | undefined
 
 export function neonAuth() {
-  const baseUrl = process.env.NEON_AUTH_BASE_URL
-  const secret = process.env.NEON_AUTH_COOKIE_SECRET
-  if (!neonMode || !baseUrl || !secret) throw new Error('Neon Auth not configured')
-  return createNeonAuth({ baseUrl, cookies: { secret } })
+  return instance ??= createWikiAuth()
 }
 
 export async function neonUser() {
-  const { data, error } = await neonAuth().getSession()
-  if (error) throw new Error('Neon Auth unavailable')
-  return data?.user ?? null
+  const session = await neonAuth().api.getSession({ headers: await headers() })
+  return session?.user ?? null
 }
 
 export function sameOrigin(req: Request) {

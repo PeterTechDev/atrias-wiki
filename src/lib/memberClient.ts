@@ -28,7 +28,7 @@ export async function memberHeaders(expectedId?: string): Promise<Record<string,
 }
 
 export async function neonClient() {
-  const { createAuthClient } = await import('@neon/auth/next')
+  const { createAuthClient } = await import('better-auth/client')
   return createAuthClient()
 }
 
