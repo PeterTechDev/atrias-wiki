@@ -13,7 +13,8 @@ export default async function boundedReads() {
       if (result.output.length <= maxChars) return
       const prefix = result.output.slice(0, maxChars)
       const boundary = prefix.lastIndexOf('\n')
-      const excerpt = boundary > 0 ? prefix.slice(0, boundary) : prefix
+      const full = prefix.slice(0, Math.max(0, boundary))
+      const excerpt = /^\s*\d+:/m.test(full) ? full : prefix
       const lines = [...excerpt.matchAll(/^\s*(\d+):/gm)]
       const next = lines.length ? Number(lines.at(-1)[1]) + 1 : args.offset ?? 1
       result.output = excerpt + '\n[Read clipped. Request a smaller range with offset=' + next + ' and limit.]'
