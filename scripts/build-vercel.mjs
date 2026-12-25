@@ -1,21 +1,25 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 const next = require.resolve('next/dist/bin/next')
-const tsc = require.resolve('typescript/bin/tsc')
+// Keep Next's JS compiler API and the local tsc shim on TypeScript 5.
+const native = 'node_modules/@typescript/typescript-linux-x64/lib/tsc'
+const useNative = process.platform === 'linux' && process.arch === 'x64' && existsSync(native)
+const tsc = useNative ? [native] : [process.execPath, require.resolve('typescript/bin/tsc')]
+const cache = useNative ? 'native' : 'parallel'
 
-async function run(label, args, env = process.env) {
+async function run(label, [command, ...args], env = process.env) {
   console.time(label)
-  const child = spawn(process.execPath, args, { stdio: 'inherit', env })
+  const child = spawn(command, args, { stdio: 'inherit', env })
   const [code, signal] = await once(child, 'exit')
   console.timeEnd(label)
   if (code !== 0) throw new Error(`${label} failed (${signal ?? code})`)
 }
 
-await run('Route types', [next, 'typegen'])
+await run('Route types', [process.execPath, next, 'typegen'])
 // next build clears .next/types. Keep relative route imports at the same depth.
 rmSync('.typecheck', { recursive: true, force: true })
 mkdirSync('.typecheck')
@@ -33,8 +37,10 @@ writeFileSync('.typecheck/tsconfig.json', JSON.stringify({
 
 // Let both children finish so a failed check cannot leave a detached build.
 const results = await Promise.allSettled([
-  run('TypeScript', [tsc, '-p', '.typecheck', '--noEmit', '--tsBuildInfoFile', '.next/cache/parallel.tsbuildinfo']),
-  run('Next build', [next, 'build'], { ...process.env, ATRIAS_PARALLEL_TSC: '1' }),
+  run(useNative ? 'Native TypeScript' : 'TypeScript', [
+    ...tsc, '-p', '.typecheck', '--noEmit', '--tsBuildInfoFile', `.next/cache/${cache}.tsbuildinfo`,
+  ]),
+  run('Next build', [process.execPath, next, 'build'], { ...process.env, ATRIAS_PARALLEL_TSC: '1' }),
 ])
 for (const result of results) {
   if (result.status === 'rejected') {
