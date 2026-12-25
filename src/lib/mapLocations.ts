@@ -1,6 +1,7 @@
 export type LocationCategory = 'local' | 'reino'
 
 export const mapLocations = [
+  { name: 'Burgo de Handoar', coords: [2029, 3732], type: 'Burgo', link: '/places/burgo-de-handoar', description: 'A noroeste das planícies de Noan, Cohlen voltou a este burgo para pedir conselho ao cavaleiro Ravier.', category: 'local' as LocationCategory },
   { name: 'Sol Manso', coords: [3015, 3345], type: 'Vila', link: '/places/sol-manso', description: 'Na Floresta de Galendale, pontes suspensas ligam as casas entre as árvores.', category: 'local' as LocationCategory },
   { name: 'Noan', coords: [2375, 3975], type: 'Cidade', link: '/places/noan', description: 'Cidade de Godfric Wolvenhart, entre as planícies de Noan e o lago Artarian.', category: 'local' as LocationCategory },
   { name: 'Velyhem', coords: [2908, 4174], type: 'Cidade', link: '/places/velyhem', description: 'Da sede do Consórcio Mercante Doran partem suprimentos para o sul de Nerânia.', category: 'local' as LocationCategory },
@@ -60,7 +61,15 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
       ['Descanso Fortuno', 'A escadaria da estalagem dá voltas no tronco de um carvalho.'],
     ],
   },
-  noan: { related: ['nerania', 'velyhem'], aliases: ['Planícies de Noan', 'Lago Artarian'] },
+  'burgo-de-handoar': { related: ['noan'], aliases: ['Handoar', 'Ravier', 'Cohlen'] },
+  noan: {
+    related: ['nerania', 'velyhem', 'burgo-de-handoar', 'abrigo-de-solaria'],
+    aliases: ['Planícies de Noan', 'Lago Artarian'],
+    notes: [
+      ['Garanhões Reais', 'A equipe representa Noan nas partidas de Paragon.'],
+      ['Comércio com Solária', 'Os condados de Noan compram ferro e prata da Companhia Roccia.'],
+    ],
+  },
   velyhem: { related: ['nerania', 'noan'], aliases: ['Consórcio Mercante Doran'] },
   'porto-leal': { related: ['nerania'], aliases: ['Baía dos Reis'] },
   valtriunfo: { related: ['abrigo-de-solaria'], aliases: ['Rio Sollan'] },
@@ -75,9 +84,10 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
   },
   'abrigo-de-solaria': {
     aliases: ['Solária', 'Colinas do Serpeio'],
-    related: ['vigilia-de-akos', 'valtriunfo'],
+    related: ['vigilia-de-akos', 'valtriunfo', 'noan'],
     notes: [
       ['Rio Sollan', 'O rio passa por Valtriunfo e segue pelas Colinas do Serpeio, a leste da vila.'],
+      ['Companhia Roccia', 'Gwendolyn dirige a extração e a venda de minério nas montanhas de Solária.'],
       ['Leão Vermelho', 'Na taverna de Thorne, Idris Rucandel costumava trocar histórias com os vizinhos.'],
       ['Sândalo Dourado', 'Abigail mantém aqui seu herbário e fornece ervas a mercadores de passagem.'],
       ['Biblioteca de Solária', 'Quem procura uma resposta nos livros recorre a Isadora, a bibliotecária da vila.'],
