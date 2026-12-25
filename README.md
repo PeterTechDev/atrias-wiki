@@ -124,6 +124,15 @@ posts nem as permissões existentes.
 - **Styling**: Tailwind CSS
 - **Deployment**: Vercel
 
+### Waiting for Vercel
+
+After pushing, run `node scripts/wait-for-vercel.mjs` with GitHub CLI signed in.
+It checks the Vercel commit status for local HEAD immediately, then every five
+seconds for up to two minutes. Pass a commit SHA to check a different pushed
+revision, for example `node scripts/wait-for-vercel.mjs 55c1965`.
+Only a successful Vercel status exits with zero. A timeout means the result is
+unknown. The helper does not deploy anything or verify the live URL.
+
 ## Getting Started
 
 ### Prerequisites
