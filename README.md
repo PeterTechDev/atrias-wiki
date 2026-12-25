@@ -124,6 +124,16 @@ posts nem as permissões existentes.
 - **Styling**: Tailwind CSS
 - **Deployment**: Vercel
 
+### Deploys sem alterações na aplicação
+
+O Vercel pode cancelar o build se, desde o último deploy bem-sucedido da
+mesma branch, só mudaram `README.md`, `tests/smoke.mjs` ou
+`scripts/wait-for-vercel.mjs`. Nesse caso não há nova URL para validar.
+O GitHub pode indicar sucesso com a descrição `Canceled by Ignored Build Step`.
+Confira o log do deploy antes de interpretar o resultado do script de espera. O primeiro deploy da branch sempre executa o build.
+Para aplicar mudanças externas, como variáveis de ambiente, use Redeploy
+no painel do Vercel e desative a verificação de build ignorado.
+
 ### Waiting for Vercel
 
 After pushing, run `node scripts/wait-for-vercel.mjs` with GitHub CLI signed in.
@@ -272,13 +282,3 @@ See `src/db/schema.ts` for full schema details.
 ## License
 
 Private project - All rights reserved.
-
-### Deploys sem alterações na aplicação
-
-O Vercel pode cancelar o build se, desde o último deploy bem-sucedido da
-mesma branch, só mudaram `README.md`, `tests/smoke.mjs` ou
-`scripts/wait-for-vercel.mjs`. Nesse caso não há nova URL para validar.
-Confira o motivo no log do deploy antes de interpretar o resultado do
-script de espera. O primeiro deploy da branch sempre executa o build.
-Para aplicar mudanças externas, como variáveis de ambiente, use Redeploy
-no painel do Vercel e desative a verificação de build ignorado.
