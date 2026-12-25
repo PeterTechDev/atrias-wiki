@@ -14,7 +14,13 @@ poc-output/
 *.pdf
 
 # Local env
-.env.local
+.env*
+.atrias-cache/
+.playwright-mcp/
+.git
+.codex/
+.impeccable/
+node_modules/
 
 # Docs (not needed for deployment)
 docs/
