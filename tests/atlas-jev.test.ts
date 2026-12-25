@@ -8,6 +8,9 @@ for(const m of locations){
   for(const target of atlas[m.id]?.related??[])assert(ids.has(target)&&target!==m.id)
 }
 for(const [query,expected] of [
+  ['Sol Manso','sol-manso'],['Floresta de Galendale','sol-manso'],['Bromm','sol-manso'],
+  ['Noan','noan'],['Lago Artarian','noan'],['Velyhem','velyhem'],['Consorcio Mercante Doran','velyhem'],
+  ['Porto Leal','porto-leal'],['Baia dos Reis','porto-leal'],['Rio Sollan','valtriunfo'],
   ['Nerania','nerania'],['Ordem da Manopla','nerania'],['Cavaleiros de Nerânia','nerania'],
   ['Kael Veynor','forte-da-alianca'],['Leao Vermelho','abrigo-de-solaria'],
   ['Sandalo Dourado','abrigo-de-solaria'],['Patrulheiros de Akos','vigilia-de-akos'],
@@ -21,4 +24,4 @@ for(const [query,expected] of [
  const ranked=locations.map(m=>({id:m.id,rank:mapSearchRank(m,query)})).filter(r=>r.rank).sort((a,b)=>b.rank-a.rank)
  assert.equal(ranked[0]?.id,expected,query)
 }
-console.log('Atlas OK',locations.length,'marcadores, 26 buscas')
+console.log('Atlas OK',locations.length,'marcadores, 36 buscas')

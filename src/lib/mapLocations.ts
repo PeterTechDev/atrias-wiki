@@ -1,6 +1,10 @@
 export type LocationCategory = 'local' | 'reino'
 
 export const mapLocations = [
+  { name: 'Sol Manso', coords: [3015, 3345], type: 'Vila', link: '/places/sol-manso', description: 'Na Floresta de Galendale, pontes suspensas ligam as casas entre as árvores.', category: 'local' as LocationCategory },
+  { name: 'Noan', coords: [2375, 3975], type: 'Cidade', link: '/places/noan', description: 'Cidade de Godfric Wolvenhart, entre as planícies de Noan e o lago Artarian.', category: 'local' as LocationCategory },
+  { name: 'Velyhem', coords: [2908, 4174], type: 'Cidade', link: '/places/velyhem', description: 'Da sede do Consórcio Mercante Doran partem suprimentos para o sul de Nerânia.', category: 'local' as LocationCategory },
+  { name: 'Porto Leal', coords: [3157, 3728], type: 'Cidade', link: '/places/porto-leal', description: 'Porto de Nerânia na costa da Baía dos Reis.', category: 'local' as LocationCategory },
   // Key locations (Solária region)
   { name: 'Abrigo de Solária', coords: [2426, 4851], type: 'Vila', link: '/places/abrigo-de-solaria', description: 'Uma vila acolhedora nas Colinas do Serpeio', category: 'local' as LocationCategory },
   { name: 'Vigília de Akos', coords: [2812, 4630], type: 'Entreposto', link: '/places/vigilia-de-akos', description: 'A mata esconde as muralhas de madeira da Vigília. Foi ali, no coração da Mortalha, que o cavaleiro Akos fundou o entreposto para proteger quem atravessa a floresta.', category: 'local' as LocationCategory },
@@ -8,7 +12,7 @@ export const mapLocations = [
   { name: 'A Mortalha', coords: [2768, 4689], type: 'Floresta', link: '/places/mortalha', description: 'Floresta da Mortalha Negra — densa e cheia de mistérios', category: 'local' as LocationCategory },
   { name: 'Portão do Vale', coords: [2899, 4930], type: 'Fortaleza', link: null, description: 'Passagem fortificada ao sul da Mortalha', category: 'local' as LocationCategory },
   { name: 'Forte da Aliança', coords: [2686, 5048], type: 'Fortaleza', link: '/places/forte-da-alianca', description: 'Posto do Protetorado de Vellenor no extremo sul de Nerânia.', category: 'local' as LocationCategory },
-  { name: 'Valtriunfo', coords: [2470, 4578], type: 'Cidade', link: null, description: 'Cidade ao norte, próxima à Grande Fonte de Aurun', category: 'local' as LocationCategory },
+  { name: 'Valtriunfo', coords: [2470, 4578], type: 'Cidade', link: '/places/valtriunfo', description: 'Cidade junto ao rio Sollan, ao norte do Abrigo de Solária.', category: 'local' as LocationCategory },
   // Centers of the symbols (or the ice field label) on public/world-map.jpg, 8192 × 7842.
   { name: 'Pedraluna', coords: [2465, 3382], type: 'Vila', link: '/places/pedraluna', description: 'Quem segue a estrada junto ao rio Gawain encontra Pedraluna à beira do lago. Entre as casas, os moradores guardaram espaço para árvores de sombra larga e arbustos carregados de fruta.', category: 'local' as LocationCategory },
   { name: "Khal'Guldur", coords: [3915, 1344], type: 'Salões anões', link: '/places/khal-guldur', description: 'O martelar das forjas se ouvia por todo o norte de Skeld. Daí o nome de Salões do Trovão. Quando Nidhogg despertou nas profundezas, os sobreviventes selaram as passagens de seu antigo lar.', category: 'local' as LocationCategory },
@@ -49,9 +53,20 @@ export type MapLocation = typeof mapLocations[number] & {
 // provide world coordinates for separate buildings.
 type AtlasEntry = { aliases?: string[]; image?: string; notes?: [string, string][]; related?: string[] }
 export const atlas: Partial<Record<string, AtlasEntry>> = {
+  'sol-manso': {
+    aliases: ['Floresta de Galendale'],
+    notes: [
+      ['Bromm, o ferreiro', 'A oficina fica entre as árvores, perto do riacho.'],
+      ['Descanso Fortuno', 'A escadaria da estalagem dá voltas no tronco de um carvalho.'],
+    ],
+  },
+  noan: { related: ['nerania', 'velyhem'], aliases: ['Planícies de Noan', 'Lago Artarian'] },
+  velyhem: { related: ['nerania', 'noan'], aliases: ['Consórcio Mercante Doran'] },
+  'porto-leal': { related: ['nerania'], aliases: ['Baía dos Reis'] },
+  valtriunfo: { related: ['abrigo-de-solaria'], aliases: ['Rio Sollan'] },
   nerania: {
     aliases: ['Reino de Nerânia', 'Cavaleiros de Nerânia'],
-    related: ['forte-da-alianca', 'balsa-longa'],
+    related: ['noan', 'velyhem', 'porto-leal', 'forte-da-alianca', 'balsa-longa'],
     notes: [
       ['Ordem do Cálice', 'Reunia os sábios e estrategistas da cavalaria.'],
       ['Ordem da Manopla', 'Reunia os cavaleiros que se destacavam em combate.'],
@@ -60,8 +75,9 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
   },
   'abrigo-de-solaria': {
     aliases: ['Solária', 'Colinas do Serpeio'],
-    related: ['vigilia-de-akos'],
+    related: ['vigilia-de-akos', 'valtriunfo'],
     notes: [
+      ['Rio Sollan', 'O rio passa por Valtriunfo e segue pelas Colinas do Serpeio, a leste da vila.'],
       ['Leão Vermelho', 'Na taverna de Thorne, Idris Rucandel costumava trocar histórias com os vizinhos.'],
       ['Sândalo Dourado', 'Abigail mantém aqui seu herbário e fornece ervas a mercadores de passagem.'],
       ['Biblioteca de Solária', 'Quem procura uma resposta nos livros recorre a Isadora, a bibliotecária da vila.'],
