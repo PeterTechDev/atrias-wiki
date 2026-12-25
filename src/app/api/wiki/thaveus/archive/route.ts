@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     return reply({ error:'Confira a campanha e a pergunta.' },400)
   try {
     const vector = await queryVector(question)
-    return reply(await consult(db.$client, { campaign: body.campaign, dm:true }, question, vector))
+    return reply(await consult(db.$client, { campaign: body.campaign, dm:true, includeWorld:body.includeWorld === "on" }, question, vector))
   } catch {
     return reply({ error:'Acervo temporariamente indisponível.' },503)
   }

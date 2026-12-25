@@ -16,8 +16,8 @@ function comparison(question:string) {
 const filter = `metadata->>'owner'='atrias-acervo' AND metadata->>'visibility'='dm'
   AND metadata->>'campaign'=$1 AND metadata->>'kind' IN ('text','ocr')`
 const columns = 'id, title, content, metadata'
-export type Scope = { dm: boolean, campaign: string }
-export async function candidates(db: Database, scope: Scope, question: string, vector?: string, vectorOnly = false) {
+export type Scope = { dm: boolean, campaign: string, includeWorld?: boolean }
+export async function candidates(db: Database, scope: Scope, question: string, vector?: string, vectorOnly = false): Promise<Hit[]> {
   const terms = words(question)
   if (!scope.dm || !campaigns.includes(scope.campaign) || !terms.length || question.length > 500) return []
   const ranked: Hit[][] = []
@@ -221,9 +221,30 @@ function passages(hits:Hit[],question:string) {
 }
 
 export async function consult(db: Database, scope: Scope, question: string, vector?: string) {
+  // Each collection keeps its own ranking and evidence checks. Never blend two campaigns.
+  if (scope.dm && scope.includeWorld && campaigns.includes(scope.campaign) && scope.campaign !== 'mundo') {
+    const [primary, world] = await Promise.all([scope.campaign, 'mundo'].map(campaign =>
+      consultOne(db, { dm:true, campaign }, question, vector)))
+    const sources = [...primary.sources, ...world.sources]
+    const links = [...new Map([...primary.links,...world.links].map(link => [link.slug,link])).values()]
+    const review = [...primary.review, ...world.review.map(note => 'Mundo de Átrias · ' + note.replace(/fontes (\d+) e (\d+)/g,
+      (_, a, b) => 'fontes '+(Number(a)+primary.sources.length)+' e '+(Number(b)+primary.sources.length)))]
+    if (sources.length && (!primary.sources.length || !world.sources.length))
+      review.push(!primary.sources.length ? 'Só encontrei evidência em Mundo de Átrias.' : 'Não encontrei evidência adicional em Mundo de Átrias.')
+    const modes = [primary.mode, world.mode]
+    const mode = modes.includes('fallback') ? 'fallback' : modes.includes('jev') ? 'jev' : 'local'
+    return { sources, links, review, mode, reply:primary.sources.length ? primary.reply : world.reply }
+  }
+  return consultOne(db, scope, question, vector)
+}
+
+async function consultOne(db: Database, scope: Scope, question: string, vector?: string) {
   const hits = await candidates(db, scope, question, vector)
   const ranking = await rerank(db, hits, question, 'dm:'+scope.campaign)
-  const sources = evidence(ranking.hits, question)
+  const sources = evidence(ranking.hits, question).map(source => ({
+    ...source,
+    campaign: hits.find(h => h.metadata.path === source.document && h.metadata.index + 1 === source.chunk)?.metadata.campaign
+  }))
   const links: {name:string,slug:string}[] = []
   const review: string[] = []
   if (sources.length && (comparison(question)||/^quem\b.* e quem\b/i.test(question))) {

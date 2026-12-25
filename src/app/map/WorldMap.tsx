@@ -10,7 +10,7 @@ import Link from 'next/link'
 import { Icon } from '@iconify/react'
 import type { Map as LeafletMap } from 'leaflet'
 import type { MapLocation, LocationCategory } from '@/lib/mapLocations'
-import { atlas, matchesMapSearch } from '@/lib/mapLocations'
+import { atlas, mapSearchRank } from '@/lib/mapLocations'
 // Leaflet 1.9 requires its stylesheet before the map is created. Importing the
 // package CSS (Next.js external stylesheet) avoids a runtime CDN link that can
 // still be missing when L.map() runs.
@@ -19,7 +19,15 @@ import 'leaflet/dist/leaflet.css'
 // Map markers for known locations
 // coords: [x, y] where x=horizontal from left, y=from TOP of image
 // Leaflet uses [lat,lng]=[y,x] with y flipped (imageHeight - y)
+const IMAGE_WIDTH = 8192
 const IMAGE_HEIGHT = 7842
+
+function rememberPlace(id?: string) {
+  const url = new URL(window.location.href)
+  if (id) url.searchParams.set('place', id)
+  else url.searchParams.delete('place')
+  if (url.href !== window.location.href) window.history.pushState(null, '', url)
+}
 
 export default function WorldMap({ locations, initialPlace }: { locations: MapLocation[]; initialPlace?: string }) {
   const mapContainer = useRef<HTMLDivElement>(null)
@@ -37,11 +45,12 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
 
   const guide = selectedLocation ? atlas[selectedLocation.id] : undefined
   // Filter locations based on search and category
-  const filteredLocations = locations.filter(loc => {
-    const matchesSearch = !searchQuery || matchesMapSearch(loc, searchQuery)
-    const matchesCategory = !activeCategory || loc.category === activeCategory || searchQuery !== ''
-    return matchesSearch && matchesCategory
-  })
+  const filteredLocations = locations
+    .filter(loc => searchQuery || !activeCategory || loc.category === activeCategory)
+    .map(loc => ({ loc, rank: mapSearchRank(loc, searchQuery) }))
+    .filter(item => item.rank > 0)
+    .sort((a, b) => b.rank - a.rank)
+    .map(item => item.loc)
 
   // Expand relevant sections when filtering changes
   useEffect(() => {
@@ -133,7 +142,11 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
           title: loc.name,
         })
           .addTo(map)
-          .on('click', () => setSelectedLocation(loc))
+          .on('click', () => {
+            rememberPlace(loc.id)
+            setSelectedLocation(loc)
+            setActiveCategory(loc.category)
+          })
 
         marker.bindPopup(`
           <div class="map-popup">
@@ -144,8 +157,9 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
       })
 
       mapRef.current = map
-      const requested = locations.find(location => location.pages.some(page => page.slug === initialPlace))
-        ?? locations.find(location => location.id === initialPlace)
+      const targetId = new URL(window.location.href).searchParams.get('place') ?? initialPlace
+      const requested = locations.find(location => location.pages.some(page => page.slug === targetId))
+        ?? locations.find(location => location.id === targetId)
       if (requested) {
         map.setView([IMAGE_HEIGHT - requested.coords[1], requested.coords[0]], requested.category === 'reino' ? -0.5 : 0.5)
         setSelectedLocation(requested)
@@ -167,13 +181,37 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
     }
   }, [locations, initialPlace])
 
+  useEffect(() => {
+    const restore = () => {
+      const id = new URL(window.location.href).searchParams.get('place')
+      const loc = locations.find(m => m.id === id || m.pages.some(page => page.slug === id))
+      setSelectedLocation(loc ?? null)
+      setShowMobileLocations(false)
+      if (loc) {
+        setActiveCategory(loc.category)
+        mapRef.current?.setView([IMAGE_HEIGHT - loc.coords[1], loc.coords[0]], loc.category === 'reino' ? -0.5 : 0.5)
+      } else mapRef.current?.fitBounds([[0, 0], [IMAGE_HEIGHT, IMAGE_WIDTH]])
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [locations])
+
+  const closePlace = () => {
+    rememberPlace()
+    setSelectedLocation(null)
+    mapRef.current?.closePopup()
+  }
+
   const flyToLocation = (loc: typeof locations[0]) => {
     if (mapRef.current) {
       // Toggle: clicking same location deselects
       if (selectedLocation?.name === loc.name) {
-        setSelectedLocation(null)
+        closePlace()
         return
       }
+      rememberPlace(loc.id)
+      setActiveCategory(loc.category)
+      mapRef.current.closePopup()
       const zoom = loc.category === 'reino' ? -0.5 : 0.5
       mapRef.current.flyTo([IMAGE_HEIGHT - loc.coords[1], loc.coords[0]], zoom, {
         duration: 1,
@@ -345,7 +383,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
           {selectedLocation && (
             <div key={selectedLocation.id} className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 max-h-[45dvh] md:max-h-[60dvh] overflow-y-auto overscroll-contain bg-[#0d1f35]/95 backdrop-blur border border-amber-900/50 rounded-lg p-4 z-[1000]">
               <button 
-                aria-label="Fechar informações do lugar" onClick={() => setSelectedLocation(null)}
+                aria-label="Fechar informações do lugar" onClick={closePlace}
                 className="absolute top-1 right-1 flex h-11 w-11 items-center justify-center text-2xl text-slate-300 hover:text-white"
               >
                 <span aria-hidden="true">×</span>
@@ -401,7 +439,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
               <span aria-hidden="true" className="text-2xl">−</span>
             </button>
             <button
-              onClick={() => mapRef.current?.fitBounds([[0, 0], [7842, 8192]])}
+              onClick={() => { closePlace(); mapRef.current?.fitBounds([[0, 0], [IMAGE_HEIGHT, IMAGE_WIDTH]]) }}
               className="w-11 h-11 bg-[#0d1f35]/90 border border-amber-900/50 rounded-lg flex items-center justify-center text-amber-400 hover:bg-amber-600/20 transition-colors"
               title="Ver mapa completo"
             >

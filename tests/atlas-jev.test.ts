@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+import {atlas,mapLocations,mapSearchRank} from '../src/lib/mapLocations'
+const locations=mapLocations.map(m=>({...m,pages:[]}))
+const ids=new Set(locations.map(m=>m.id))
+assert.equal(ids.size,locations.length)
+for(const m of locations){
+  assert(m.coords[0]>=0&&m.coords[0]<8192&&m.coords[1]>=0&&m.coords[1]<7842)
+  for(const target of atlas[m.id]?.related??[])assert(ids.has(target)&&target!==m.id)
+}
+for(const [query,expected] of [
+  ['Kanoa','kanoa'],['balsalonga','balsa-longa'],['Balsa Longa','balsa-longa'],
+  ['Calygraph','calygraph'],['Ilha Sekati','ilhas-sekati'],['Horundarfell','horundarfell'],
+  ['SPEAR','pengram'],['S.P.E.A.R.','pengram'],['Sereia e Tridente','kanoa'],
+  ['Pinaculo de Meandor','pengram'],['Forte da Alianca','forte-da-alianca'],
+  ['Brynor','brynor'],['Vedren','vedren'],['Skelligard','skelligard'],['Khal’Guldur','khal-guldur'],
+  ['Ahnon','kanoa'],['Ondine','kanoa'],['zezzyzz',undefined],['...',undefined],
+] as const){
+ const ranked=locations.map(m=>({id:m.id,rank:mapSearchRank(m,query)})).filter(r=>r.rank).sort((a,b)=>b.rank-a.rank)
+ assert.equal(ranked[0]?.id,expected,query)
+}
+console.log('Atlas OK',locations.length,'marcadores, 19 buscas')
