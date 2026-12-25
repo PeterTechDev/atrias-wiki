@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { User } from '@supabase/supabase-js'
+import { neonMode } from '@/lib/neonMode'
+import { type Member as User, neonClient, saveProfile, uploadMedia } from '@/lib/memberClient'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft, Check, Upload, LockKeyhole } from 'lucide-react'
@@ -47,7 +48,7 @@ function ProfileFields({ user, children }: { user?: User; children?: React.React
         </label>)}
       </div>
       {user?.user_metadata.avatar?.startsWith('https://') && <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded px-2 has-focus-visible:outline-2 has-focus-visible:outline-amber-300">
-        <input type="radio" name="avatar" value={user.user_metadata.avatar} checked={!photo && avatar === user.user_metadata.avatar} onChange={() => { clearPhoto(); setAvatar(user.user_metadata.avatar) }} className="accent-amber-300" />
+        <input type="radio" name="avatar" value={user.user_metadata.avatar} checked={!photo && avatar === user.user_metadata.avatar} onChange={() => { clearPhoto(); setAvatar(user.user_metadata.avatar ?? 'mage') }} className="accent-amber-300" />
         <span aria-hidden="true"><Avatar value={user.user_metadata.avatar} /></span><span className="text-sm">Manter foto atual</span>
       </label>}
       {user ? <div className="mt-5">
@@ -149,6 +150,31 @@ export default function LoginPage() {
           setError('Preencha nome, sobrenome e um nome de exibição com pelo menos 2 caracteres.')
           return
         }
+        if (neonMode) {
+          let id = user?.id
+          if (!id) {
+            const { data, error } = await (await neonClient()).signUp.email({
+              email, password, name: profile.display_name,
+            })
+            if (error) throw error
+            id = data.user.id
+          }
+          const file = data.get('photo')
+          if (file instanceof File && file.size) {
+            const issue = profilePhotoError(file)
+            if (issue) { setError(issue); return }
+            profile.avatar = await uploadMedia(file, 'avatars')
+          }
+          try {
+            await saveProfile(id, profile)
+          } catch {
+            setError(user ? 'Não foi possível salvar o perfil. Tente novamente.' :
+              'Conta criada. Recarregue a página para concluir o perfil.')
+            return
+          }
+          window.location.assign(user ? '/login' : nextPath)
+          return
+        }
         if (user) {
           const file = data.get('photo')
           let uploadedPath: string | null = null
@@ -186,6 +212,12 @@ export default function LoginPage() {
           form.reset()
         }
       } else {
+        if (neonMode) {
+          const { error } = await (await neonClient()).signIn.email({ email, password })
+          if (error) throw error
+          window.location.assign(nextPath)
+          return
+        }
         const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
         await syncWikiSession(data.session)

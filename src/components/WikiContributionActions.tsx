@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Icon } from '@iconify/react'
 import { useAuth } from '@/components/AuthProvider'
 import { useRef, useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { memberHeaders } from '@/lib/memberClient'
 
 export function WikiContributionActions({ collection, slug, entityId, enabled = true, subtle = false }: { collection: string; slug?: string; entityId?: string; enabled?: boolean; subtle?: boolean }) {
   const { user, loading } = useAuth()
@@ -18,8 +18,7 @@ export function WikiContributionActions({ collection, slug, entityId, enabled = 
     setBusy(true)
     setMessage('')
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      const response = await fetch(`/api/wiki/entities/${entityId}/archive`, { method: 'POST', headers: { Authorization: `Bearer ${session?.access_token ?? ''}` } })
+      const response = await fetch(`/api/wiki/entities/${entityId}/archive`, { method: 'POST', headers: await memberHeaders(user?.id) })
       if (!response.ok) setMessage((await response.json()).error || 'Não foi possível arquivar.')
       else { setMessage('Página arquivada.'); window.location.assign('/wiki/archived') }
     } catch {

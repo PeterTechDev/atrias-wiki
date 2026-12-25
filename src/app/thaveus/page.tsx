@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react'
 import Link from 'next/link'
 import {useAuth} from '@/components/AuthProvider'
 import {ThaveusArchive} from '@/components/ThaveusArchive'
-import {supabase} from '@/lib/supabase'
+import { memberHeaders } from '@/lib/memberClient'
 import styles from './archive.module.css'
 
 export default function Archive(){
@@ -13,9 +13,7 @@ export default function Archive(){
     if(!user)return
     const controller=new AbortController()
     async function check(){
-      const token=(await supabase.auth.getSession()).data.session?.access_token
-      if(!token)throw Error()
-      const res=await fetch('/api/wiki/thaveus/archive',{headers:{Authorization:'Bearer '+token},signal:controller.signal,cache:'no-store'})
+      const res=await fetch('/api/wiki/thaveus/archive',{headers:await memberHeaders(user?.id),signal:controller.signal,cache:'no-store'})
       if(!controller.signal.aborted)setAccess(res.ok?'allowed':res.status===403?'denied':'offline')
     }
     check().catch(()=>{if(!controller.signal.aborted)setAccess('offline')})

@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { neonMode } from '@/lib/neonMode'
+import { uploadMedia } from '@/lib/memberClient'
 import { supabase } from '@/lib/supabase'
 
 export function ImageUpload({ onUpload, onBusyChange }: { onUpload: (url: string) => void; onBusyChange: (busy: boolean) => void }) {
@@ -18,6 +20,10 @@ export function ImageUpload({ onUpload, onBusyChange }: { onUpload: (url: string
         }
         setBusy(true); onBusyChange(true)
         try {
+          if (neonMode) {
+            onUpload(await uploadMedia(file, 'wiki-media'))
+            return
+          }
           const { data: { user } } = await supabase.auth.getUser()
           if (!user || user.is_anonymous) throw new Error('Entre na sua conta para enviar fotos.')
           const path = `${user.id}/${crypto.randomUUID()}.${file.type.split('/')[1]}`

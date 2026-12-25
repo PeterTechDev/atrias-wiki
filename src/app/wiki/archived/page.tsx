@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '@/components/AuthProvider'
-import { supabase } from '@/lib/supabase'
+import { memberHeaders } from '@/lib/memberClient'
 
 type ArchivedEntity = { id: string; type: string; slug: string; name: string; archivedAt: string }
 const paths: Record<string, string> = { character: 'characters', place: 'places', faction: 'factions', item: 'items', lore: 'lore', monster: 'monsters', deity: 'deities', other: 'others' }
@@ -18,16 +18,13 @@ export default function ArchivedPages() {
   const [confirming, setConfirming] = useState(false)
   const deleteDialog = useRef<HTMLDialogElement>(null)
 
-  async function token() {
-    return (await supabase.auth.getSession()).data.session?.access_token ?? ''
-  }
   useEffect(() => {
     if (!user) return
     void (async () => {
       setBusy(true)
       setError('')
       try {
-        const response = await fetch('/api/wiki/archived', { headers: { Authorization: `Bearer ${await token()}` }, cache: 'no-store' })
+        const response = await fetch('/api/wiki/archived', { headers: await memberHeaders(user.id), cache: 'no-store' })
         if (!response.ok) setError('Não foi possível carregar as páginas arquivadas.')
         else setEntities((await response.json()).entities)
       } catch {
@@ -48,7 +45,7 @@ export default function ArchivedPages() {
     setBusy(true)
     setDeleteError('')
     try {
-      const response = await fetch('/api/wiki/archived', { method: 'DELETE', headers: { Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: selected }) })
+      const response = await fetch('/api/wiki/archived', { method: 'DELETE', headers: { ...await memberHeaders(user?.id), 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: selected }) })
       if (!response.ok) setDeleteError((await response.json()).error || 'Não foi possível excluir.')
       else { setEntities((current) => current.filter((entity) => !selected.includes(entity.id))); setSelected([]); setConfirming(false) }
     } catch {

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Icon } from '@iconify/react'
 import type { PlaceData } from '@/types/entities'
 import { mapLocations } from '@/lib/mapLocations'
-import { supabase } from '@/lib/supabase'
+import { memberHeaders } from '@/lib/memberClient'
 import { CharacterMediaEditor } from './CharacterMediaEditor'
 import { ImageUpload } from './ImageUpload'
 
@@ -19,9 +19,7 @@ export function PlaceEditor({ value, onChange, onBusyChange, audience = 'member'
     let active = true
     async function load() {
       try {
-        const { data: { session } } = await supabase.auth.getSession()
-        if (!session && audience === 'member') throw new Error('Entre para procurar páginas de personagens.')
-        const response = await fetch(audience === 'admin' ? '/api/admin/references' : '/api/wiki/references', { headers: session && audience === 'member' ? { authorization: `Bearer ${session.access_token}` } : {} })
+        const response = await fetch(audience === 'admin' ? '/api/admin/references' : '/api/wiki/references', { headers: audience === 'member' ? await memberHeaders() : {} })
         if (!response.ok) throw new Error('Não foi possível carregar os personagens. Seus vínculos atuais foram mantidos.')
         const data = await response.json()
         if (active) { setCharacters(data); setError('') }
