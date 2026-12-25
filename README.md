@@ -138,7 +138,8 @@ também a configuração temporária em `scripts/build-vercel.mjs`.
 ### Deploys sem alterações na aplicação
 
 O Vercel pode cancelar o build se, desde o último deploy bem-sucedido da
-mesma branch, só mudaram `README.md`, `tests/smoke.mjs` ou
+mesma branch, só mudaram documentos listados em `scripts/ignore-build.mjs`, Markdown em
+docs/, `opencode.json`, `tests/smoke.mjs` ou
 `scripts/wait-for-vercel.mjs`. Nesse caso não há nova URL para validar.
 O GitHub pode indicar sucesso com a descrição `Canceled by Ignored Build Step`.
 Confira o log do deploy antes de interpretar o resultado do script de espera. O primeiro deploy da branch sempre executa o build.
