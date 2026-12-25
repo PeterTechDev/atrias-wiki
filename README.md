@@ -154,6 +154,15 @@ revision, for example `node scripts/wait-for-vercel.mjs 55c1965`.
 Only a successful Vercel status exits with zero. A timeout means the result is
 unknown. The helper does not deploy anything or verify the live URL.
 
+### Focused OpenCode questions
+
+For a small question about known source or test files, try
+`opencode run --agent focused "Inspect src/lib/signupPassword.ts. Is comparison exact?"`
+
+This optional agent exposes only file reads under `src/` and `tests/`.
+It inherits your model. Use the normal agent for discovery, changes, or test
+execution. Check the cited lines before relying on an answer.
+
 ## Getting Started
 
 ### Prerequisites
