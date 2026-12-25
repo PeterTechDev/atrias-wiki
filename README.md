@@ -124,6 +124,17 @@ posts nem as permissões existentes.
 - **Styling**: Tailwind CSS
 - **Deployment**: Vercel
 
+### Verificação de tipos no Vercel
+
+O comando `node scripts/build-vercel.mjs` gera os tipos das rotas e executa
+`tsc --noEmit` e `next build` em paralelo. A mensagem do Next sobre pular
+a verificação vale só para o processo de compilação. Os dois processos
+precisam passar para publicar. Não defina `ATRIAS_PARALLEL_TSC` no projeto.
+
+O comando local `npm run build` mantém a verificação integrada do Next.
+Ao mudar os caminhos de `include` ou `exclude` no `tsconfig.json`, confira
+também a configuração temporária em `scripts/build-vercel.mjs`.
+
 ### Deploys sem alterações na aplicação
 
 O Vercel pode cancelar o build se, desde o último deploy bem-sucedido da
