@@ -7,7 +7,12 @@ for(const m of locations){
   assert(m.coords[0]>=0&&m.coords[0]<8192&&m.coords[1]>=0&&m.coords[1]<7842)
   for(const target of atlas[m.id]?.related??[])assert(ids.has(target)&&target!==m.id)
 }
+const falcao=locations.find(m=>m.id==='forte-falcao-cinzento')
+assert.deepEqual(falcao?.coords,[3464,3102])
+assert.equal(falcao?.link,'/places/forte-falcao-cinzento')
 for(const [query,expected] of [
+  ['Falcao Cinzento','forte-falcao-cinzento'],['Forte Falcão Cinzento','forte-falcao-cinzento'],
+  ['Monte Soleste','forte-falcao-cinzento'],['Rochedos de Baldren','forte-falcao-cinzento'],
   ['Signum Arcaris','abrigo-de-solaria'],['Kadeela','abrigo-de-solaria'],
   ['Handoar','burgo-de-handoar'],['Ravier','burgo-de-handoar'],['Cohlen','burgo-de-handoar'],
   ['Garanhoes Reais','noan'],['Companhia Roccia','abrigo-de-solaria'],
@@ -27,4 +32,4 @@ for(const [query,expected] of [
  const ranked=locations.map(m=>({id:m.id,rank:mapSearchRank(m,query)})).filter(r=>r.rank).sort((a,b)=>b.rank-a.rank)
  assert.equal(ranked[0]?.id,expected,query)
 }
-console.log('Atlas OK',locations.length,'marcadores, 43 buscas')
+console.log('Atlas OK',locations.length,'marcadores, 47 buscas')
