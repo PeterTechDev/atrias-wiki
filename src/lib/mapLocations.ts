@@ -87,6 +87,7 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
     related: ['vigilia-de-akos', 'valtriunfo', 'noan'],
     notes: [
       ['Rio Sollan', 'O rio passa por Valtriunfo e segue pelas Colinas do Serpeio, a leste da vila.'],
+      ['Signum Arcaris', 'Na antiga loja de Kadeela, os aventureiros da guilda se encontram para escolher missões e preparar a próxima viagem.'],
       ['Companhia Roccia', 'Gwendolyn dirige a extração e a venda de minério nas montanhas de Solária.'],
       ['Leão Vermelho', 'Na taverna de Thorne, Idris Rucandel costumava trocar histórias com os vizinhos.'],
       ['Sândalo Dourado', 'Abigail mantém aqui seu herbário e fornece ervas a mercadores de passagem.'],
