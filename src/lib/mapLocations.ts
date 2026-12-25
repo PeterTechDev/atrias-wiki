@@ -1,6 +1,8 @@
+import { worldPlaces } from './worldPlaces'
+
 export type LocationCategory = 'local' | 'reino'
 
-export const mapLocations = [
+const baseLocations = [
   { name: 'Burgo de Handoar', coords: [2029, 3732], type: 'Burgo', link: '/places/burgo-de-handoar', description: 'A noroeste das planícies de Noan, Cohlen voltou a este burgo para pedir conselho ao cavaleiro Ravier.', category: 'local' as LocationCategory },
   { name: 'Sol Manso', coords: [3015, 3345], type: 'Vila', link: '/places/sol-manso', description: 'Na Floresta de Galendale, pontes suspensas ligam as casas entre as árvores.', category: 'local' as LocationCategory },
   { name: 'Noan', coords: [2375, 3975], type: 'Cidade', link: '/places/noan', description: 'Cidade de Godfric Wolvenhart, entre as planícies de Noan e o lago Artarian.', category: 'local' as LocationCategory },
@@ -42,6 +44,14 @@ export const mapLocations = [
   { name: 'Kandar', coords: [6302, 5104], type: 'Reino', link: '/places/kandar', description: 'Entre as areias de Kandar, o Ancestral do Saber conduziu os homens a umas ruínas. Os que saíram de lá traziam consigo o conhecimento da magia arcana.', category: 'reino' as LocationCategory },
 ].map(location => ({ ...location, id: location.link?.split('/').pop() || location.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-') }))
 
+export const mapLocations = [
+  ...baseLocations,
+  ...worldPlaces.map(([id, name, coords, type, description, , hasArticle]) => ({
+    id, name, coords, type, description, category: 'local' as LocationCategory,
+    link: hasArticle ? '/places/' + id : null,
+  })),
+]
+
 export function getPlaceMarker(data: { mapMarker?: string | null }, slug: string) {
   return mapLocations.find(location => data.mapMarker === undefined ? location.link === `/places/${slug}` : location.id === data.mapMarker)
 }
@@ -55,6 +65,7 @@ export type MapLocation = typeof mapLocations[number] & {
 // provide world coordinates for separate buildings.
 type AtlasEntry = { aliases?: string[]; image?: string; notes?: [string, string][]; related?: string[] }
 export const atlas: Partial<Record<string, AtlasEntry>> = {
+  ...Object.fromEntries(worldPlaces.map(([id, , , , , related]) => [id, { related }])),
   'sol-manso': {
     aliases: ['Floresta de Galendale'],
     notes: [

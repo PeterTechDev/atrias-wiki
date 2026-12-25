@@ -33,3 +33,9 @@ for(const [query,expected] of [
  assert.equal(ranked[0]?.id,expected,query)
 }
 console.log('Atlas OK',locations.length,'marcadores, 47 buscas')
+assert.equal(new Set(locations.map(m => m.coords.join(','))).size, locations.length)
+for (const place of locations) assert.equal(mapSearchRank(place, place.name), 5)
+assert.deepEqual(locations.find(m => m.id === 'vallen')?.coords, [2941, 3133])
+assert.equal(locations.find(m => m.id === 'elwic')?.link, '/places/elwic')
+assert.equal(locations.find(m => m.id === 'tilintar')?.link, null)
+assert.equal(mapSearchRank(locations.find(m => m.id === 'ruinas-escuras-de-ilramok')!, 'Ruinas Escuras de Ilramok'), 5)

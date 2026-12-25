@@ -49,7 +49,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
     .filter(loc => searchQuery || !activeCategory || loc.category === activeCategory)
     .map(loc => ({ loc, rank: mapSearchRank(loc, searchQuery) }))
     .filter(item => item.rank > 0)
-    .sort((a, b) => b.rank - a.rank)
+    .sort((a, b) => b.rank - a.rank || a.loc.name.localeCompare(b.loc.name, 'pt-BR'))
     .map(item => item.loc)
 
   // Expand relevant sections when filtering changes
@@ -116,6 +116,11 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
       // Fit map to image bounds
       map.fitBounds(bounds)
       map.setMaxBounds(bounds)
+      const updateDensity = () => {
+        map.getContainer().classList.toggle('atlas-overview', map.getZoom() < -0.75)
+      }
+      updateDensity()
+      map.on('zoomend', updateDensity)
 
       // Marker icons
       const localIcon = L.divIcon({
@@ -613,6 +618,9 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
         .custom-marker {
           background: transparent;
           border: none;
+        }
+        .atlas-overview .marker-pin {
+          transform: translateY(13px) rotate(-45deg) scale(0.4);
         }
         .marker-pin {
           width: 24px;
