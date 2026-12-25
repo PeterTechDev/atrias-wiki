@@ -1,2 +1,3 @@
 // Global stylesheet imports are resolved by Next.js during bundling.
-declare module '*.css'
+declare module '*/globals.css' {}
+declare module 'leaflet/dist/leaflet.css' {}
