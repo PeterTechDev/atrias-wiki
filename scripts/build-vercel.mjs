@@ -21,6 +21,9 @@ rmSync('.typecheck', { recursive: true, force: true })
 mkdirSync('.typecheck')
 renameSync('.next/types', '.typecheck/types')
 const declarations = readFileSync('next-env.d.ts', 'utf8')
+if (!declarations.includes('./.next/types/')) {
+  throw new Error('Unexpected Next.js route declarations. Check the typegen output.')
+}
 writeFileSync('.typecheck/next-env.d.ts', declarations.replace('./.next/types/', './types/'))
 writeFileSync('.typecheck/tsconfig.json', JSON.stringify({
   extends: '../tsconfig.json',
