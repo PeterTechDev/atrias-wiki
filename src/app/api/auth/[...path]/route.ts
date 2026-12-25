@@ -11,7 +11,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const path = new URL(req.url).pathname
-  if (!neonMode || !['/api/auth/sign-in/email', '/api/auth/sign-up/email', '/api/auth/sign-out'].includes(path)) {
+  if (!neonMode || !['/api/auth/sign-in/email', '/api/auth/sign-up/email', '/api/auth/sign-out', '/api/auth/change-password'].includes(path)) {
     return new Response(null, { status: 404 })
   }
   return neonAuth().handler(req)

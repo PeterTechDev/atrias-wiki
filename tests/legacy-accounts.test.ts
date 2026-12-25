@@ -29,6 +29,15 @@ async function main() {
   const signedIn = await auth.api.signInEmail({ body: { email, password } })
   assert.equal(signedIn.user.id, id)
   assert.equal(signedIn.user.emailVerified, true)
+  const nextPassword = randomBytes(24).toString('hex')
+  const session = await auth.api.signInEmail({ body: { email, password }, asResponse: true })
+  const headers = new Headers({ cookie: session.headers.getSetCookie().map(item => item.split(';')[0]).join('; ') })
+  const changed = await auth.api.changePassword({
+    headers, body: { currentPassword: password, newPassword: nextPassword, revokeOtherSessions: true },
+  })
+  assert.equal(changed.user.id, id)
+  assert.equal(await auth.api.getSession({ headers }), null)
+  assert.equal((await auth.api.signInEmail({ body: { email, password: nextPassword } })).user.id, id)
   const fresh = { email: 'new@example.com', name: 'Teste', password: randomBytes(24).toString('hex') }
   const signup = await auth.api.signUpEmail({ body: fresh })
   assert.notEqual(signup.user.id, id)
