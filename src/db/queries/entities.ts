@@ -206,6 +206,18 @@ export async function getEntitiesByType(type: EntityType, isDM?: boolean): Promi
   }
 }
 
+export async function getMapEntries() {
+  return db.select({
+    type: entities.type, slug: entities.slug, name: entities.name,
+    marker: sql<string | null>`${entities.data}->>'mapMarker'`,
+    hasMarker: sql<boolean>`${entities.data} ? 'mapMarker'`,
+    references: sql<unknown>`${entities.data}->'mapReferences'`,
+  }).from(entities).where(and(
+    isNull(entities.archivedAt), await readVisibility(),
+    sql`(${entities.type} = 'place' OR ${entities.data} ? 'mapReferences')`
+  )).orderBy(entities.name)
+}
+
 export async function getAllEntities(isDM?: boolean): Promise<Entity[]> {
   try {
     return await db.select().from(entities).where(and(isNull(entities.archivedAt), await readVisibility(isDM))).orderBy(entities.name)

@@ -1,0 +1,54 @@
+.rules {
+  margin: 1.25rem 0;
+  background: #fffbf1;
+  border: 1px solid #d4c4a6;
+  border-radius: 10px;
+  color: #203938;
+  overflow-wrap: anywhere;
+}
+.rules.rules summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  color: #17584e;
+  font:
+    600 15px/1.4 system-ui,
+    sans-serif;
+}
+.rules summary::marker {
+  color: #925620;
+}
+.rules dl {
+  margin: 0;
+  padding: 0 16px 8px;
+}
+.rules dl > div {
+  display: grid;
+  grid-template-columns: minmax(95px, 29%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #e4d8bf;
+}
+.rules dt {
+  color: #75441b;
+  font:
+    600 13px/1.6 system-ui,
+    sans-serif;
+}
+.rules dd {
+  margin: 0;
+  font:
+    16px/1.45 Georgia,
+    serif;
+}
+.rules .blank {
+  display: none;
+}
+.rules .blank + dd {
+  grid-column: 1/-1;
+}
+@media (max-width: 510px) {
+  .rules dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}

@@ -27,4 +27,10 @@ assert.equal(
 assert.equal(wikiLinkText('Sede [O Protetorado](/factions/o-protetorado-de-vellenor) segue.'), 'Sede O Protetorado segue.')
 assert.equal(wikiLinkText('[A](/places/a)[B](/factions/b)'), 'A B')
 assert.equal(wikiLinkText('ano[1990](/lore/ano).'), 'ano 1990.')
+assert.equal(parseWikiLinks('[Skeld](/map?place=skeld)')[1].href, '/map?place=skeld')
+assert.equal(wikiLinkText('[Vigília](/map?place=vigilia-de-akos)'), 'Vigília')
+for (const url of ['/map?place=', '/map?place=skeld&next=/login', '/map?place=../admin', '/map?place=one#two']) {
+  const text = '[destino](' + url + ')'
+  assert.deepEqual(parseWikiLinks(text), [{ text }])
+}
 console.log('Wiki links: OK')

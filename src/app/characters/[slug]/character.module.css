@@ -11,14 +11,16 @@
 .breadcrumb a { display: inline-flex; align-items: center; min-height: 32px; }
 .breadcrumb span { overflow-wrap: anywhere; }
 .hero { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-areas: 'identity media' 'facts media'; gap: 32px 64px; padding-block: 40px 48px; align-items: start; }
-.identity { grid-area: identity; padding-top: 16px; min-width: 0; }
-.identity h1 { font-family: var(--font-cinzel); font-weight: 400; font-size: clamp(36px, 4.5vw, 64px); line-height: 1.13; color: #0a1628; overflow-wrap: anywhere; text-wrap: balance; }
+.identity { grid-area: identity; padding-top: 16px; min-width: 0; container-type: inline-size; }
+.identity h1 { font-family: var(--font-cinzel); font-weight: 400; font-size: min(clamp(36px, 4.5vw, 64px), 11.5cqw); line-height: 1.13; color: #0a1628; overflow-wrap: anywhere; text-wrap: balance; }
 .characterClass { margin-top: 20px; font-size: 14px; color: #785023; }
 .title { font-family: var(--font-manuscript); font-size: 24px; font-style: italic; line-height: 1.4; margin-top: 12px; text-wrap: pretty; }
 .actions { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; margin-top: 24px; }
 .actions:empty { display: none; }
 .actions button { min-height: 44px; min-width: 44px; }
 .media { grid-area: media; min-width: 0; }
+.media figure > button:has(> img) { width: fit-content; min-width: min(100%, 27.2rem); max-width: 100%; margin-inline: auto; }
+.media figure > button > img { width: auto; min-width: 100%; max-width: 100%; }
 .facts { grid-area: facts; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-top: 24px; border-top: 1px solid #bdae95; align-self: start; }
 .facts dt, .combat dt { font-size: 12px; color: #665b49; margin-bottom: 6px; }
 .facts dd { font-family: var(--font-crimson); font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }

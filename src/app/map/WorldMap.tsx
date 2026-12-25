@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { Icon } from '@iconify/react'
 import type { Map as LeafletMap } from 'leaflet'
 import type { MapLocation, LocationCategory } from '@/lib/mapLocations'
+import { atlas, matchesMapSearch } from '@/lib/mapLocations'
 // Leaflet 1.9 requires its stylesheet before the map is created. Importing the
 // package CSS (Next.js external stylesheet) avoids a runtime CDN link that can
 // still be missing when L.map() runs.
@@ -34,11 +35,10 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
   const [isLocalExpanded, setIsLocalExpanded] = useState(true)
   const [isReinoExpanded, setIsReinoExpanded] = useState(false)
 
+  const guide = selectedLocation ? atlas[selectedLocation.id] : undefined
   // Filter locations based on search and category
   const filteredLocations = locations.filter(loc => {
-    const matchesSearch = searchQuery === '' || 
-      loc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      loc.type.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesSearch = !searchQuery || matchesMapSearch(loc, searchQuery)
     const matchesCategory = !activeCategory || loc.category === activeCategory || searchQuery !== ''
     return matchesSearch && matchesCategory
   })
@@ -145,6 +145,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
 
       mapRef.current = map
       const requested = locations.find(location => location.pages.some(page => page.slug === initialPlace))
+        ?? locations.find(location => location.id === initialPlace)
       if (requested) {
         map.setView([IMAGE_HEIGHT - requested.coords[1], requested.coords[0]], requested.category === 'reino' ? -0.5 : 0.5)
         setSelectedLocation(requested)
@@ -195,7 +196,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
               <Icon icon="game-icons:magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Buscar local..."
+                placeholder="Lugar, pessoa ou ofício"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 bg-slate-800/50 border border-amber-900/30 rounded-lg text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-600/50"
@@ -268,7 +269,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                                 icon={isLocalExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'}
                                 className="w-5 h-5 text-amber-400"
                               />
-                              <span className="font-cinzel text-amber-300 text-sm tracking-wide">A Mortalha</span>
+                              <span className="font-cinzel text-amber-300 text-sm tracking-wide">Lugares</span>
                             </div>
                             <span className="text-xs text-slate-400">{localLocations.length}</span>
                           </button>
@@ -342,7 +343,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
 
           {/* Selected Location Info */}
           {selectedLocation && (
-            <div className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-[#0d1f35]/95 backdrop-blur border border-amber-900/50 rounded-lg p-4 z-[1000]">
+            <div key={selectedLocation.id} className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 max-h-[45dvh] md:max-h-[60dvh] overflow-y-auto overscroll-contain bg-[#0d1f35]/95 backdrop-blur border border-amber-900/50 rounded-lg p-4 z-[1000]">
               <button 
                 aria-label="Fechar informações do lugar" onClick={() => setSelectedLocation(null)}
                 className="absolute top-1 right-1 flex h-11 w-11 items-center justify-center text-2xl text-slate-300 hover:text-white"
@@ -352,7 +353,34 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
               <span className="text-amber-500 text-xs uppercase tracking-wider">{selectedLocation.type}</span>
               <h3 className="font-cinzel text-xl text-white mt-1 pr-6">{selectedLocation.name}</h3>
               <p className="text-slate-300 text-sm mt-2">{selectedLocation.description}</p>
+              {guide?.image && (
+                <a href={`/images/maps/${guide.image}.jpg`} target="_blank" rel="noopener noreferrer"
+                  className="mt-3 flex min-h-16 items-end rounded bg-cover bg-center text-sm text-white"
+                  style={{ backgroundImage: `linear-gradient(transparent, #020617ee), url(/images/maps/${guide.image}.jpg)` }}>
+                  <span className="p-2">Abrir mapa de {selectedLocation.name} ↗</span>
+                </a>
+              )}
+              {guide?.notes && (
+                <details open={!!searchQuery} className="mt-2 border-t border-amber-900/40 text-sm">
+                  <summary className="cursor-pointer py-3 text-amber-300">Notas de viagem</summary>
+                  <dl>{guide.notes.map(([title, text]) => (
+                    <div key={title} className="mb-3">
+                      <dt className="font-semibold text-amber-100">{title}</dt>
+                      <dd className="text-slate-300">{text}</dd>
+                    </div>
+                  ))}</dl>
+                </details>
+              )}
+              {guide?.related?.map(id => {
+                const target = locations.find(place => place.id === id)
+                return target && <button key={id} onClick={() => flyToLocation(target)}
+                  className="mr-4 min-h-11 text-sm text-amber-300 hover:underline">→ {target.name}</button>
+              })}
               {selectedLocation.pages.map(place => <Link key={place.slug} href={`/places/${place.slug}`} className="mt-3 flex min-h-11 items-center gap-2 text-sm text-amber-300 underline-offset-4 hover:underline">{selectedLocation.pages.length === 1 ? 'Ver página completa' : place.name}<Icon icon="mdi:arrow-top-right" className="h-4 w-4" /></Link>)}
+              {!!selectedLocation.readings?.length && <nav aria-label="Leituras relacionadas" className="mt-3 border-t border-amber-200/20 pt-3">
+                <h3 className="text-sm font-semibold text-amber-100">Leituras relacionadas</h3>
+                {selectedLocation.readings.map(page => <Link key={page.href} href={page.href} className="flex min-h-11 items-center gap-2 text-sm text-amber-300 hover:underline">{page.name}<Icon icon="mdi:arrow-top-right" aria-hidden="true" /></Link>)}
+              </nav>}
             </div>
           )}
 
@@ -438,7 +466,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                     <Icon icon="game-icons:magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Buscar local..."
+                      placeholder="Lugar, pessoa ou ofício"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 bg-slate-800/50 border border-amber-900/30 rounded-lg text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-600/50"
@@ -500,7 +528,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                                       icon={isLocalExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'}
                                       className="w-6 h-6 text-amber-400"
                                     />
-                                    <span className="font-cinzel text-amber-300 text-base tracking-wide">A Mortalha</span>
+                                    <span className="font-cinzel text-amber-300 text-base tracking-wide">Lugares</span>
                                   </div>
                                   <span className="text-sm text-slate-400">{localLocations.length}</span>
                                 </button>
