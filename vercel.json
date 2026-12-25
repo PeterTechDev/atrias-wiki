@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "node scripts/build-vercel.mjs",
-  "ignoreCommand": "node scripts/ignore-build.mjs"
+  "ignoreCommand": "node scripts/ignore-build.mjs",
+  "installCommand": "bun install --frozen-lockfile --no-save"
 }
