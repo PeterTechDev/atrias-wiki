@@ -11,8 +11,7 @@ import { useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
 import { useAuth } from '@/components/AuthProvider'
 import { SessionCreateWall, sessionCreateView } from '@/components/SessionCreateAccess'
-import { sessionSaveHeaders } from '@/lib/sessionSave'
-import { supabase } from '@/lib/supabase'
+import { memberHeaders } from '@/lib/memberClient'
 
 type InputMode = 'quick' | 'text' | 'audio' | 'manual'
 
@@ -239,12 +238,9 @@ export default function NewSessionPage() {
   }
 
   const postSession = async (body: unknown) => {
-    const { data } = await supabase.auth.getSession()
-    const prepared = sessionSaveHeaders(data.session?.access_token)
-    if ('error' in prepared) throw new Error(prepared.error)
     return fetch('/api/sessions/save', {
       method: 'POST',
-      headers: prepared.headers,
+      headers: { 'Content-Type': 'application/json', ...await memberHeaders(user?.id) },
       body: JSON.stringify(body),
     })
   }

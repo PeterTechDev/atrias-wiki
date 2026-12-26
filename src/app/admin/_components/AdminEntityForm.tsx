@@ -7,7 +7,7 @@ import { Icon } from '@iconify/react'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import type { EntityStatus, EntityType } from '@/db/schema'
 import { useAuth } from '@/components/AuthProvider'
-import { supabase } from '@/lib/supabase'
+import { memberHeaders } from '@/lib/memberClient'
 import { CharacterMediaEditor } from '@/components/CharacterMediaEditor'
 import { CharacterCardEditor } from '@/components/CharacterCardEditor'
 import { getCharacterCard, validateCharacterCard, type CharacterCard } from '@/lib/characterCard'
@@ -604,13 +604,7 @@ export function AdminEntityForm({
 
       let headers: HeadersInit = { 'content-type': 'application/json' }
       if (audience === 'member') {
-        const { data } = await supabase.auth.getSession()
-        if (!data.session) {
-          setError('Sua sessão expirou. Entre novamente e tente salvar.')
-          setIsSaving(false)
-          return
-        }
-        headers = { ...headers, authorization: `Bearer ${data.session.access_token}` }
+        headers = { ...headers, ...await memberHeaders(user?.id) }
       }
 
       const url = audience === 'member'

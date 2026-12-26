@@ -1,7 +1,8 @@
 'use client'
 
 import { Fragment, createContext, useContext, useEffect, useRef, useState } from 'react'
-import type { User } from '@supabase/supabase-js'
+import { neonMode } from '@/lib/neonMode'
+import { type Member as User, neonClient, readProfile } from '@/lib/memberClient'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Icon } from '@iconify/react'
@@ -16,7 +17,8 @@ const AuthContext = createContext<{ user: User | null; loading: boolean; session
 export const useAuth = () => useContext(AuthContext)
 
 export function Avatar({ value, size = 40 }: { value?: string; size?: number }) {
-  if (value?.startsWith(`${supabaseUrl}/storage/v1/object/public/avatars/`)) {
+  const media = neonMode ? process.env.NEXT_PUBLIC_WIKI_MEDIA_URL : `${supabaseUrl}/storage/v1/object/public`
+  if (media && value?.startsWith(`${media}/avatars/`)) {
     return <Image src={value} alt="Foto de perfil" width={size} height={size} unoptimized className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   }
   const avatar = avatars.find(a => a.id === value) || avatars[0]
@@ -50,6 +52,22 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       setSessionSettled(true)
       setError(headerAccountTimeoutMessage)
     }, HEADER_ACCOUNT_TIMEOUT_MS)
+    if (neonMode) {
+      const controller = new AbortController()
+      void readProfile(controller.signal).then(account => {
+        if (!active || settled) return
+        setUser(account)
+      }).catch(() => {
+        if (active) setError(headerAccountTimeoutMessage)
+      }).finally(() => {
+        if (!active) return
+        settled = true
+        window.clearTimeout(timeout)
+        setLoading(false)
+        setSessionSettled(true)
+      })
+      return () => { active = false; controller.abort(); window.clearTimeout(timeout) }
+    }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return
       settled = true
@@ -97,6 +115,12 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     setBusy(true)
     setError('')
     try {
+      if (neonMode) {
+        const { error } = await (await neonClient()).signOut()
+        if (error) throw error
+        window.location.replace('/')
+        return
+      }
       const { error } = await supabase.auth.signOut({ scope: 'local' })
       if (error) throw error
     } catch (error) {
