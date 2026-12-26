@@ -38,7 +38,7 @@ function validateText(value: string, label: string, max: number) {
   }
 }
 
-function validateEntityInput(input: { type: unknown; name: string; slug: string; description?: string | null; data?: unknown }) {
+export function validateEntityInput(input: { type: unknown; name: string; slug: string; description?: string | null; data?: unknown }) {
   if (!isWikiType(input.type)) throw new EntityWriteError('invalid', 'Invalid entity type.')
   validateText(input.name, 'Name', 200)
   if (typeof input.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(input.slug) || input.slug.length > 160) {

@@ -1,3 +1,5 @@
+import { WikiText } from '@/components/WikiText'
+import Readings from '@/app/thaveus/Readings'
 /**
  * Individual chapter page (Session Log)
  */
@@ -125,10 +127,10 @@ export default async function SessionLogPage({ params }: PageProps) {
               <div className="h-px bg-amber-300/50 flex-1" />
             </div>
 
-            {/* Narration */}
+            <Readings chapter={log.id} />
             <div className="text-slate-700 font-crimson text-lg leading-relaxed space-y-5">
               {(log.narration || '').split('\n\n').map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}><WikiText text={p} /></p>
               ))}
             </div>
 

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { '/api/wiki/thaveus': ['./SOUL.md'] },
   experimental: {
     turbopackFileSystemCacheForBuild: true,
   },
