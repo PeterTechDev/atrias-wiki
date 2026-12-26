@@ -42,6 +42,7 @@ export default function Voice({
   const device = manual ?? match(inputs)?.deviceId ?? ''
   const missing = !!preferred && manual === null && !device
   const [level, setLevel] = useState(0)
+  const [limitReached, setLimitReached] = useState(false)
   const [quiet, setQuiet] = useState(false)
   const [sourceName, setSourceName] = useState('')
   const [duration, setDuration] = useState(0)
@@ -169,6 +170,7 @@ export default function Voice({
     setUrl(URL.createObjectURL(file))
   }
   async function start() {
+    setLimitReached(false)
     setError('')
     onBusy(true)
     onPhase('idle')
@@ -223,7 +225,10 @@ export default function Voice({
       r.ondataavailable = (e) => {
         parts.push(e.data)
         bytes += e.data.size
-        if (bytes > 24 * 1024 * 1024 && r.state === 'recording') r.stop()
+        if (bytes > 3.75 * 1024 * 1024 && r.state === 'recording') {
+          setLimitReached(true)
+          r.stop()
+        }
       }
       r.onstop = () => {
         endMeter.current()
@@ -270,6 +275,7 @@ export default function Voice({
       onText(text, submit)
       setCorrections(corrections ?? [])
       onBusy(false)
+      setLimitReached(false)
       setAudio(undefined)
       setUrl('')
     } catch (e) {
@@ -358,12 +364,11 @@ export default function Voice({
           />
         </label>
       </div>
-      {audio && (
-        <small>
-          Até 4 MB · {mode === 'local' ? 'Transcrição local' : mode === 'vertex' ? 'Transcrição pelo Vertex AI' : 'Transcrição pela OpenAI'} somente ao
-          confirmar. A grafia usa o índice público da wiki{focusName ? ' e a ficha de ' + focusName : ''}.
-        </small>
-      )}
+      <small>
+        Até 4 MB · {mode === 'local' ? 'Transcrição local' : mode === 'vertex' ? 'Transcrição pelo Vertex AI' : 'Transcrição pela OpenAI'} somente ao
+        confirmar. A grafia usa o índice público da wiki{focusName ? ' e a ficha de ' + focusName : ''}.
+      </small>
+      {audio && limitReached && <small role="status">Gravação interrompida perto de 4 MB. Transcreva este trecho antes de continuar.</small>}
       {corrections.length > 0 && <small role="status">Grafias ajustadas · {corrections.join(' · ')}</small>}
       {audio && !recording && (
         <>
