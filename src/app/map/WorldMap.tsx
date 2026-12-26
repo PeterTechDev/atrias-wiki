@@ -131,6 +131,13 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
         popupAnchor: [0, -32],
       })
 
+      const natureIcon = L.divIcon({
+        className: 'custom-marker',
+        html: '<div class="marker-nature"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      })
+
       const reinoIcon = L.divIcon({
         className: 'custom-marker',
         html: `<div class="marker-reino"></div>`,
@@ -141,7 +148,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
 
       // Add markers for locations
       locations.forEach((loc) => {
-        const icon = loc.category === 'reino' ? reinoIcon : localIcon
+        const icon = loc.category === 'natureza' ? natureIcon : loc.category === 'reino' ? reinoIcon : localIcon
         const marker = L.marker([IMAGE_HEIGHT - loc.coords[1], loc.coords[0]] as [number, number], {
           icon,
           title: loc.name,
@@ -261,6 +268,12 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                 >
                   Reinos
                 </button>
+                <button
+                  onClick={() => setActiveCategory(activeCategory === 'natureza' ? null : 'natureza')}
+                  className={`flex-1 text-xs py-1.5 rounded transition-colors font-semibold ${activeCategory === 'natureza' ? 'bg-amber-600/30 text-amber-300 border border-amber-600/40' : 'bg-slate-800/50 text-slate-400 border border-transparent hover:text-slate-300'}`}
+                >
+                  Natureza
+                </button>
               </div>
             )}
 
@@ -289,7 +302,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                             loc.type === 'Floresta' ? 'game-icons:forest' :
                             loc.type === 'Fortaleza' ? 'game-icons:tower-bridge' :
                             loc.type === 'Landmark' ? 'game-icons:waterfall' :
-                            loc.type === 'Reino' ? 'game-icons:crown' :
+                            loc.category === 'natureza' ? 'mdi:pine-tree' : loc.type === 'Reino' ? 'game-icons:crown' :
                             loc.type === 'Porto' ? 'game-icons:anchor' : 'game-icons:castle'
                           }
                           className="w-3.5 h-3.5 text-amber-500"
@@ -299,6 +312,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                     </button>
                   )
 
+                  if (searchQuery) return filteredLocations.map(renderLocation)
                   return (
                     <>
                       {localLocations.length > 0 && (
@@ -322,6 +336,12 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                         </div>
                       )}
 
+                      {(!activeCategory || activeCategory === 'natureza') && (
+                        <div>
+                          <h3 className="font-cinzel text-teal-300 text-sm p-2">Natureza</h3>
+                          <div className="space-y-1 pl-2">{filteredLocations.filter(l => l.category === 'natureza').map(renderLocation)}</div>
+                        </div>
+                      )}
                       {reinoLocations.length > 0 && (
                         <div className="space-y-1">
                           <button
@@ -501,6 +521,12 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                   >
                     Reinos
                   </button>
+                  <button
+                    onClick={() => setActiveCategory(activeCategory === 'natureza' ? null : 'natureza')}
+                    className={`flex-1 text-sm py-2 rounded transition-colors font-semibold ${activeCategory === 'natureza' ? 'bg-amber-600/30 text-amber-300 border border-amber-600/40' : 'bg-slate-800/50 text-slate-400 border border-transparent'}`}
+                  >
+                    Natureza
+                  </button>
                 </div>
 
                 {/* Search Input */}
@@ -545,7 +571,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                                   loc.type === 'Floresta' ? 'game-icons:forest' :
                                   loc.type === 'Fortaleza' ? 'game-icons:tower-bridge' :
                                   loc.type === 'Landmark' ? 'game-icons:waterfall' :
-                                  loc.type === 'Reino' ? 'game-icons:crown' :
+                                  loc.category === 'natureza' ? 'mdi:pine-tree' : loc.type === 'Reino' ? 'game-icons:crown' :
                                   loc.type === 'Porto' ? 'game-icons:anchor' : 'game-icons:castle'
                                 }
                                 className="w-6 h-6 text-amber-500"
@@ -558,6 +584,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                           </button>
                         )
 
+                        if (searchQuery) return filteredLocations.map(renderLocation)
                         return (
                           <>
                             {localLocations.length > 0 && (
@@ -581,6 +608,12 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                               </div>
                             )}
 
+                            {(!activeCategory || activeCategory === 'natureza') && (
+                              <div>
+                                <h3 className="font-cinzel text-teal-300 text-sm p-2">Natureza</h3>
+                                <div className="space-y-1 pl-2">{filteredLocations.filter(l => l.category === 'natureza').map(renderLocation)}</div>
+                              </div>
+                            )}
                             {reinoLocations.length > 0 && (
                               <div className="space-y-2">
                                 <button
@@ -631,6 +664,18 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
           transform: translateY(3px) rotate(-45deg);
           border: 3px solid #fbbf24;
           box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+        .marker-nature {
+          width: 12px;
+          height: 12px;
+          border: 2px solid #ccfbf1;
+          border-radius: 50%;
+          background: #115e59;
+          box-shadow: 0 1px 4px #000b;
+          transform: translate(2px, 2px);
+        }
+        .atlas-overview .marker-nature {
+          transform: translate(2px, 2px) scale(.55);
         }
         .marker-reino {
           transform: translate(2px, 2px);

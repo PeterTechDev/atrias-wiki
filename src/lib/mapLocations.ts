@@ -1,6 +1,7 @@
+import { geography, regionalGuides } from './geography'
 import { worldPlaces } from './worldPlaces'
 
-export type LocationCategory = 'local' | 'reino'
+export type LocationCategory = 'local' | 'reino' | 'natureza'
 
 const baseLocations = [
   { name: 'Burgo de Handoar', coords: [2029, 3732], type: 'Burgo', link: '/places/burgo-de-handoar', description: 'A noroeste das planícies de Noan, Cohlen voltou a este burgo para pedir conselho ao cavaleiro Ravier.', category: 'local' as LocationCategory },
@@ -46,6 +47,10 @@ const baseLocations = [
 
 export const mapLocations = [
   ...baseLocations,
+  ...geography.map(([id, name, coords, type, description, , hasArticle]) => ({
+    id, name, coords, type, description, category: (type.endsWith('portuária') ? 'local' : 'natureza') as LocationCategory,
+    link: hasArticle ? '/places/' + id : null,
+  })),
   ...worldPlaces.map(([id, name, coords, type, description, , hasArticle]) => ({
     id, name, coords, type, description, category: 'local' as LocationCategory,
     link: hasArticle ? '/places/' + id : null,
@@ -87,6 +92,7 @@ const worldGuides: Partial<Record<string, AtlasEntry>> = {
 }
 
 export const atlas: Partial<Record<string, AtlasEntry>> = {
+  ...Object.fromEntries(geography.map(([id, , , , , related]) => [id, { related, ...regionalGuides[id] }])),
   ...Object.fromEntries(worldPlaces.map(([id, , , , , related]) => [id, { related, ...worldGuides[id] }])),
   'sol-manso': {
     aliases: ['Floresta de Galendale'],
@@ -181,7 +187,8 @@ export function mapSearchRank(location: MapLocation, query: string) {
   if (!key) return query.trim() ? 0 : 1
   const guide = atlas[location.id]
   const names = [location.name, ...location.pages.map(p => p.name), ...(guide?.aliases ?? [])].map(mapSearchKey)
-  if (names.includes(key)) return 5
+  if (names[0] === key) return 5
+  if (names.includes(key)) return 4.5
   if (names.some(n => n.startsWith(key))) return 4
   if (names.some(n => n.includes(key))) return 3
   if (guide?.notes?.some(([title]) => mapSearchKey(title).includes(key))) return 2
