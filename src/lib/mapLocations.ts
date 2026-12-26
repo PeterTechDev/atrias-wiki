@@ -64,8 +64,28 @@ export type MapLocation = typeof mapLocations[number] & {
 // Internal landmarks share the settlement marker. The village plans do not
 // provide world coordinates for separate buildings.
 type AtlasEntry = { aliases?: string[]; image?: string; notes?: [string, string][]; related?: string[] }
+const worldGuides: Partial<Record<string, AtlasEntry>> = {
+  'kal-ulv': { aliases: ['Ordem de Lycan', 'Renzce'] },
+  'ruinas-do-arcanorun': { aliases: ['Arcanorum', 'Ruínas do Arcanorum', 'Alta Arcana do Norte'] },
+  'ruinas-de-thorngard': { aliases: ['Torngard', 'Ruínas de Torngard'] },
+  'carvalho-quebrado': {
+    image: 'carvalho-quebrado',
+    aliases: ['Velho Javali', 'Mercadores Hurele'],
+    notes: [
+      ['Estrada Velha', 'O Mercado Geral e o ferreiro ficam na parte norte da vila.'],
+      ['Estrada Nova', 'A prefeitura fica a oeste da estalagem Velho Javali.'],
+    ],
+  },
+  passofundo: { aliases: ['Lama na Bota', 'Charcos do Sepulcro'] },
+  isilmendor: { aliases: ['Alta Arcana do Leste', 'Floresta Crescente'] },
+  'ruinas-de-sylvandor': { aliases: ['Vale Condenado'] },
+  // Preserve old deep links when correcting a transcription.
+  elandhiruin: { aliases: ['Elandhiruin'] },
+  'vala-da-bruxa': { aliases: ['Vala da Bruxa'] },
+}
+
 export const atlas: Partial<Record<string, AtlasEntry>> = {
-  ...Object.fromEntries(worldPlaces.map(([id, , , , , related]) => [id, { related }])),
+  ...Object.fromEntries(worldPlaces.map(([id, , , , , related]) => [id, { related, ...worldGuides[id] }])),
   'sol-manso': {
     aliases: ['Floresta de Galendale'],
     notes: [
@@ -151,7 +171,7 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
 }
 
 export function mapSearchKey(text: string) {
-  return text.normalize('NFD').replace(/[\u0300-\u036f'’.\s-]/g, '').toLowerCase()
+  return text.normalize('NFD').replace(/[\u0300-\u036f'’`.\s-]/g, '').toLowerCase()
 }
 
 export function mapSearchRank(location: MapLocation, query: string) {

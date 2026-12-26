@@ -11,6 +11,10 @@ const falcao=locations.find(m=>m.id==='forte-falcao-cinzento')
 assert.deepEqual(falcao?.coords,[3464,3102])
 assert.equal(falcao?.link,'/places/forte-falcao-cinzento')
 for(const [query,expected] of [
+  ['Kal`Ulv','kal-ulv'],['Kal’Ulv','kal-ulv'],['Ordem de Lycan','kal-ulv'],['Bushinoren','bushinoren'],
+  ['Elandhruin','elandhiruin'],['Vala da Bruma','vala-da-bruxa'],['Vala da Bruxa','vala-da-bruxa'],
+  ['Lama na Bota','passofundo'],['Velho Javali','carvalho-quebrado'],['Sela-Firme','selafirme'],
+  ['Arcanorum','ruinas-do-arcanorun'],['Torngard','ruinas-de-thorngard'],
   ['Falcao Cinzento','forte-falcao-cinzento'],['Forte Falcão Cinzento','forte-falcao-cinzento'],
   ['Monte Soleste','forte-falcao-cinzento'],['Rochedos de Baldren','forte-falcao-cinzento'],
   ['Signum Arcaris','abrigo-de-solaria'],['Kadeela','abrigo-de-solaria'],
@@ -32,10 +36,15 @@ for(const [query,expected] of [
  const ranked=locations.map(m=>({id:m.id,rank:mapSearchRank(m,query)})).filter(r=>r.rank).sort((a,b)=>b.rank-a.rank)
  assert.equal(ranked[0]?.id,expected,query)
 }
-console.log('Atlas OK',locations.length,'marcadores, 47 buscas')
+console.log('Atlas OK',locations.length,'marcadores, buscas e variantes')
 assert.equal(new Set(locations.map(m => m.coords.join(','))).size, locations.length)
 for (const place of locations) assert.equal(mapSearchRank(place, place.name), 5)
 assert.deepEqual(locations.find(m => m.id === 'vallen')?.coords, [2941, 3133])
 assert.equal(locations.find(m => m.id === 'elwic')?.link, '/places/elwic')
 assert.equal(locations.find(m => m.id === 'tilintar')?.link, null)
 assert.equal(mapSearchRank(locations.find(m => m.id === 'ruinas-escuras-de-ilramok')!, 'Ruinas Escuras de Ilramok'), 5)
+
+assert.deepEqual(locations.find(m => m.id === 'kal-ulv')?.coords, [5059, 1781])
+assert.deepEqual(locations.find(m => m.id === 'bushinoren')?.coords, [6616, 7039])
+assert.equal(locations.find(m => m.id === 'bushinoren')?.link, null)
+assert.equal(locations.find(m => m.id === 'kal-ulv')?.link, '/places/kal-ulv')
