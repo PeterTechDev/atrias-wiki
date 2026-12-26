@@ -1,10 +1,9 @@
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { neonMode } from '@/lib/neonMode'
 import { neonUser, sameOrigin } from '@/lib/neonServer'
 
 export async function POST(req: Request) {
-  if (!neonMode || !sameOrigin(req)) return new Response(null, { status: 403 })
+  if (!sameOrigin(req)) return new Response(null, { status: 403 })
   const user = await neonUser()
   if (!user) return new Response(null, { status: 401 })
   const { bucket, type, size } = await req.json().catch(() => null) ?? {}

@@ -7,7 +7,7 @@ import { favoriteRequest } from '@/lib/wikiFavorites'
 
 export function WikiFavoriteButton({ entityId }: { entityId: string }) {
   const { user, loading } = useAuth()
-  if (loading || !user || user.is_anonymous) return null
+  if (loading || !user) return null
   return <FavoriteButton key={`${user.id}:${entityId}`} userId={user.id} entityId={entityId} />
 }
 

@@ -32,17 +32,6 @@ function badRequest(message: string) {
   return NextResponse.json({ error: message }, { status: 400 })
 }
 
-export function sessionSaveHeaders(accessToken: string | null | undefined): { headers: Record<string, string> } | { error: string } {
-  const token = accessToken?.trim()
-  if (!token) return { error: 'Sua sessão expirou. Entre novamente e tente salvar.' }
-  return {
-    headers: {
-      'Content-Type': 'application/json',
-      authorization: `Bearer ${token}`,
-    },
-  }
-}
-
 export async function handleSessionSave(req: Request, deps: SessionSaveDeps) {
   const user = await deps.getMember(req)
   if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })

@@ -1,16 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { neonMode } from '@/lib/neonMode'
 import { type Member as User, neonClient, saveProfile, uploadMedia } from '@/lib/memberClient'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft, Check, Upload, LockKeyhole } from 'lucide-react'
 import { profilePhotoError } from '@/lib/profilePhoto'
 import { Avatar, useAuth } from '@/components/AuthProvider'
-import { avatars, authError, supabase } from '@/lib/supabase'
+import { avatars, authError } from '@/lib/accountUi'
 import { signupPasswordError } from '@/lib/signupPassword'
-import { syncWikiSession } from '@/lib/wikiSession'
 
 const inputClass = 'mt-2 min-h-11 w-full rounded-md border border-amber-200/30 bg-slate-950/50 px-3 py-2 text-white focus:border-amber-400 focus:outline-2 focus:outline-amber-400'
 const buttonClass = 'wiki-button wiki-button-primary'
@@ -157,21 +155,12 @@ export default function LoginPage() {
   const { user, loading, sessionSettled } = useAuth()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const confirmationRef = useRef<HTMLInputElement>(null)
   const next = typeof window === 'undefined' ? '/' : new URLSearchParams(window.location.search).get('next')
   const nextPath = next?.startsWith('/') && !next.startsWith('//') ? next : '/'
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.slice(1))
-    if (params.has('error')) {
-      setError('Este link é inválido ou expirou. Entre com seu email e senha.')
-      window.history.replaceState(null, '', window.location.pathname)
-    }
-  }, [])
 
   useEffect(() => {
     if (sessionSettled && user && next) window.location.replace(nextPath)
@@ -181,7 +170,6 @@ export default function LoginPage() {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
-    setMessage('')
     setError('')
     const email = String(data.get('email') || '').trim()
     const password = String(data.get('password') || '')
@@ -207,77 +195,31 @@ export default function LoginPage() {
           setError('Preencha nome, sobrenome e um nome de exibição com pelo menos 2 caracteres.')
           return
         }
-        if (neonMode) {
-          let id = user?.id
-          if (!id) {
-            const { data, error } = await (await neonClient()).signUp.email({
-              email, password, name: profile.display_name,
-            })
-            if (error) throw error
-            id = data.user.id
-          }
-          const file = data.get('photo')
-          if (file instanceof File && file.size) {
-            const issue = profilePhotoError(file)
-            if (issue) { setError(issue); return }
-            profile.avatar = await uploadMedia(file, 'avatars')
-          }
-          try {
-            await saveProfile(id, profile)
-          } catch {
-            setError(user ? 'Não foi possível salvar o perfil. Tente novamente.' :
-              'Conta criada. Recarregue a página para concluir o perfil.')
-            return
-          }
-          window.location.assign(user ? '/login' : nextPath)
+        let id = user?.id
+        if (!id) {
+          const { data, error } = await (await neonClient()).signUp.email({
+            email, password, name: profile.display_name,
+          })
+          if (error) throw error
+          id = data.user.id
+        }
+        const file = data.get('photo')
+        if (file instanceof File && file.size) {
+          const issue = profilePhotoError(file)
+          if (issue) { setError(issue); return }
+          profile.avatar = await uploadMedia(file, 'avatars')
+        }
+        try {
+          await saveProfile(id, profile)
+        } catch {
+          setError(user ? 'Não foi possível salvar o perfil. Tente novamente.' :
+            'Conta criada. Recarregue a página para concluir o perfil.')
           return
         }
-        if (user) {
-          const file = data.get('photo')
-          let uploadedPath: string | null = null
-          if (file instanceof File && file.size) {
-            if (profilePhotoError(file)) {
-              setError(profilePhotoError(file))
-              return
-            }
-            uploadedPath = `${user.id}/${crypto.randomUUID()}.${file.type.split('/')[1]}`
-            const { error } = await supabase.storage.from('avatars').upload(uploadedPath, file)
-            if (error) throw error
-            profile.avatar = supabase.storage.from('avatars').getPublicUrl(uploadedPath).data.publicUrl
-          }
-          const { error } = await supabase.auth.updateUser({ data: profile })
-          if (error) {
-            if (uploadedPath) await supabase.storage.from('avatars').remove([uploadedPath])
-            throw error
-          }
-          const previousAvatar = user.user_metadata.avatar
-          const ownFolder = supabase.storage.from('avatars').getPublicUrl(`${user.id}/`).data.publicUrl
-          if (typeof previousAvatar === 'string' && previousAvatar.startsWith(ownFolder) && previousAvatar !== profile.avatar) {
-            // ponytail: best-effort cleanup; add a scheduled orphan sweep if storage grows.
-            await supabase.storage.from('avatars').remove([`${user.id}/${previousAvatar.slice(ownFolder.length)}`])
-          }
-          form.reset()
-          setMessage('Perfil salvo.')
-        } else {
-          const { data: result, error } = await supabase.auth.signUp({ email, password, options: { data: profile } })
-          if (error) throw error
-          if (result.session) { await syncWikiSession(result.session); window.location.assign(nextPath) }
-          setMessage(result.session ? 'Conta criada! Você já pode personalizar seu perfil.' : 'Cadastro recebido. Entre com seu email e senha. Se não conseguir acessar, fale com o administrador da wiki.')
-          setMode('login')
-          setShowPassword(false)
-          setShowConfirmation(false)
-          form.reset()
-        }
+        window.location.assign(user ? '/login' : nextPath)
       } else {
-        if (neonMode) {
-          const { error } = await (await neonClient()).signIn.email({ email, password })
-          if (error) throw error
-          window.location.assign(nextPath)
-          return
-        }
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+        const { error } = await (await neonClient()).signIn.email({ email, password })
         if (error) throw error
-        await syncWikiSession(data.session)
         window.location.assign(nextPath)
       }
     } catch (error) {
@@ -301,8 +243,8 @@ export default function LoginPage() {
         <p className="mt-3 text-sm text-slate-300">{user ? 'Escolha como você aparece nas crônicas de Átrias.' : 'Faça parte das crônicas de Átrias. A leitura continua aberta a todos.'}</p>
         {loading ? <p role="status" className="mt-6">Carregando conta…</p> : <>
           {!user && <div className="my-6 flex gap-4" aria-label="Acesso à conta">
-            <button type="button" disabled={busy} aria-pressed={mode === 'login'} onClick={() => { setMode('login'); setShowPassword(false); setShowConfirmation(false); setError(''); setMessage('') }} className={mode === 'login' ? 'text-amber-300 underline underline-offset-8' : 'text-slate-300'}>Entrar</button>
-            <button type="button" disabled={busy} aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setShowPassword(false); setShowConfirmation(false); setError(''); setMessage('') }} className={mode === 'signup' ? 'text-amber-300 underline underline-offset-8' : 'text-slate-300'}>Criar conta</button>
+            <button type="button" disabled={busy} aria-pressed={mode === 'login'} onClick={() => { setMode('login'); setShowPassword(false); setShowConfirmation(false); setError('') }} className={mode === 'login' ? 'text-amber-300 underline underline-offset-8' : 'text-slate-300'}>Entrar</button>
+            <button type="button" disabled={busy} aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setShowPassword(false); setShowConfirmation(false); setError('') }} className={mode === 'signup' ? 'text-amber-300 underline underline-offset-8' : 'text-slate-300'}>Criar conta</button>
           </div>}
           <form key={user ? `${user.id}:${user.updated_at}` : mode} onSubmit={submit} className="mt-6 space-y-5">
             <fieldset disabled={busy} className="space-y-5">
@@ -311,10 +253,9 @@ export default function LoginPage() {
               <button className={`${buttonClass} w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300`} disabled={busy}>{busy ? 'Aguarde…' : user ? 'Salvar perfil' : mode === 'signup' ? 'Criar conta' : 'Entrar'}</button>
             </fieldset>
           </form>
-          {neonMode && user && <ChangePassword key={user.id} />}
+          {user && <ChangePassword key={user.id} />}
         </>}
         {error && error !== 'As senhas não coincidem.' && <p role="alert" className="mt-5 rounded border border-red-400/40 bg-red-950/30 p-3 text-sm text-red-200">{error}</p>}
-        {message && <p role="status" className="mt-5 rounded border border-green-400/30 bg-green-950/30 p-3 text-sm text-green-200">{message}</p>}
       </section>
     </div>
   </main>

@@ -1,4 +1,4 @@
--- Apply to the content database (DATABASE_URL), not necessarily Supabase Auth.
+-- Apply to the content database (DATABASE_URL).
 create table public.wiki_dms (
   user_id uuid primary key,
   created_at timestamptz not null default now()
@@ -6,7 +6,7 @@ create table public.wiki_dms (
 alter table public.wiki_dms enable row level security;
 revoke all on public.wiki_dms from public;
 
--- Reads and writes go through the server, which validates the Supabase identity.
+-- Reads and writes go through the server, which validates the member session.
 -- Restrictive policies also close any pre-existing permissive Data API policies.
 alter table public.entities enable row level security;
 create policy "Content requires the wiki server" on public.entities

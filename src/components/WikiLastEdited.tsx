@@ -1,30 +1,15 @@
 import Link from 'next/link'
-import { neonMode } from '@/lib/neonMode'
-import { supabase } from '@/lib/supabase'
 import type { Entity } from '@/db/schema'
 
 async function editorName(entity: Pick<Entity, 'updatedBy'>) {
   if (!entity.updatedBy) return null
 
-  if (neonMode) {
-    try {
-      const { wikiProfile } = await import('@/lib/neonProfiles')
-      return (await wikiProfile(entity.updatedBy))?.display_name ?? null
-    } catch {
-      return 'Autor indisponível'
-    }
-  }
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('display_name')
-    .eq('id', entity.updatedBy)
-    .maybeSingle()
-
-  if (error) {
-    console.error('Failed to load wiki editor profile:', error)
+  try {
+    const { wikiProfile } = await import('@/lib/neonProfiles')
+    return (await wikiProfile(entity.updatedBy))?.display_name ?? null
+  } catch {
     return 'Autor indisponível'
   }
-  return data?.display_name?.trim() || null
 }
 
 export async function WikiLastEdited({ entity }: { entity: Pick<Entity, 'createdAt' | 'updatedAt' | 'updatedBy' | 'revision'> & { isSpoiler?: boolean | null } }) {

@@ -1,9 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { neonMode } from '@/lib/neonMode'
 import { uploadMedia } from '@/lib/memberClient'
-import { supabase } from '@/lib/supabase'
 
 export function ImageUpload({ onUpload, onBusyChange }: { onUpload: (url: string) => void; onBusyChange: (busy: boolean) => void }) {
   const [busy, setBusy] = useState(false)
@@ -20,18 +18,7 @@ export function ImageUpload({ onUpload, onBusyChange }: { onUpload: (url: string
         }
         setBusy(true); onBusyChange(true)
         try {
-          if (neonMode) {
-            onUpload(await uploadMedia(file, 'wiki-media'))
-            return
-          }
-          const { data: { user } } = await supabase.auth.getUser()
-          if (!user || user.is_anonymous) throw new Error('Entre na sua conta para enviar fotos.')
-          const path = `${user.id}/${crypto.randomUUID()}.${file.type.split('/')[1]}`
-          const bucket = supabase.storage.from('wiki-media')
-          const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false })
-          if (error) throw new Error('Não foi possível enviar a foto. Tente novamente; os outros campos foram mantidos.')
-          // ponytail: immutable shared files; add an orphan sweep if abandoned uploads accumulate.
-          onUpload(bucket.getPublicUrl(path).data.publicUrl)
+          onUpload(await uploadMedia(file, 'wiki-media'))
         } catch (error) { setError(error instanceof Error ? error.message : 'Não foi possível enviar a foto.') }
         finally { setBusy(false); onBusyChange(false) }
       }} />

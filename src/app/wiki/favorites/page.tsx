@@ -16,7 +16,7 @@ export default function FavoritesPage() {
   return <main className="min-h-screen bg-zinc-900 px-4 py-8 text-zinc-100 selection:bg-amber-300 selection:text-zinc-950 sm:px-8"><div className="mx-auto max-w-3xl">
     <Link href="/" className="inline-flex min-h-11 items-center rounded text-amber-400 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400">Início</Link>
     <h1 className="mt-4 font-cinzel text-3xl font-bold text-amber-400">Favoritos</h1>
-    {loading ? <p role="status" className="mt-6">Carregando conta…</p> : !user || user.is_anonymous ? <div className="mt-6">
+    {loading ? <p role="status" className="mt-6">Carregando conta…</p> : !user ? <div className="mt-6">
       <p className="text-zinc-300">Entre na sua conta para acessar suas páginas favoritas.</p>
       <Link href="/login?next=/wiki/favorites" className="mt-4 inline-flex min-h-11 items-center rounded px-3 text-amber-400 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-amber-400">Entrar para ver favoritos</Link>
     </div> : <Favorites key={user.id} userId={user.id} />}

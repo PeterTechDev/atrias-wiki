@@ -19,7 +19,7 @@ async function main() {
       id uuid PRIMARY KEY, type text, slug text, name text, description text,
       archived_at timestamptz, updated_at timestamptz DEFAULT now(), is_spoiler boolean DEFAULT false
     )`)
-    await pool.query(readFileSync('supabase/migrations/20260908150000_entity_favorites.sql', 'utf8').replaceAll('public.', 'pg_temp.'))
+    await pool.query(readFileSync('db/migrations/20260908150000_entity_favorites.sql', 'utf8').replaceAll('public.', 'pg_temp.'))
     const { addFavorite, removeFavorite, isFavorite, listFavorites } = await import('../src/db/queries/favorites')
     const a = randomUUID(), b = randomUUID(), id = randomUUID(), unsupported = randomUUID()
     await pool.query("INSERT INTO entities (id, type, slug, name) VALUES ($1, 'character', 'test', 'Test'), ($2, 'session', 'session', 'Session')", [id, unsupported])

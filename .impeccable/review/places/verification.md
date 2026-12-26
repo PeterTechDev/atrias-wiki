@@ -7,7 +7,6 @@ Verificado em 10/09/2026, pelo servidor local em `http://localhost:3000`.
 - API: referência inválida rejeitada; consulta de referências de membros sem sessão rejeitada.
 - Oito páginas dos NPCs de Solária responderam 200. Navegação Lysandra → Solária passou.
 - Galeria: ampliar, abrir original, fechar por Escape e devolver foco passaram.
-- Supabase: migration do bucket `wiki-media` aplicada; `supabase/tests/wiki-media.sql` passou com rollback, incluindo isolamento por pasta e bloqueio de conta anônima.
 - Upload autenticado de um arquivo real ainda não foi exercitado no navegador. Validação de arquivo e preservação dos outros campos foram verificadas.
 
 ## Avaliação visual
