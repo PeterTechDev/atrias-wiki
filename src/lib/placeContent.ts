@@ -27,6 +27,24 @@ export function getPlaceMaps(data: { maps?: CharacterMedia[]; map?: string }) {
   return getCharacterMedia({ media: data.maps, image: data.map }).filter(item => item.type === 'image')
 }
 
+// Editorial focus is a normalized rectangle, measured from the top left.
+// Only the atlas has a known coordinate system. Never crop unrelated plans.
+export function atlasCrop(item: CharacterMedia | undefined, coords?: number[]) {
+  if (item?.src !== '/world-map.jpg') return
+  if ('focus' in item && item.focus && typeof item.focus === 'object') {
+    const { x, y, width, height } = item.focus as Record<string, number>
+    if ([x, y, width, height].every(Number.isFinite) && x >= 0 && y >= 0 &&
+        width > 0 && height > 0 && x + width <= 1 && y + height <= 1) {
+      const w = Math.round(width * 8192), h = Math.round(height * 7842)
+      if (w && h) return { x: Math.round(x * 8192), y: Math.round(y * 7842), w, h }
+    }
+  }
+  if (!coords || coords.length !== 2 || !coords.every(Number.isFinite)) return
+  const [x, y] = coords
+  if (x < 0 || y < 0 || x > 8192 || y > 7842) return
+  return { x: Math.max(0, Math.min(x - 300, 8192 - 600)), y: Math.max(0, Math.min(y - 230, 7842 - 460)), w: 600, h: 460 }
+}
+
 export function validatePlaceData(data: Record<string, unknown>) {
   for (const key of ['type', 'region', 'population', 'government', 'climate', 'function', 'design']) {
     if (data[key] !== undefined && (typeof data[key] !== 'string' || data[key].length > 5000)) throw new Error('Use textos de até 5.000 caracteres na ficha do lugar.')

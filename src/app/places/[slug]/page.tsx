@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { Icon } from '@iconify/react'
 import { getEntitiesByType, getEntityBySlug } from '@/db/queries/entities'
 import type { PlaceData } from '@/types/entities'
-import { getPlaceContent, getPlaceMaps } from '@/lib/placeContent'
+import { atlasCrop, getPlaceContent, getPlaceMaps } from '@/lib/placeContent'
 import { getCharacterMedia, isMediaUrl } from '@/lib/characterMedia'
 import { getPlaceMarker } from '@/lib/mapLocations'
 import ImageGallery from '@/components/ImageGallery'
@@ -25,9 +25,13 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   if (!entity) notFound()
   const data = (entity.data ?? {}) as PlaceData
   const content = getPlaceContent(data, entity.description ?? '')
+  const [lead, ...paragraphs] = content.intro.split(/\r?\n/).filter(line => line.trim())
+  const continuation = paragraphs.join('\n')
   const media = getCharacterMedia(data, entity.image)
   const maps = getPlaceMaps(data)
   const marker = getPlaceMarker(data, slug)
+  const crop = atlasCrop(maps[0], marker?.coords)
+  const gallery = crop ? maps.slice(1) : maps
   const residents = data.residents ?? []
   const characters = residents.some(resident => resident.characterSlug) ? await getEntitiesByType('character') : []
   const sections = [
@@ -42,17 +46,19 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   ].filter(fact => fact.value)
   const landmarks = (data.notableLocations ?? []).filter(Boolean)
   const navigation = [
-    ...(content.intro ? [{ id: 'visao-geral', title: 'Visão geral' }] : []),
+    ...(continuation ? [{ id: 'contexto', title: 'Visão geral' }] : []),
     ...sections.map((section, index) => ({ id: `secao-${index + 1}`, title: section.title })),
     ...(residents.length ? [{ id: 'pessoas', title: 'Pessoas' }] : []),
     ...(landmarks.length ? [{ id: 'locais', title: 'Locais de interesse' }] : []),
     ...(maps.length ? [{ id: 'mapas', title: 'Mapas' }] : []),
   ]
+  const compact = crop && !gallery.length && !media.length && !facts.length && lead && navigation.length === 1
   return <main id="inicio" className={styles.page}>
-    <div className={styles.container}>
+    <div className={compact ? `${styles.container} ${styles.compact}` : styles.container}>
       <nav aria-label="Caminho da página" className={styles.breadcrumb}><Link href="/">Início</Link><span aria-hidden="true">/</span><Link href="/places">Lugares</Link><span aria-hidden="true">/</span><span aria-current="page">{entity.name}</span></nav>
       <header className={styles.identity}>
         <div><h1>{entity.name}</h1>{(data.type || data.region) && <p className={styles.location}>{[data.type, data.region].filter(Boolean).join(' · ')}</p>}</div>
+        {lead && <div id="visao-geral" className={`${styles.intro} ${styles.prose}`}><Paragraphs text={lead} /></div>}
         <div className={styles.actions}>
           {marker && <Link href={`/map?place=${encodeURIComponent(slug)}`} className={styles.mapLink}><Icon icon="mdi:map-marker-outline" aria-hidden="true" />Ver no mapa de Átrias</Link>}
           <WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="places" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
@@ -61,10 +67,11 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
       {!!media.length && <div className={styles.cover}><ImageGallery media={media} name={entity.name} /></div>}
       {!!facts.length && <dl className={styles.facts} aria-label="Ficha do lugar">{facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
       {navigation.length > 1 && <nav aria-label="Nesta página" className={styles.sectionNav}><span>Nesta página</span><div>{navigation.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}</div></nav>}
-      <div className={styles.reading}>
-        {content.intro ? <section id="visao-geral" className={styles.section}><h2>Visão geral</h2><div className={styles.prose}><Paragraphs text={content.intro} /></div></section> : !sections.length && <p className={styles.empty}>A descrição deste lugar ainda não foi registrada.</p>}
+      {!lead && !sections.length && <p className={styles.empty}>A descrição deste lugar ainda não foi registrada.</p>}
+      {(continuation || !!sections.length) && <div className={styles.reading}>
+        {continuation && <section id="contexto" className={styles.section}><h2>Visão geral</h2><div className={styles.prose}><Paragraphs text={continuation} /></div></section>}
         {sections.map((section, index) => <section key={index} id={`secao-${index + 1}`} className={styles.section}><h2>{section.title}</h2><div className={styles.prose}><Paragraphs text={section.content} /></div></section>)}
-      </div>
+      </div>}
       {!!residents.length && <section id="pessoas" className={styles.people}>
         <h2>Pessoas de {entity.name}</h2>
         <div className={styles.peopleGrid}>{residents.map((resident, index) => {
@@ -81,7 +88,19 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
         })}</div>
       </section>}
       {!!landmarks.length && <section id="locais" className={styles.section}><h2>Locais de interesse</h2><ul className={styles.landmarks}>{landmarks.map((place, index) => <li key={index}>{place}</li>)}</ul></section>}
-      {!!maps.length && <section id="mapas" className={styles.maps}><div className={styles.mapHeading}><h2>Mapas do lugar</h2>{marker && <Link href={`/map?place=${encodeURIComponent(slug)}`}>Localizar em Átrias<Icon icon="mdi:arrow-top-right" aria-hidden="true" /></Link>}</div><ImageGallery media={maps} name={`Mapas de ${entity.name}`} /></section>}
+      {!!maps.length && <section id="mapas" className={styles.maps}>
+        <div className={styles.mapHeading}>
+          <h2>{crop && !gallery.length ? 'Localização em Átrias' : 'Mapas do lugar'}</h2>
+          {crop && <a href={maps[0].src} target="_blank" rel="noopener noreferrer">Abrir mapa completo<Icon icon="mdi:open-in-new" aria-hidden="true" /></a>}
+        </div>
+        {crop && <figure className={styles.atlas}>
+          <svg role="img" aria-label={maps[0].alt || entity.name} viewBox={`${crop.x} ${crop.y} ${crop.w} ${crop.h}`}>
+            <image href={maps[0].src} width="8192" height="7842" />
+          </svg>
+          {(maps[0].caption || maps[0].credit) && <figcaption>{maps[0].caption}{maps[0].credit && <span> Crédito: {maps[0].credit}</span>}</figcaption>}
+        </figure>}
+        {!!gallery.length && <ImageGallery media={gallery} name={`Mapas — ${entity.name}`} />}
+      </section>}
       <div className={styles.endmatter}><WikiLastEdited entity={entity} /><div><Link href="/places"><Icon icon="mdi:arrow-left" aria-hidden="true" />Todos os lugares</Link><a href="#inicio">Voltar ao início<Icon icon="mdi:arrow-up" aria-hidden="true" /></a></div></div>
     </div>
     <footer className={styles.footer}><span className="font-cinzel">Wiki Átrias</span><p>As crônicas de Átrias são escritas pelo sangue dos heróis e as lágrimas dos caídos.</p></footer>

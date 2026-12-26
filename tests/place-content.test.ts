@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict'
-import { getPlaceContent, getPlaceMaps, parsePlaceDescription, validatePlaceData } from '../src/lib/placeContent'
+import { atlasCrop, getPlaceContent, getPlaceMaps, parsePlaceDescription, validatePlaceData } from '../src/lib/placeContent'
 import { getPlaceMarker } from '../src/lib/mapLocations'
 import { mergeEntityData } from '../src/db/queries/entityEditing'
 
 const imported = 'Uma vila.\r\nOutro parágrafo.\r\nGOVERNO\r\nUm conselho.\r\nCOMÉRCIO\r\nUma feira.'
+const atlas = { type: 'image' as const, src: '/world-map.jpg' }
+const escamas = { ...atlas, focus: { x: 1040/8192, y: 3770/7842, width: 600/8192, height: 460/7842 } }
+const expected = { x: 1040, y: 3770, w: 600, h: 460 }
+assert.deepEqual(atlasCrop(escamas, [1, 1]), expected, 'Editorial framing takes precedence')
+assert.deepEqual(atlasCrop(atlas, [1340, 4000]), expected)
+assert.deepEqual(atlasCrop(atlas, [3, 7840]), { x: 0, y: 7382, w: 600, h: 460 })
+assert.equal(atlasCrop(atlas), undefined)
+assert.equal(atlasCrop(atlas, [NaN, 1]), undefined)
+assert.equal(atlasCrop({ ...atlas, src: '/images/maps/solaria.jpg' }, [2426, 4851]), undefined)
+const invalidCrop = { ...atlas, focus: { ...escamas.focus, width: 2 } }
+assert.equal(atlasCrop(invalidCrop), undefined)
 assert.deepEqual(parsePlaceDescription(imported), { intro: 'Uma vila.\nOutro parágrafo.', sections: [{ title: 'Governo', content: 'Um conselho.' }, { title: 'Comércio', content: 'Uma feira.' }] })
 assert.equal(getPlaceContent({ sections: [] }, imported).intro, imported, 'Explicit sections must not reparse editorial content')
 assert.deepEqual(getPlaceMaps({ maps: [], map: '/legacy.png' }), [], 'Removing maps must not resurrect the legacy map')

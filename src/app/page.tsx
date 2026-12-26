@@ -1,7 +1,7 @@
 import WikiImage from '@/components/WikiImage'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
-import CinematicComet from '@/components/CinematicComet'
+import LibraryLight from './LibraryLight'
 import { getEntityCounts, getEntitiesByType } from '@/db/queries/entities'
 import { getCharacterMedia } from '@/lib/characterMedia'
 import { getPlaceContent, getPlaceMaps } from '@/lib/placeContent'
@@ -36,8 +36,8 @@ export default async function Home() {
   ]
 
   return <main className={styles.page}>
-    <CinematicComet />
     <section className={styles.hero} aria-labelledby="home-title">
+      <LibraryLight />
       <div className={styles.heroContent}>
         <h1 id="home-title">Wiki Átrias</h1>
         <p className={styles.subtitle}>Desvende as crônicas de Átrias.</p>

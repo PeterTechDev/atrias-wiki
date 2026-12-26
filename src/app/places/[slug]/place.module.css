@@ -11,6 +11,7 @@
 .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
 .breadcrumb span { overflow-wrap: anywhere; }
 .identity { padding-block: 28px 32px; }
+.intro { margin-top: 18px; max-width: 42rem; }
 .identity h1 { font-family: var(--font-cinzel); font-weight: 400; font-size: clamp(34px, 4.6vw, 60px); line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; color: #0a1628; }
 .location { margin-top: 14px; color: #785023; font-family: var(--font-crimson); font-size: 22px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
@@ -45,6 +46,12 @@
 .landmarks { list-style: disc; padding-left: 22px; font-family: var(--font-crimson); font-size: 20px; line-height: 1.6; }
 .landmarks li + li { margin-top: 12px; }
 .maps { margin-top: 52px; padding-top: 36px; border-top: 1px solid #bdae95; }
+.identity + .maps { margin-top: 0; padding-top: 20px; max-width: 42rem; }
+.atlas { max-width: 42rem; margin-bottom: 20px; }
+.atlas svg { display: block; width: 100%; overflow: hidden; border-radius: 10px; }
+.atlas figcaption { font: 18px/1.5 var(--font-crimson); color: #665b49; margin-top: 8px; }
+.mapHeading:has(a) { margin-bottom: 12px; align-items: center; gap: 0 12px; }
+.page .mapHeading:has(a) h2 { margin: 0; }
 .mapHeading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
 .mapHeading a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: 14px; color: #785023; }
 .empty { padding-block: 32px; font-family: var(--font-crimson); font-size: 21px; }
@@ -54,6 +61,16 @@
 .endmatter a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: 14px; }
 .footer { background: #0a1628; color: #c6a862; padding: 28px 24px; text-align: center; }
 .footer p { color: #e8dcc8; font-family: var(--font-crimson); font-size: 17px; font-style: italic; margin-top: 12px; }
+@media (min-width: 1000px) {
+  .compact { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 56px; }
+  .compact .breadcrumb, .compact .endmatter { grid-column: 1 / -1; }
+  .compact .identity { padding-top: 44px; }
+  .compact .identity + .maps { padding-top: 36px; border: 0; }
+  .compact .mapHeading { order: 1; margin: 8px 0 0; }
+  .compact .maps { display: flex; flex-direction: column; align-self: start; }
+  .compact .atlas { margin: 0; }
+  .compact .mapHeading h2 { font-size: 20px; }
+}
 @media (max-width: 767px) {
   .container { width: calc(100% - 40px); }
   .identity { padding-block: 20px 24px; }

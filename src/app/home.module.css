@@ -9,7 +9,12 @@
 .page p { font-family: var(--font-crimson); font-size: 19px; line-height: 1.6; overflow-wrap: anywhere; }
 .page a svg { width: 20px; height: 20px; flex-shrink: 0; }
 .container { width: min(100% - 48px, 1152px); margin-inline: auto; }
-.hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; background: linear-gradient(to bottom, #0a1628cc, #0a162880 50%, #0a1628), url('/hero.png') center / cover; }
+.hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; background: url('/hero.png') center / cover; }
+.hero canvas, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero canvas { object-fit: cover; }
+.hero::after { content: ''; background: linear-gradient(to bottom, #0a162895, #0a162878 46%, #0a1628a8 76%, #0a1628); }
+.hero .scrollHint { z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .hero canvas { display: none; } }
 .heroContent { position: relative; z-index: 10; width: 100%; max-width: 960px; margin-top: -80px; padding: 64px 24px; text-align: center; }
 .hero h1 { font-size: clamp(48px, 7vw, 96px); line-height: 1.15; font-weight: 700; color: #c6a862; text-shadow: 0 4px 20px #0a1628; }
 .hero .subtitle { margin-top: 16px; font-family: var(--font-manuscript); font-size: 24px; font-style: italic; color: #e8dcc8; }
