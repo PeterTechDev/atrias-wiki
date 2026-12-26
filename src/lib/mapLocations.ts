@@ -5,24 +5,24 @@ export type LocationCategory = 'local' | 'reino'
 const baseLocations = [
   { name: 'Burgo de Handoar', coords: [2029, 3732], type: 'Burgo', link: '/places/burgo-de-handoar', description: 'A noroeste das planícies de Noan, Cohlen voltou a este burgo para pedir conselho ao cavaleiro Ravier.', category: 'local' as LocationCategory },
   { name: 'Sol Manso', coords: [3015, 3345], type: 'Vila', link: '/places/sol-manso', description: 'Na Floresta de Galendale, pontes suspensas ligam as casas entre as árvores.', category: 'local' as LocationCategory },
-  { name: 'Noan', coords: [2375, 3975], type: 'Cidade', link: '/places/noan', description: 'Cidade de Godfric Wolvenhart, entre as planícies de Noan e o lago Artarian.', category: 'local' as LocationCategory },
+  { name: 'Noan', coords: [2375, 3975], type: 'Capital', link: '/places/noan', description: 'Capital de Nerânia, entre as planícies de Noan e o lago Artarian.', category: 'local' as LocationCategory },
   { name: 'Velyhem', coords: [2908, 4174], type: 'Cidade', link: '/places/velyhem', description: 'Da sede do Consórcio Mercante Doran partem suprimentos para o sul de Nerânia.', category: 'local' as LocationCategory },
-  { name: 'Porto Leal', coords: [3157, 3728], type: 'Cidade', link: '/places/porto-leal', description: 'Porto de Nerânia na costa da Baía dos Reis.', category: 'local' as LocationCategory },
+  { name: 'Porto Leal', coords: [3157, 3728], type: 'Cidade portuária', link: '/places/porto-leal', description: 'Porto de Nerânia na costa da Baía dos Reis.', category: 'local' as LocationCategory },
   // Key locations (Solária region)
-  { name: 'Abrigo de Solária', coords: [2426, 4851], type: 'Vila', link: '/places/abrigo-de-solaria', description: 'Uma vila acolhedora nas Colinas do Serpeio', category: 'local' as LocationCategory },
-  { name: 'Vigília de Akos', coords: [2812, 4630], type: 'Entreposto', link: '/places/vigilia-de-akos', description: 'A mata esconde as muralhas de madeira da Vigília. Foi ali, no coração da Mortalha, que o cavaleiro Akos fundou o entreposto para proteger quem atravessa a floresta.', category: 'local' as LocationCategory },
-  { name: 'Pengram', coords: [2334, 5008], type: 'Vila', link: '/places/pengram', description: 'O Pináculo de Meandor se ergue acima dos campos cultivados. A Lareira Desgastada recebe os viajantes da estrada.', category: 'local' as LocationCategory },
+  { name: 'Abrigo de Solária', coords: [2423, 4848], type: 'Vila', link: '/places/abrigo-de-solaria', description: 'Uma vila acolhedora nas Colinas do Serpeio', category: 'local' as LocationCategory },
+  { name: 'Vigília de Akos', coords: [2807, 4631], type: 'Entreposto', link: '/places/vigilia-de-akos', description: 'A mata esconde as muralhas de madeira da Vigília. Foi ali, no coração da Mortalha, que o cavaleiro Akos fundou o entreposto para proteger quem atravessa a floresta.', category: 'local' as LocationCategory },
+  { name: 'Pengram', coords: [2331, 5007], type: 'Vila', link: '/places/pengram', description: 'O Pináculo de Meandor se ergue acima dos campos cultivados. A Lareira Desgastada recebe os viajantes da estrada.', category: 'local' as LocationCategory },
   { name: 'A Mortalha', coords: [2768, 4689], type: 'Floresta', link: '/places/mortalha', description: 'Floresta da Mortalha Negra — densa e cheia de mistérios', category: 'local' as LocationCategory },
-  { name: 'Portão do Vale', coords: [2899, 4930], type: 'Fortaleza', link: null, description: 'Passagem fortificada ao sul da Mortalha', category: 'local' as LocationCategory },
+  { name: 'Portão do Vale', coords: [2898, 4927], type: 'Vila fortificada', link: null, description: 'Ao sul da Mortalha, a vila murada guarda a passagem junto às Corredeiras de Valenrock.', category: 'local' as LocationCategory },
   { name: 'Forte Falcão Cinzento', coords: [3464, 3102], type: 'Fortaleza', link: '/places/forte-falcao-cinzento', description: 'A oeste do Monte Soleste, o forte ocupa as colinas na margem do rio, a leste dos Rochedos de Baldren.', category: 'local' as LocationCategory },
-  { name: 'Forte da Aliança', coords: [2686, 5048], type: 'Fortaleza', link: '/places/forte-da-alianca', description: 'Posto do Protetorado de Vellenor no extremo sul de Nerânia.', category: 'local' as LocationCategory },
-  { name: 'Valtriunfo', coords: [2470, 4578], type: 'Cidade', link: '/places/valtriunfo', description: 'Cidade junto ao rio Sollan, ao norte do Abrigo de Solária.', category: 'local' as LocationCategory },
+  { name: 'Forte da Aliança', coords: [2682, 5047], type: 'Fortaleza', link: '/places/forte-da-alianca', description: 'Posto do Protetorado de Vellenor no extremo sul de Nerânia.', category: 'local' as LocationCategory },
+  { name: 'Valtriunfo', coords: [2466, 4575], type: 'Vila', link: '/places/valtriunfo', description: 'Povoação junto ao rio Sollan, ao norte do Abrigo de Solária.', category: 'local' as LocationCategory },
   // Centers of the symbols (or the ice field label) on public/world-map.jpg, 8192 × 7842.
   { name: 'Pedraluna', coords: [2465, 3382], type: 'Vila', link: '/places/pedraluna', description: 'Quem segue a estrada junto ao rio Gawain encontra Pedraluna à beira do lago. Entre as casas, os moradores guardaram espaço para árvores de sombra larga e arbustos carregados de fruta.', category: 'local' as LocationCategory },
-  { name: "Khal'Guldur", coords: [3915, 1344], type: 'Salões anões', link: '/places/khal-guldur', description: 'O martelar das forjas se ouvia por todo o norte de Skeld. Daí o nome de Salões do Trovão. Quando Nidhogg despertou nas profundezas, os sobreviventes selaram as passagens de seu antigo lar.', category: 'local' as LocationCategory },
+  { name: "Khal'Guldur", coords: [3915, 1344], type: 'Salões anões', link: '/places/khal-guldur', description: 'O mapa registra os salões como Khal’Gudur. O martelar das forjas se ouvia por todo o norte de Skeld. Daí o nome de Salões do Trovão. Quando Nidhogg despertou nas profundezas, os sobreviventes selaram as passagens de seu antigo lar.', category: 'local' as LocationCategory },
   { name: 'Sverdflis', coords: [3686, 1548], type: 'Campo de batalha', link: '/places/sverdflis', description: 'Dizem que o último golpe de Thrandorin partiu o gelo. Das águas de Skeld o rei saiu com o machado quebrado numa mão e a cabeça de Ner’drul na outra. Aquele trecho de gelo ganhou o nome de Sverdflis, a Lâmina Partida.', category: 'local' as LocationCategory },
   // Centros conferidos sobre o mapa original. Sekati usa a legenda do arquipélago.
-  { name: 'Balsa Longa', coords: [3114, 5398], type: 'Posto costeiro', link: '/places/balsa-longa', description: 'Os Cavaleiros de Nerânia guardam a passagem para Calygraph.', category: 'local' as LocationCategory },
+  { name: 'Balsa Longa', coords: [3114, 5398], type: 'Vila portuária', link: '/places/balsa-longa', description: 'Os Cavaleiros de Nerânia guardam a passagem para Calygraph.', category: 'local' as LocationCategory },
   { name: 'Kanoa', coords: [3109, 5105], type: 'Vila pesqueira', link: '/places/kanoa', description: 'O farol branco sobre a falésia guia os barcos de pesca de volta ao cais.', category: 'local' as LocationCategory },
   { name: 'Calygraph', coords: [3199, 5609], type: 'Ilha', link: '/places/calygraph', description: 'Há mais de um caminho até a grande biblioteca. Um deles começa nas páginas de um livro.', category: 'local' as LocationCategory },
   { name: 'Ilhas Sekati', coords: [3350, 5437], type: 'Arquipélago', link: '/places/ilhas-sekati', description: 'Do porto de Kanoa partem barcos para o arquipélago. A travessia passa por recifes.', category: 'local' as LocationCategory },
@@ -98,7 +98,7 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
   'burgo-de-handoar': { related: ['noan'], aliases: ['Handoar', 'Ravier', 'Cohlen'] },
   noan: {
     related: ['nerania', 'velyhem', 'burgo-de-handoar', 'abrigo-de-solaria'],
-    aliases: ['Planícies de Noan', 'Lago Artarian'],
+    aliases: ['Godfric Wolvenhart', 'Planícies de Noan', 'Lago Artarian'],
     notes: [
       ['Garanhões Reais', 'A equipe representa Noan nas partidas de Paragon.'],
       ['Comércio com Solária', 'Os condados de Noan compram ferro e prata da Companhia Roccia.'],
@@ -141,7 +141,7 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
   'vedren': {"related": ["horundarfell", "brynor", "skelligard"]},
   'vigilia-de-akos': {
     image: 'akos',
-    aliases: ['Patrulheiros de Akos', 'Patrulheiros da Vigília de Akos'],
+    aliases: ['Patrulheiros de Akos', 'Patrulheiros da Vigília de Akos', 'Vigília de Akros'],
     related: ['mortalha', 'abrigo-de-solaria'],
     notes: [
       ['Estalagem da Lua Crescente', 'Na estalagem de Grombard Pedravermelha, os viajantes trocam histórias à mesa, entre a sopa de cogumelos e o ensopado de javali.'],
@@ -166,7 +166,7 @@ export const atlas: Partial<Record<string, AtlasEntry>> = {
   },
   humma: { image: 'humma', related: ['pedraluna', 'forte-falcao-cinzento'], notes: [['Paragon', 'Grifos Audazes']] },
   skeld: { image: 'skeld', related: ['khal-guldur', 'sverdflis'], notes: [['Paragon', 'Gigantes do Trovão']] },
-  'khal-guldur': { related: ['skeld', 'sverdflis', 'skelligard'], notes: [['Pedra-Mãe', 'Thrandorin Dobra’ouro mandou cavar cada vez mais fundo em busca da pedra que, segundo ele, dera vida aos anões.']] },
+  'khal-guldur': { aliases: ['Khal’Gudur', 'Khal’Ghuldur'], related: ['skeld', 'sverdflis', 'skelligard'], notes: [['Pedra-Mãe', 'Thrandorin Dobra’ouro mandou cavar cada vez mais fundo em busca da pedra que, segundo ele, dera vida aos anões.']] },
   sverdflis: { related: ['skeld', 'khal-guldur'] },
   kandar: { notes: [['Paragon', 'Areias Ardentes']] },
   falandir: { notes: [['Paragon', 'Golens Furiosos']] },

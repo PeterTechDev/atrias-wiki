@@ -627,11 +627,13 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
           height: 24px;
           background: linear-gradient(135deg, #f59e0b, #d97706);
           border-radius: 50% 50% 50% 0;
-          transform: rotate(-45deg);
+          /* Align the rotated corner with the Leaflet anchor at (12, 32). */
+          transform: translateY(3px) rotate(-45deg);
           border: 3px solid #fbbf24;
           box-shadow: 0 2px 8px rgba(0,0,0,0.5);
         }
         .marker-reino {
+          transform: translate(2px, 2px);
           width: 12px;
           height: 12px;
           background: rgba(217, 119, 6, 0.6);

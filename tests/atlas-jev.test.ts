@@ -11,6 +11,7 @@ const falcao=locations.find(m=>m.id==='forte-falcao-cinzento')
 assert.deepEqual(falcao?.coords,[3464,3102])
 assert.equal(falcao?.link,'/places/forte-falcao-cinzento')
 for(const [query,expected] of [
+  ['Khal’Gudur','khal-guldur'],['Vigília de Akros','vigilia-de-akos'],['Águadoro','aguadoro'],
   ['Heladrien','heladrien'],['Elden’dor','heladrien'],["Elden'dor",'heladrien'],['Elden Dor','heladrien'],
   ['Kal`Ulv','kal-ulv'],['Kal’Ulv','kal-ulv'],['Ordem de Lycan','kal-ulv'],['Bushinoren','bushinoren'],
   ['Elandhruin','elandhiruin'],['Vala da Bruma','vala-da-bruxa'],['Vala da Bruxa','vala-da-bruxa'],
@@ -52,3 +53,9 @@ assert.equal(locations.find(m => m.id === 'kal-ulv')?.link, '/places/kal-ulv')
 
 const capital = locations.filter(m => m.coords[0] === 1765 && m.coords[1] === 3427)
 assert.deepEqual(capital.map(m => [m.id, m.name]), [['heladrien', 'Elden’dor']])
+
+for (const [id, coords] of Object.entries({
+  'abrigo-de-solaria': [2423, 4848], 'vigilia-de-akos': [2807, 4631],
+  pengram: [2331, 5007], 'portao-do-vale': [2898, 4927],
+  'forte-da-alianca': [2682, 5047], valtriunfo: [2466, 4575],
+})) assert.deepEqual(locations.find(m => m.id === id)?.coords, coords, id)
