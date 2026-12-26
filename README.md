@@ -17,11 +17,8 @@ responsável pela mesa. Após entrar, é possível editar o perfil e enviar uma 
 O menu superior mostra o perfil e permite sair. Recuperação de senha por email depende
 da futura configuração de SMTP.
 
-Supabase Auth gerencia as contas; `public.profiles` expõe apenas a identidade pública.
-As migrações e políticas de isolamento dos uploads estão em `supabase/`.
-Execute `npx supabase db query --linked -f supabase/tests/profiles.sql` para verificar as políticas.
-`NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` podem substituir
-os valores públicos do projeto no build. Nunca exponha credenciais administrativas.
+A aplicação usa Better Auth com cookies de sessão e PostgreSQL no Neon.
+Veja [configuração do ambiente](docs/NEON_PREVIEW.md) para contas, mídia e testes.
 
 O conteúdo existente continua no PostgreSQL/Drizzle. O login de membros não concede
 acesso ao painel administrativo, que mantém sua autenticação atual. Atribuição automática
@@ -39,17 +36,17 @@ processos separados. Os comandos individuais continuam disponíveis.
 
 ### Edição por membros
 
-Antes do rollout, aplique `supabase/migrations/20260908083000_wiki_entity_editing.sql` no
+Antes do rollout, aplique `db/migrations/20260908083000_wiki_entity_editing.sql` no
 banco que contém `entities`. A migration converte os timestamps sem fuso legados assumindo
-UTC, adiciona `updated_by`, `updated_by_source` e `revision`, e não cria FK para Supabase.
+UTC, adiciona `updated_by`, `updated_by_source` e `revision`.
 
 As páginas `/wiki/{collection}/new` e `/wiki/{collection}/{slug}/edit` exigem uma sessão
-Supabase não anônima. A API valida o bearer token no servidor, usa revisão otimista e preserva
+de membro. A API valida a sessão no servidor, usa revisão otimista e preserva
 chaves desconhecidas de `data`. `WIKI_EDITING_ENABLED=false` bloqueia POST/PATCH com 503,
 mantendo a leitura pública; o valor padrão permite testar a funcionalidade antes do rollout.
 
 O check local da preservação de dados é `npm run test:wiki`. Para uma publicação com runtime
-Next.js, configure `DATABASE_URL`, as variáveis públicas do Supabase e execute `npm run lint`
+Next.js, configure `DATABASE_URL`, as variáveis de autenticação e mídia e execute `npm run lint`
 e `npm run build` no preview antes de habilitar a escrita.
 
 Personagens têm uma coleção ordenada de até 50 imagens e vídeos em **Editar página →
@@ -69,11 +66,8 @@ de volta ao lugar. O ponto no mapa de Átrias é opcional e permite navegação 
 sentidos, inclusive quando mais de uma página compartilha o mesmo ponto.
 
 Na criação e edição de lugares, membros autenticados podem enviar JPG, PNG e WebP
-de até 5 MB. Aplique `supabase/migrations/20260911002801_wiki_media_uploads.sql`
-no projeto de Auth/Storage antes do rollout. O bucket `wiki-media` é público; somente
-contas não anônimas podem inserir arquivos na própria pasta. Arquivos são imutáveis;
-remover uma mídia da página não exclui o arquivo compartilhado. URLs continuam aceitas.
-Verifique as políticas com `supabase/tests/wiki-media.sql` no SQL Editor do Supabase.
+de até 5 MB. A API gera uma URL de envio temporária para a pasta do membro no
+bucket público `wiki-media`. Remover a mídia da página preserva o arquivo compartilhado.
 
 `npx tsx scripts/seed-solaria.ts` mostra as alterações; `--apply` cadastra os oito NPCs
 da referência e organiza Solária no banco de conteúdo, preservando registros existentes.
@@ -82,14 +76,14 @@ Execute `npm run test:places` para validação/compatibilidade. O check de naveg
 `tests/places.browser.mjs` exporta `checkPlaces(page)` para Playwright: usa o admin
 local, cria um lugar temporário, verifica edição/vínculos/remoção e o exclui ao terminar.
 
-O arquivamento de páginas usa `supabase/migrations/20260908090000_wiki_entity_archiving.sql`.
+O arquivamento de páginas usa `db/migrations/20260908090000_wiki_entity_archiving.sql`.
 Membros podem arquivar páginas pelo detalhe e excluir uma ou várias páginas em `/wiki/archived`.
 O check local de validação dos lotes é `npm run test:wiki-archiving`. A busca consulta o banco
 dinamicamente e páginas arquivadas permanecem invisíveis para visitantes.
 
 ### Favoritos
 
-Antes do rollout, aplique `supabase/migrations/20260908150000_entity_favorites.sql` no banco
+Antes do rollout, aplique `db/migrations/20260908150000_entity_favorites.sql` no banco
 que contém `entities`. Ela cria favoritos isolados por usuário e remove referências ao excluir a
 página. RLS bloqueia acesso direto pela Data API; as APIs usam a conexão de servidor proprietária da tabela (ou com BYPASSRLS). Reaplique a migration se a versão sem RLS já foi instalada.
 
@@ -97,7 +91,7 @@ Execute `npm run test:wiki-favorites` com `DATABASE_URL` em `.env.local`: o test
 
 ### Spoilers e permissão de mestre
 
-Aplique `supabase/migrations/20260908165107_wiki_dm_spoilers.sql` no banco de conteúdo
+Aplique `db/migrations/20260908165107_wiki_dm_spoilers.sql` no banco de conteúdo
 (`DATABASE_URL`) antes de publicar. A conexão do servidor precisa ser proprietária das
 tabelas ou ter BYPASSRLS; acesso direto pela Data API fica bloqueado.
 `npm run db:push` não substitui as políticas da migration.

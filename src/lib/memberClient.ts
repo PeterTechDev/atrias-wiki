@@ -1,11 +1,7 @@
-import { neonMode } from './neonMode'
-import { supabase } from './supabase'
-
 export type Member = {
   id: string
   email?: string
   updated_at?: string
-  is_anonymous?: boolean
   user_metadata: { first_name?: string; last_name?: string; display_name?: string; avatar?: string }
 }
 
@@ -16,15 +12,8 @@ export async function readProfile(signal?: AbortSignal): Promise<Member | null> 
 }
 
 export async function memberHeaders(expectedId?: string): Promise<Record<string, string>> {
-  if (neonMode) {
-    // The HTTP-only session cookie authenticates. The ID only guards against switching accounts.
-    return expectedId ? { 'X-Wiki-Account': expectedId } : {}
-  }
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session || session.user.is_anonymous || (expectedId && expectedId !== session.user.id)) {
-    throw new Error('Sua sessão expirou. Entre novamente e tente salvar.')
-  }
-  return { authorization: `Bearer ${session.access_token}` }
+  // The HTTP-only session cookie authenticates. The ID only guards against switching accounts.
+  return expectedId ? { 'X-Wiki-Account': expectedId } : {}
 }
 
 export async function neonClient() {

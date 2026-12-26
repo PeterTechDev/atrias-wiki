@@ -18,7 +18,7 @@ assert.doesNotMatch(wall, /Rápido|Texto Livre|Áudio|Manual|Despertar a Pena|In
 const page = readFileSync('src/app/sessions/new/page.tsx', 'utf8')
 assert.match(page, /sessionCreateView\(authLoading, user\) !== 'form'/)
 assert.match(page, /<SessionCreateWall \/>/)
-assert.match(page, /sessionSaveHeaders\(/)
+assert.match(page, /memberHeaders\(/)
 const form = page.indexOf('Informações Básicas')
 const gate = page.indexOf("sessionCreateView(authLoading, user) !== 'form'")
 assert.ok(gate !== -1 && form !== -1 && gate < form, 'the login wall must return before the session form')

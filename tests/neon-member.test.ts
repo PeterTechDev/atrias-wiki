@@ -3,7 +3,6 @@ import { mock } from 'node:test'
 import { randomUUID } from 'node:crypto'
 
 async function main() {
-  process.env.NEXT_PUBLIC_WIKI_PROVIDER = 'neon'
   const { memberHeaders } = await import('../src/lib/memberClient')
   const { lookupNeonMember } = await import('../src/lib/wikiAuth')
   const id = randomUUID()

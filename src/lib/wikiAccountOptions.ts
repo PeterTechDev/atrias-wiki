@@ -2,7 +2,7 @@ import type { BetterAuthOptions } from 'better-auth'
 import { hashPassword, verifyPassword } from 'better-auth/crypto'
 import { compare } from 'bcryptjs'
 
-// Imported accounts keep the Supabase verifier. Better Auth writes only its
+// Imported accounts keep their bcrypt verifier. Better Auth writes only its
 // native format for new credentials. No plaintext or session data is imported.
 export const wikiAccountOptions = {
   user: { modelName: 'wiki_auth_user' },

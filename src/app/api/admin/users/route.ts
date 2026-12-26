@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server'
 import { isWikiAdmin } from '@/lib/wikiAdmin'
 import { isEntityId } from '@/lib/entityId'
 import { setWikiDM } from '@/lib/wikiPermissions'
-import { neonMode } from '@/lib/neonMode'
-import { supabase } from '@/lib/supabase'
 
 export async function PATCH(req: Request) {
   if (!isWikiAdmin(req)) return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 })
@@ -14,10 +12,7 @@ export async function PATCH(req: Request) {
   }
   try {
     if (body.isDM) {
-      const { data, error } = neonMode
-        ? { data: await (await import('@/lib/neonProfiles')).wikiProfile(body.userId), error: null }
-        : await supabase.from('profiles').select('id').eq('id', body.userId).maybeSingle()
-      if (error) throw error
+      const data = await (await import('@/lib/neonProfiles')).wikiProfile(body.userId)
       if (!data) return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 })
     }
     await setWikiDM(body.userId, body.isDM)

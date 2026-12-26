@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import { mock } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { WikiLastEdited } from '../src/components/WikiLastEdited'
-import { supabase } from '../src/lib/supabase'
 
 async function main() {
   let profile: { display_name: string } | null = { display_name: 'Peter' }
-  const lookup = mock.method(supabase, 'from', () => ({
-    select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profile, error: null }) }) }),
+  process.env.DATABASE_URL = 'postgres://localhost:1/test'
+  const { db } = await import('../src/db')
+  const lookup = mock.method(db, 'select', () => ({
+    from: () => ({ where: async () => profile ? [profile] : [] }),
   }))
   const entity = {
     createdAt: new Date('2026-09-11T01:26:58.631Z'),

@@ -1,12 +1,10 @@
 import { db } from '@/db'
 import { wikiProfiles } from '@/db/schema'
-import { neonMode } from '@/lib/neonMode'
 import { neonUser, sameOrigin } from '@/lib/neonServer'
 import { wikiProfile } from '@/lib/neonProfiles'
-import { avatars } from '@/lib/supabase'
+import { avatars } from '@/lib/accountUi'
 
 export async function GET() {
-  if (!neonMode) return new Response(null, { status: 404 })
   const user = await neonUser()
   if (!user) return Response.json(null)
   const profile = await wikiProfile(user.id)
@@ -17,7 +15,7 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  if (!neonMode || !sameOrigin(req)) return new Response(null, { status: 403 })
+  if (!sameOrigin(req)) return new Response(null, { status: 403 })
   const user = await neonUser()
   if (!user) return new Response(null, { status: 401 })
   const body = await req.json().catch(() => null)
