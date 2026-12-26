@@ -65,6 +65,8 @@ export type MapLocation = typeof mapLocations[number] & {
 // provide world coordinates for separate buildings.
 type AtlasEntry = { aliases?: string[]; image?: string; notes?: [string, string][]; related?: string[] }
 const worldGuides: Partial<Record<string, AtlasEntry>> = {
+  // Keep the original marker ID so bookmarked URLs still select the capital.
+  heladrien: { aliases: ['Heladrien'], image: 'elden-dor' },
   'kal-ulv': { aliases: ['Ordem de Lycan', 'Renzce'] },
   'ruinas-do-arcanorun': { aliases: ['Arcanorum', 'Ruínas do Arcanorum', 'Alta Arcana do Norte'] },
   'ruinas-de-thorngard': { aliases: ['Torngard', 'Ruínas de Torngard'] },
