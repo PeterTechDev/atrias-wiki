@@ -35,6 +35,9 @@ for(const [query,expected] of [
   ['Brynor','brynor'],['Vedren','vedren'],['Skelligard','skelligard'],['Khal’Guldur','khal-guldur'],
   ['Ponte dos Carcajus','rio-sollan'],['Vau do Carvalho','rio-sollan'],
   ['Pedras Afogadas','marcha-do-traido'],['Trilha dos Pastores','rio-caelmaris'],
+  ['Montes Gungnir','picos-de-gugnir'],['Montes Gugnir','picos-de-gugnir'],
+  ['Rio Folkrys','rio-folkrys'],['Lago Hjertefrig','lago-hjertefrig'],
+  ['Ninho de Arfelee','ninho-de-arfelee'],['Brejo de Basin','brejo-de-basin'],
   ['Ahnon','kanoa'],['Ondine','kanoa'],['zezzyzz',undefined],['...',undefined],
 ] as const){
  const ranked=locations.map(m=>({id:m.id,rank:mapSearchRank(m,query)})).filter(r=>r.rank).sort((a,b)=>b.rank-a.rank)
