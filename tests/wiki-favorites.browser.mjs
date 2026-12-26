@@ -5,7 +5,7 @@ export async function checkFavorites(page) {
     const assert = (value, message) => { if (!value) throw new Error(message) }
     assert(document.querySelector('h1')?.textContent === 'Favoritos', 'Missing page title')
     assert(document.documentElement.scrollWidth <= window.innerWidth, 'Horizontal overflow')
-    const rows = [...document.querySelectorAll('main li')]
+    const rows = [...document.querySelectorAll('main li:not([role="presentation"])')]
     assert(rows.length > 0, 'Save a page before running the populated-list check')
     for (const row of rows) {
       const title = row.querySelector('h2')

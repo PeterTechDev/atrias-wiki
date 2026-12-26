@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
+import { memberHeaders } from '@/lib/memberClient'
 import type { consult } from '@/lib/knowledgeSearch'
 
 const labels = {
@@ -26,10 +26,8 @@ export function ThaveusArchive({expanded=false}:{expanded?:boolean}={}) {
         setAnswer(undefined)
         setError('')
         try {
-          const token = (await supabase.auth.getSession()).data.session?.access_token
-          if (!token) throw Error('Entre com a conta do mestre.')
           const res = await fetch('/api/wiki/thaveus/archive', {
-            method:'POST', headers:{ Authorization:'Bearer '+token, 'Content-Type':'application/json' },
+            method:'POST', headers:{ ...await memberHeaders(), 'Content-Type':'application/json' },
             body:JSON.stringify(body),
           })
           const data = await res.json()

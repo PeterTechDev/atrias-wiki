@@ -1,10 +1,19 @@
 import Link from 'next/link'
+import { neonMode } from '@/lib/neonMode'
 import { supabase } from '@/lib/supabase'
 import type { Entity } from '@/db/schema'
 
 async function editorName(entity: Pick<Entity, 'updatedBy'>) {
   if (!entity.updatedBy) return null
 
+  if (neonMode) {
+    try {
+      const { wikiProfile } = await import('@/lib/neonProfiles')
+      return (await wikiProfile(entity.updatedBy))?.display_name ?? null
+    } catch {
+      return 'Autor indisponível'
+    }
+  }
   const { data, error } = await supabase
     .from('profiles')
     .select('display_name')

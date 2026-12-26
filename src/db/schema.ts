@@ -77,7 +77,14 @@ export const entities = pgTable(
 export type Entity = typeof entities.$inferSelect
 export type NewEntity = typeof entities.$inferInsert
 
-// Auth lives in Supabase; content may live in a separate PostgreSQL database.
+export const wikiProfiles = pgTable('wiki_profiles', {
+  id: uuid('id').primaryKey(),
+  display_name: text('display_name').notNull(),
+  first_name: text('first_name').notNull().default(''),
+  last_name: text('last_name').notNull().default(''),
+  avatar: text('avatar').notNull().default('mage'),
+}).enableRLS()
+
 export const wikiDMs = pgTable('wiki_dms', {
   userId: uuid('user_id').primaryKey(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

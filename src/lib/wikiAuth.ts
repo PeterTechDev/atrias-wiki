@@ -1,5 +1,5 @@
 import { isAuthError, isAuthRetryableFetchError } from '@supabase/auth-js'
-import type { User } from '@supabase/supabase-js'
+import { neonMode } from '@/lib/neonMode'
 import { supabase } from '@/lib/supabase'
 
 // GoTrue marks transport and 5xx failures as AuthRetryableFetchError so they do not
@@ -14,11 +14,27 @@ function isTransientAuthFailure(error: unknown) {
 }
 
 export type WikiMemberLookup =
-  | { state: 'member'; user: User }
+  | { state: 'member'; user: { id: string } }
   | { state: 'absent' }
   | { state: 'unavailable' }
 
+export async function lookupNeonMember(req: Request, currentUser: () => Promise<{ id: string } | null>): Promise<WikiMemberLookup> {
+  try {
+    const user = await currentUser()
+    const expected = req.headers.get('X-Wiki-Account')
+    if (!user || (expected && user.id !== expected)) return { state: 'absent' }
+    return { state: 'member', user }
+  } catch {
+    return { state: 'unavailable' }
+  }
+}
+
 export async function classifyWikiMember(req: Request): Promise<WikiMemberLookup> {
+  if (neonMode) {
+    const { neonUser, sameOrigin } = await import('./neonServer')
+    if (req.method !== 'GET' && !sameOrigin(req)) return { state: 'absent' }
+    return lookupNeonMember(req, neonUser)
+  }
   const header = req.headers.get('authorization')
   if (!header?.startsWith('Bearer ')) return { state: 'absent' }
   const token = header.slice('Bearer '.length).trim()

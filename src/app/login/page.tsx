@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { User } from '@supabase/supabase-js'
+import { neonMode } from '@/lib/neonMode'
+import { type Member as User, neonClient, saveProfile, uploadMedia } from '@/lib/memberClient'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft, Check, Upload, LockKeyhole } from 'lucide-react'
@@ -47,7 +48,7 @@ function ProfileFields({ user, children }: { user?: User; children?: React.React
         </label>)}
       </div>
       {user?.user_metadata.avatar?.startsWith('https://') && <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded px-2 has-focus-visible:outline-2 has-focus-visible:outline-amber-300">
-        <input type="radio" name="avatar" value={user.user_metadata.avatar} checked={!photo && avatar === user.user_metadata.avatar} onChange={() => { clearPhoto(); setAvatar(user.user_metadata.avatar) }} className="accent-amber-300" />
+        <input type="radio" name="avatar" value={user.user_metadata.avatar} checked={!photo && avatar === user.user_metadata.avatar} onChange={() => { clearPhoto(); setAvatar(user.user_metadata.avatar ?? 'mage') }} className="accent-amber-300" />
         <span aria-hidden="true"><Avatar value={user.user_metadata.avatar} /></span><span className="text-sm">Manter foto atual</span>
       </label>}
       {user ? <div className="mt-5">
@@ -93,6 +94,63 @@ function ProfileFields({ user, children }: { user?: User; children?: React.React
       {children}
     </div>
   </div>
+}
+
+function ChangePassword() {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  async function change(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const currentPassword = String(fields.get('current'))
+    const newPassword = String(fields.get('new'))
+    setSaved(false)
+    setError('')
+    if (newPassword === currentPassword) {
+      setError('Escolha uma senha diferente da atual.')
+      return
+    }
+    const mismatch = signupPasswordError(newPassword, String(fields.get('confirmation')))
+    if (mismatch) {
+      setError(mismatch)
+      form.querySelector<HTMLInputElement>('[name=confirmation]')?.focus()
+      return
+    }
+    setBusy(true)
+    try {
+      const { error } = await (await neonClient()).changePassword({
+        currentPassword, newPassword, revokeOtherSessions: true,
+      })
+      if (error) {
+        setError(error.code === 'INVALID_PASSWORD' ? 'A senha atual está incorreta.' : authError(error))
+        return
+      }
+      form.reset()
+      setSaved(true)
+    } catch {
+      setError('Não foi possível confirmar a alteração. Verifique sua conexão.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <details className="mt-6 border-t border-amber-200/20 pt-4">
+    <summary className="cursor-pointer rounded py-3 text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-300">Alterar senha</summary>
+    <form onSubmit={change}>
+      <fieldset disabled={busy} className="space-y-4">
+        <label className="block">Senha atual<input className={inputClass} name="current" type="password" autoComplete="current-password" required /></label>
+        <label className="block">Nova senha<input className={inputClass} name="new" type="password" autoComplete="new-password" minLength={8} maxLength={128} required /></label>
+        <p className="text-sm text-slate-300">Use pelo menos 8 caracteres. A alteração encerra as outras sessões desta conta.</p>
+        <label className="block">Confirmar nova senha<input className={inputClass} name="confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={128} required /></label>
+        {error && <p role="alert" className="text-red-200">{error}</p>}
+        {saved && <p role="status" className="text-green-200">Senha alterada.</p>}
+        <button className={buttonClass} type="submit">{busy ? 'Salvando…' : 'Salvar nova senha'}</button>
+      </fieldset>
+    </form>
+  </details>
 }
 
 export default function LoginPage() {
@@ -149,6 +207,31 @@ export default function LoginPage() {
           setError('Preencha nome, sobrenome e um nome de exibição com pelo menos 2 caracteres.')
           return
         }
+        if (neonMode) {
+          let id = user?.id
+          if (!id) {
+            const { data, error } = await (await neonClient()).signUp.email({
+              email, password, name: profile.display_name,
+            })
+            if (error) throw error
+            id = data.user.id
+          }
+          const file = data.get('photo')
+          if (file instanceof File && file.size) {
+            const issue = profilePhotoError(file)
+            if (issue) { setError(issue); return }
+            profile.avatar = await uploadMedia(file, 'avatars')
+          }
+          try {
+            await saveProfile(id, profile)
+          } catch {
+            setError(user ? 'Não foi possível salvar o perfil. Tente novamente.' :
+              'Conta criada. Recarregue a página para concluir o perfil.')
+            return
+          }
+          window.location.assign(user ? '/login' : nextPath)
+          return
+        }
         if (user) {
           const file = data.get('photo')
           let uploadedPath: string | null = null
@@ -186,6 +269,12 @@ export default function LoginPage() {
           form.reset()
         }
       } else {
+        if (neonMode) {
+          const { error } = await (await neonClient()).signIn.email({ email, password })
+          if (error) throw error
+          window.location.assign(nextPath)
+          return
+        }
         const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
         await syncWikiSession(data.session)
@@ -222,6 +311,7 @@ export default function LoginPage() {
               <button className={`${buttonClass} w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300`} disabled={busy}>{busy ? 'Aguarde…' : user ? 'Salvar perfil' : mode === 'signup' ? 'Criar conta' : 'Entrar'}</button>
             </fieldset>
           </form>
+          {neonMode && user && <ChangePassword key={user.id} />}
         </>}
         {error && error !== 'As senhas não coincidem.' && <p role="alert" className="mt-5 rounded border border-red-400/40 bg-red-950/30 p-3 text-sm text-red-200">{error}</p>}
         {message && <p role="status" className="mt-5 rounded border border-green-400/30 bg-green-950/30 p-3 text-sm text-green-200">{message}</p>}

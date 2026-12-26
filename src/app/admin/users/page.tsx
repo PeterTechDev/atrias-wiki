@@ -1,7 +1,8 @@
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { db } from '@/db'
-import { wikiDMs } from '@/db/schema'
+import { wikiDMs, wikiProfiles } from '@/db/schema'
+import { neonMode } from '@/lib/neonMode'
 import { supabase } from '@/lib/supabase'
 import { isWikiAdmin } from '@/lib/wikiAdmin'
 import { AdminShell } from '../_components/AdminShell'
@@ -13,7 +14,10 @@ export default async function AdminUsersPage() {
   if (!isWikiAdmin(new Request('http://localhost', { headers: await headers() }))) notFound()
   // ponytail: up to 1000 members; paginate when the table grows beyond one campaign.
   const [{ data, error }, dms] = await Promise.all([
-    supabase.from('profiles').select('id, display_name').order('display_name').range(0, 999),
+    neonMode
+      ? db.select({ id: wikiProfiles.id, display_name: wikiProfiles.display_name }).from(wikiProfiles)
+        .orderBy(wikiProfiles.display_name).limit(1000).then(data => ({ data, error: null }))
+      : supabase.from('profiles').select('id, display_name').order('display_name').range(0, 999),
     db.select().from(wikiDMs),
   ])
   if (error) throw new Error('Não foi possível carregar os usuários.')
