@@ -18,7 +18,7 @@ export default async function Home() {
   const [stats, places, characters, factions] = await Promise.all([
     getEntityCounts(), getEntitiesByType('place'), getEntitiesByType('character'), getEntitiesByType('faction'),
   ])
-  const stops = ['porto-leal', 'noan', 'abrigo-de-solaria'].flatMap(slug => {
+  const stops = ['skelligard', 'skeld', 'abrigo-de-solaria'].flatMap(slug => {
     const place = places.find(item => item.slug === slug)
     if (!place) return []
     const data = (place.data ?? {}) as PlaceData
