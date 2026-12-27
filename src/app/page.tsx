@@ -3,9 +3,11 @@ import Link from 'next/link'
 import { Icon } from '@iconify/react'
 import Pedraluna from './Pedraluna'
 import LibraryLight from './LibraryLight'
+import HomeAtlas from './HomeAtlas'
+import { getPlaceMarker } from '@/lib/mapLocations'
 import { getEntityCounts, getEntitiesByType } from '@/db/queries/entities'
 import { getCharacterMedia } from '@/lib/characterMedia'
-import { getPlaceContent, getPlaceMaps } from '@/lib/placeContent'
+import { getPlaceContent } from '@/lib/placeContent'
 import { wikiLinkText } from '@/lib/wikiLinks'
 import type { PlaceData } from '@/types/entities'
 import styles from './home.module.css'
@@ -16,6 +18,18 @@ export default async function Home() {
   const [stats, places, characters, factions] = await Promise.all([
     getEntityCounts(), getEntitiesByType('place'), getEntitiesByType('character'), getEntitiesByType('faction'),
   ])
+  const stops = ['porto-leal', 'noan', 'abrigo-de-solaria'].flatMap(slug => {
+    const place = places.find(item => item.slug === slug)
+    if (!place) return []
+    const data = (place.data ?? {}) as PlaceData
+    const marker = getPlaceMarker(data, slug)
+    if (!marker) return []
+    return [{ slug, name: place.name, coords: marker.coords,
+      intro: wikiLinkText(getPlaceContent(data, place.description ?? '').intro) || marker.description }]
+  })
+  const portraits = ['idris-rucandel', 'thaveus']
+  const selected = portraits.flatMap(slug => characters.filter(item => item.slug === slug))
+  const featured = selected.length ? selected : characters.slice(0, 2)
   const navigation = [
     { title: 'O mundo', links: [
       { label: 'Personagens', href: '/characters', count: stats.characters },
@@ -39,6 +53,15 @@ export default async function Home() {
   return <main className={styles.page}>
     <section className={styles.hero} aria-labelledby="home-title">
       <LibraryLight />
+      <svg className={styles.orbit} viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="300" cy="300" r="275" strokeOpacity=".45" />
+        <circle cx="300" cy="300" r="263" strokeDasharray="1 10.476" strokeWidth="7" />
+        <circle cx="300" cy="300" r="252" strokeOpacity=".3" />
+        {Array.from({ length: 12 }, (_, index) => <g key={index} transform={`rotate(${index * 30} 300 300)`}>
+          <path d="M300 11L304 25L300 39L296 25Z" fill={index % 3 ? '#0a1628' : 'currentColor'} />
+          <path d="M300 48V63" />
+        </g>)}
+      </svg>
       <div className={styles.heroContent}>
         <h1 id="home-title">Wiki Átrias</h1>
         <p className={styles.subtitle}>Desvende as crônicas de Átrias.</p>
@@ -63,31 +86,17 @@ export default async function Home() {
     <section className={styles.places} aria-labelledby="places-title">
       <div className={styles.container}>
         <div className={styles.sectionHeading}><h2 id="places-title">Lugares em destaque</h2><Link href="/places">Todos os lugares <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
-        <div className={styles.placeList}>
-          {places.slice(0, 3).map(place => {
-            const data = (place.data ?? {}) as PlaceData
-            const cover = getCharacterMedia(data, place.image).find(item => item.type === 'image') ?? getPlaceMaps(data)[0]
-            return <Link key={place.id} href={`/places/${place.slug}`} aria-label={`Conhecer ${place.name}`} className={styles.place}>
-              {cover && <WikiImage src={cover.src} alt={cover.alt || `Ilustração de ${place.name}`} width={800} height={460} className={styles.placeImage} />}
-              <div className={styles.placeText}>
-                <h3>{place.name}</h3>
-                <p>{wikiLinkText(getPlaceContent(data, place.description ?? '').intro) || 'A descrição deste lugar ainda não foi registrada.'}</p>
-                <span className={styles.readLink}>Conhecer {place.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span>
-              </div>
-            </Link>
-          })}
-          {!places.length && <p className={styles.empty}>Os lugares deste mundo ainda estão sendo registrados. Explore as outras categorias nos arquivos.</p>}
-        </div>
+        {stops.length ? <HomeAtlas stops={stops} /> : <p>Explore os lugares no <Link href="/map">mapa do mundo</Link>.</p>}
       </div>
     </section>
 
     <section className={`${styles.container} ${styles.section}`} aria-labelledby="characters-title">
       <div className={styles.sectionHeading}><h2 id="characters-title">Personagens em destaque</h2><Link href="/characters">Todos os personagens <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
       <div className={styles.characters}>
-        {characters.slice(0, 3).map(character => {
+        {featured.map(character => {
           const portrait = getCharacterMedia(character.data ?? {}, character.image).find(item => item.type === 'image')
           return <Link key={character.id} href={`/characters/${character.slug}`} aria-label={`Conhecer ${character.name}`} className={styles.character}>
-            {portrait && <WikiImage src={portrait.src} alt={portrait.alt || `Retrato de ${character.name}`} width={112} height={136} className={styles.portrait} />}
+            {portrait && <div className={styles.frame}><WikiImage src={portrait.src} alt={portrait.alt || `Retrato de ${character.name}`} width={480} height={560} loading="lazy" className={styles.portrait} /></div>}
             <div><h3>{character.name}</h3><p>{wikiLinkText(character.description ?? '') || 'A história deste personagem ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {character.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
           </Link>
         })}
