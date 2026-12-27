@@ -1,5 +1,6 @@
 import {sendSheet,publicReferences} from '@/pdf/response'
 import {getEntityBySlug} from '@/db/queries/entities'
+import {fullArtwork} from '@/lib/artwork'
 import {getCharacterPortrait} from '@/lib/characterMedia'
 import {publicPart} from '@/lib/shareEntry'
 import {getWikiSections} from '@/lib/wikiSections'
@@ -30,9 +31,9 @@ export async function GET(_request:Request,{params}:{params:Promise<{slug:string
     const lines=[c.ac!=null&&'Classe de armadura: '+c.ac,c.hp&&'Pontos de vida: '+c.hp,c.speed&&'Deslocamento: '+c.speed,...(c.attacks||[])].filter(Boolean)
     if(lines.length)sections.push({title:'Combate',content:lines.join('\n')})
   }
-  const src=getCharacterPortrait({...data,media:Array.isArray(data.media)?data.media.filter(publicPart):undefined},entity.image)?.src
+  const portrait=getCharacterPortrait({...data,media:Array.isArray(data.media)?data.media.filter(publicPart):undefined},entity.image)
   const payload={name:entity.name,url:characterUrl(slug),facts,subtitle:[data.class,...(data.titles||[])].filter(Boolean).join(' · '),
-    portrait:src,
+    portrait:portrait?fullArtwork(portrait).src:undefined,focus:portrait?.focus,
     sections}
   return sendSheet(payload,slug,await publicReferences())
 }

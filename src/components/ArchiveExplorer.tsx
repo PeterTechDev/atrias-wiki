@@ -48,7 +48,7 @@ function Opening({ title, subtitle, collection }: Props) {
 function Portrait({ entry }: { entry: ArchiveEntry }) {
   const miniature = entry.image?.includes('/solaria/')
   return <div className={miniature || !entry.image ? s.medallion : s.portrait}>
-    {entry.image ? <WikiImage src={entry.image} loading="lazy" width={260} height={320} alt="" />
+    {entry.image ? <WikiImage variant="list" src={entry.image} loading="lazy" width={260} height={320} alt="" />
       : <span aria-hidden="true">{entry.name[0]}</span>}
   </div>
 }

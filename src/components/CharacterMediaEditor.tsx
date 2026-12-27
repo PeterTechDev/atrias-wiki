@@ -2,9 +2,27 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import type { CharacterMedia } from '@/lib/characterMedia'
-import { useId } from 'react'
+import { imageNote,isDerivative } from '@/lib/artwork'
+import { useCallback,useId,useState } from 'react'
 import { ImageUpload } from './ImageUpload'
 import { isMediaUrl } from '@/lib/characterMedia'
+
+function ArtPreview({src,alt}:{src:string;alt?:string}) {
+  const [note,setNote]=useState('Verificando dimensões…')
+  // Cached images may finish before React hydrates the edit form.
+  const report=useCallback((image:HTMLImageElement|null)=>{
+    if(!image?.complete)return
+    setNote(image.naturalWidth?imageNote(image.naturalWidth,image.naturalHeight):'Imagem indisponível. Verifique o endereço.')
+  },[])
+  if(isDerivative(src))return <p role="alert">Use o endereço da imagem original, sem redimensionamento.</p>
+  return <div className="mt-3">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img ref={report} src={src} alt={alt||'Prévia da imagem'} referrerPolicy="no-referrer" className="max-h-40 max-w-full rounded object-contain"
+      onLoad={event=>report(event.currentTarget)}
+      onError={()=>setNote('Imagem indisponível. Verifique o endereço.')}/>
+    <p role="status" className="mt-2 text-sm text-slate-800">{note}</p>
+  </div>
+}
 
 const inputClass = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-amber-800'
 
@@ -24,6 +42,7 @@ export function CharacterMediaEditor({ media, onChange, title = 'Imagens e víde
     <p id={titleId} className="font-semibold">{title}</p>
     <p className="mt-1 text-sm text-slate-600">A primeira mídia aparece em destaque. {imagesOnly ? 'Adicione o endereço da imagem ou envie uma foto.' : 'Use endereços de imagens ou arquivos de vídeo (MP4, WebM), não links de páginas do YouTube.'}</p>
     {!media.length && <p className="my-4 text-sm text-slate-600">Nenhuma mídia adicionada. A página funciona também sem imagens.</p>}
+    <p className="mt-2 text-sm text-slate-700">Envie a melhor versão disponível uma única vez. A Wiki prepara tamanhos menores e mantém o original para ampliar. Prefira 800 × 1200 px ou mais, em qualquer orientação.</p>
     <div className="divide-y divide-slate-200">
       {media.map((item, index) => <fieldset key={index} className="py-5">
         <legend className="sr-only">Mídia {index + 1}</legend>
@@ -45,8 +64,8 @@ export function CharacterMediaEditor({ media, onChange, title = 'Imagens e víde
             <label className="block text-sm">Legendas em português (.vtt, opcional)<input value={item.captions ?? ''} maxLength={2048} onChange={event => update(index, { captions: event.target.value.trim() })} className={inputClass} /></label>
           </>}
         </div>
-        {onBusyChange && item.type === 'image' && <div className="mt-4"><ImageUpload onUpload={src => update(index, { src })} onBusyChange={onBusyChange} /></div>}
-        {item.type === 'image' && isMediaUrl(item.src) && <img src={item.src} alt={item.alt || 'Prévia da imagem'} className="mt-4 max-h-40 max-w-full rounded object-contain" />}
+        {onBusyChange && item.type === 'image' && <div className="mt-4"><ImageUpload artwork onUpload={src => update(index, { src })} onBusyChange={onBusyChange} /></div>}
+        {item.type === 'image' && isMediaUrl(item.src) && <ArtPreview key={item.src} src={item.src} alt={item.alt}/>}
       </fieldset>)}
     </div>
     <button type="button" disabled={media.length >= 50} onClick={() => onChange([...media, { type: 'image', src: '' }])} className="wiki-button"><Plus aria-hidden="true" size={18} />Adicionar mídia</button>

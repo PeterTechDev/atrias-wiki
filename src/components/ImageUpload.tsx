@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import {imageGrade,imageNote} from '@/lib/artwork'
 import { uploadMedia } from '@/lib/memberClient'
 
-export function ImageUpload({ onUpload, onBusyChange }: { onUpload: (url: string) => void; onBusyChange: (busy: boolean) => void }) {
+export function ImageUpload({ onUpload, onBusyChange, artwork=false }: { artwork?: boolean; onUpload: (url: string) => void; onBusyChange: (busy: boolean) => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   return <div>
@@ -18,6 +19,11 @@ export function ImageUpload({ onUpload, onBusyChange }: { onUpload: (url: string
         }
         setBusy(true); onBusyChange(true)
         try {
+          const bitmap=await createImageBitmap(file).catch(()=>null)
+          if(!bitmap)throw Error('Não foi possível ler a imagem. Escolha um arquivo JPG, PNG ou WebP válido.')
+          const {width,height}=bitmap
+          bitmap.close()
+          if(artwork && imageGrade(width,height)==='icon')throw Error(imageNote(width,height))
           onUpload(await uploadMedia(file, 'wiki-media'))
         } catch (error) { setError(error instanceof Error ? error.message : 'Não foi possível enviar a foto.') }
         finally { setBusy(false); onBusyChange(false) }

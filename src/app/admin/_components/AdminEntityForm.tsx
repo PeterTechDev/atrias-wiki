@@ -8,6 +8,7 @@ import { AlertCircle, Loader2 } from 'lucide-react'
 import type { EntityStatus, EntityType } from '@/db/schema'
 import { useAuth } from '@/components/AuthProvider'
 import { memberHeaders } from '@/lib/memberClient'
+import { checkNewArt } from '@/lib/artwork'
 import { CharacterMediaEditor } from '@/components/CharacterMediaEditor'
 import { CharacterCardEditor } from '@/components/CharacterCardEditor'
 import { getCharacterCard, validateCharacterCard, type CharacterCard } from '@/lib/characterCard'
@@ -583,6 +584,15 @@ export function AdminEntityForm({
     setError(null)
 
     try {
+      try {
+        await checkNewArt(media,getCharacterMedia(initial.data??{},initial.image))
+        if(values.type==='character')await checkNewArt((dataFields as CharacterFields).illustrations,getCharacterMedia({media:initial.data?.illustrations}))
+        if(values.type==='place')await checkNewArt((dataFields as PlaceFields).maps??[],getCharacterMedia({media:initial.data?.maps,image:initial.data?.map}))
+      } catch(error) {
+        if(detailsRef.current)detailsRef.current.open=true
+        setError(error instanceof Error?error.message:'Verifique as dimensões da imagem.')
+        return
+      }
       const payload = audience === 'member'
         ? {
             ...(mode === 'create' ? { type: values.type, slug: values.slug.trim() } : {}),

@@ -4,11 +4,14 @@ import { useEffect, type ReactNode, useRef, useState } from 'react'
 import { ExternalLink, ArrowLeft, ArrowRight, Expand, ImageOff, Play, X } from 'lucide-react'
 import { isImageFocus, type CharacterMedia } from '@/lib/characterMedia'
 
+import { rendition } from '@/lib/artwork'
+import WikiImage from './WikiImage'
 import {GalleryStamp} from './GalleryStamp'
 import {general,type Stamp} from '@/lib/galleryStamp'
 import s from './Gallery.module.css'
 
 function MediaAsset({ item, name, expanded = false }: { item: CharacterMedia; name: string; expanded?: boolean }) {
+  const [fallback,setFallback]=useState(false)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const src = item.type === 'video' && !expanded ? item.poster : item.src
@@ -40,9 +43,16 @@ function MediaAsset({ item, name, expanded = false }: { item: CharacterMedia; na
         }} />
     </span>
   }
-  // Remote editorial assets preserve their proportions without image-host configuration.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img key={attempt} src={src} alt={item.alt || item.caption || name} onError={() => setFailed(true)} className={s.photo} fetchPriority={expanded ? 'auto' : 'high'} />
+  const responsive=!expanded && !fallback && item.type==='image' && rendition(src,640)!==src
+  // Single candidates preserve natural dimensions even on high-density screens.
+  return <picture key={attempt}>
+    {responsive && <>
+      <source media="(max-width: 600px) and (min-resolution: 1.5dppx)" srcSet={rendition(src,828)}/>
+      <source media="(min-resolution: 1.5dppx)" srcSet={rendition(src,1200)}/>
+    </>}
+    <img src={responsive?rendition(src,640):src} alt={item.alt || item.caption || name}
+      onError={() => responsive?setFallback(true):setFailed(true)} className={s.photo} fetchPriority={expanded ? 'auto' : 'high'} />
+  </picture>
 }
 
 type Props={media:CharacterMedia[]; name:string; stamp?:Stamp; inscription?:string; portrait?:boolean; children?:ReactNode}
@@ -89,8 +99,7 @@ export default function ImageGallery({media,name,stamp=general,inscription=name,
     {count>1&&<div className={s.thumbs} aria-label="Selecionar mídia">
       {media.map((item,i)=><button key={i} type="button" aria-label={(item.type==='video'?'Vídeo ':'Imagem ')+(i+1)+(item.caption?': '+item.caption:'')} aria-pressed={index===i} onClick={()=>setIndex(i)}>
         {item.type==='video'?<Play size={20}/>:
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.src} alt="" loading="lazy"/>}
+          <WikiImage variant="icon" src={item.src} alt="" loading="lazy"/>}
       </button>)}
     </div>}
     <dialog className={s.viewer} ref={dialog} aria-label={'Galeria de '+name} onClose={()=>setOpen(false)}

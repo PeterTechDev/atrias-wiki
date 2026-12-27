@@ -1,3 +1,5 @@
+import {isDerivative} from './artwork'
+
 // Atlas entries may omit aspect because the world map dimensions are known.
 export type ImageFocus = { x: number; y: number; width: number; height: number; aspect?: number }
 
@@ -37,6 +39,7 @@ export function validateCharacterMedia(value: unknown): asserts value is Charact
     const fail = (message: string) => { throw new Error(`Mídia ${index + 1}: ${message}`) }
     if (!item || typeof item !== 'object' || !['image', 'video'].includes(item.type)) fail('escolha imagem ou vídeo.')
     if (!isMediaUrl(item.src)) fail('informe um endereço http(s) ou um caminho local válido.')
+    if (item.type==='image' && isDerivative(item.src)) fail('use o endereço da imagem original, sem redimensionamento.')
     if (item.focus !== undefined && (item.type !== 'image' || !isImageFocus(item.focus, item.src === '/world-map.jpg'))) fail('enquadramento inválido.')
     for (const key of ['alt', 'caption', 'credit']) {
       if (item[key] !== undefined && (typeof item[key] !== 'string' || item[key].length > 1000)) fail('use textos de até 1.000 caracteres.')

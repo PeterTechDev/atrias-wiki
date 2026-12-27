@@ -10,6 +10,7 @@ import { Icon } from '@iconify/react'
 import { getEntitiesByType, getEntityBySlug } from '@/db/queries/entities'
 import type { PlaceData } from '@/types/entities'
 import { atlasCrop, getPlaceContent, getPlaceMaps } from '@/lib/placeContent'
+import WikiImage from '@/components/WikiImage'
 import { getCharacterMedia, isMediaUrl } from '@/lib/characterMedia'
 import { getPlaceMarker } from '@/lib/mapLocations'
 import ImageGallery from '@/components/ImageGallery'
@@ -91,7 +92,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           const character = characters.find(character => character.slug === resident.characterSlug)
           const portrait = resident.image || (character ? getCharacterMedia(character.data ?? {}, character.image).find(item => item.type === 'image')?.src : undefined)
           return <article key={index} className={styles.person}>
-            {isMediaUrl(portrait) && <img src={portrait} alt={`Retrato de ${resident.name}`} width={112} height={128} loading="lazy" />}
+            {isMediaUrl(portrait) && <WikiImage variant="icon" src={portrait} alt={`Retrato de ${resident.name}`} width={112} height={128} loading="lazy" />}
             <div><h3>{character ? <Link href={`/characters/${character.slug}`}>{resident.name}<Icon icon="mdi:arrow-top-right" aria-hidden="true" /></Link> : resident.name}</h3>
               {resident.role && <p className={styles.role}>{resident.role}</p>}
               {resident.description && <div className={styles.personDescription}><Paragraphs text={resident.description} /></div>}

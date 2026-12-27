@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowUp, BookOpen, ChevronRight, Feather } from 'lucide-react'
 import {residentStamp,residentChoices} from '@/lib/galleryStamp'
 
+import {fullArtwork} from '@/lib/artwork'
 import ImageGallery from '@/components/ImageGallery'
 import { getEntityBySlug, getPlacesForCharacter } from '@/db/queries/entities'
 import type { CharacterData } from '@/types/entities'
@@ -32,7 +33,7 @@ export default async function CharacterPage({ params }: { params: Promise<{ slug
   const linked = chosen && !places.some(p=>p.slug===chosen) ? await getEntityBySlug('place',chosen) : null
   const visible = places.filter(p=>p.status==='published')
   const stamp = residentStamp(slug, linked?.status==='published' ? [...visible,{slug:linked.slug,name:linked.name,kind:(linked.data as {type?:string}|null)?.type}] : visible)
-  const media = getCharacterMedia(data, entity.image)
+  const media = getCharacterMedia(data, entity.image).map(fullArtwork)
   const illustrations = getCharacterMedia({ media: data.illustrations })
   const category = data.category === 'Player' ? 'Personagem de jogador' : data.category === 'NPC' ? 'NPC' : undefined
   const card = getCharacterCard(data.card3d)
