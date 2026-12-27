@@ -7,7 +7,7 @@ import { WikiText } from '@/components/WikiText'
  * Lore Detail Page
  */
 
-import Link from 'next/link'
+import RecordPage from '@/components/RecordPage'
 import { notFound } from 'next/navigation'
 import { Icon } from '@iconify/react'
 import { getEntityBySlug } from '@/db/queries/entities'
@@ -17,14 +17,6 @@ import { WikiLastEdited } from '@/components/WikiLastEdited'
 import { WikiFavoriteButton } from '@/components/WikiFavoriteButton'
 
 export const dynamic = 'force-dynamic'
-
-const categoryColors: Record<string, string> = {
-  'Religiao': 'bg-amber-600/20 text-amber-400',
-  'Historia': 'bg-blue-600/20 text-blue-400',
-  'Cosmologia': 'bg-purple-600/20 text-purple-400',
-  'Cultura': 'bg-green-600/20 text-green-400',
-  'Magia': 'bg-cyan-600/20 text-cyan-400',
-}
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -38,11 +30,11 @@ export default async function LorePage({ params }: PageProps) {
     notFound()
   }
 
-  const data = entity.data as LoreData
+  const data = (entity.data ?? {}) as LoreData
 
   const lore = {
     name: entity.name,
-    category: data.category || 'Historia',
+    category: data.category || 'História',
     era: data.era || '',
     description: entity.description || '',
     dogma: data.dogma || [],
@@ -51,48 +43,18 @@ export default async function LorePage({ params }: PageProps) {
   }
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#e8dcc8]">
-
-
-      {/* Breadcrumb */}
-      <div className="max-w-6xl mx-auto px-6 py-4">
-        <nav className="flex items-center gap-2 text-sm text-slate-600">
-          <Link href="/" className="hover:text-amber-700">Home</Link>
-          <span>›</span>
-          <Link href="/lore" className="hover:text-amber-700">Lore</Link>
-          <span>›</span>
-          <span className="text-slate-800">{lore.name}</span>
-        </nav>
+    <RecordPage kind="lore" name={lore.name} metadata={[lore.category, lore.era].filter(Boolean).join(' · ')}
+      actions={<ShareEntry entity={entity}/>}>
+      <div className="space-y-5">
+        {(lore.description || 'Conhecimento antigo aguardando para ser revelado.').split('\n\n').map((p, i) => <p key={i}><WikiText text={p} /></p>)}
       </div>
-
-      {/* Content */}
-      <div className="w-full max-w-6xl mx-auto px-6 pb-12">
-        {/* Hero Section */}
-        <div className="bg-[#0a1628] rounded-lg p-8 mb-8">
-          <div className="flex flex-col items-start gap-6 sm:flex-row">
-            <div className="w-20 h-20 rounded-lg bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-              <Icon icon="game-icons:scroll-unfurled" className="w-10 h-10 text-amber-400" />
-            </div>
-            <div className="min-w-0 flex-1 break-words">
-              <div className="flex flex-wrap gap-2 mb-2">
-                <span className={`text-xs px-2 py-1 rounded ${categoryColors[lore.category] || categoryColors['Historia']}`}>{lore.category}</span>
-                {lore.era && (
-                  <span className="text-xs bg-slate-600/20 text-slate-400 px-2 py-1 rounded">{lore.era}</span>
-                )}
-              </div>
-              <h1 className="font-cinzel text-4xl text-amber-400 mb-2">{lore.name}</h1><div className="my-4"><ShareEntry entity={entity}/></div>
-              <div className="text-slate-300 font-crimson text-lg italic space-y-4">{(lore.description || 'Conhecimento antigo aguardando para ser revelado.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
-            </div>
-          </div>
-        </div>
-
         <div className="mb-8"><LinkedGallery data={entity.data} media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
 
         <WikiSections data={entity.data ?? {}} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="flex flex-wrap gap-8">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="flex-1 basis-96 min-w-0 space-y-6 empty:hidden">
             {/* Dogma */}
             {lore.dogma.length > 0 && (
               <section className="bg-white/80 rounded-lg shadow-lg p-6">
@@ -103,7 +65,7 @@ export default async function LorePage({ params }: PageProps) {
                 <ul className="space-y-3">
                   {lore.dogma.map((d, i) => (
                     <li key={i} className="text-slate-700 font-crimson italic border-l-4 border-amber-600 pl-4">
-                      "{d}"
+                      “{d}”
                     </li>
                   ))}
                 </ul>
@@ -115,12 +77,12 @@ export default async function LorePage({ params }: PageProps) {
               <section className="bg-white/80 rounded-lg shadow-lg p-6">
                 <h2 className="font-cinzel text-2xl text-slate-800 mb-4 flex items-center gap-2">
                   <Icon icon="game-icons:quill-ink" className="w-6 h-6 text-amber-700" />
-                  Proverbios
+                  Provérbios
                 </h2>
                 <div className="grid gap-3">
                   {lore.proverbs.map((p, i) => (
                     <p key={i} className="text-slate-600 font-crimson text-sm bg-amber-50 rounded p-3">
-                      "{p}"
+                      “{p}”
                     </p>
                   ))}
                 </div>
@@ -129,10 +91,10 @@ export default async function LorePage({ params }: PageProps) {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="grow basis-60">
             {/* Quick Info */}
             <div className="bg-white/80 rounded-lg shadow-lg p-6">
-              <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informacoes</h3>
+              <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informações</h3>
               <dl className="space-y-3 text-sm">
                 <div>
                   <dt className="text-slate-500">Categoria</dt>
@@ -146,7 +108,7 @@ export default async function LorePage({ params }: PageProps) {
                 )}
                 {lore.significance && (
                   <div>
-                    <dt className="text-slate-500">Significancia</dt>
+                    <dt className="text-slate-500">Significância</dt>
                     <dd className="text-slate-800 font-medium">{lore.significance}</dd>
                   </div>
                 )}
@@ -156,18 +118,7 @@ export default async function LorePage({ params }: PageProps) {
         </div>
 
         <WikiLastEdited entity={entity} />
-        <div className="mt-4 flex justify-end gap-2"><WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="lore" slug={slug} entityId={entity.id} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} /></div>
-      </div>
-
-      {/* Footer */}
-      <footer className="mt-auto bg-[#0a1628] text-white py-8 px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <p className="text-amber-400/60 font-crimson italic">
-            "Aqueles que nao conhecem a historia estao condenados a repetir seus erros."
-          </p>
-          <p className="text-slate-500 text-sm mt-4">Wiki Atrias &copy; 2026</p>
-        </div>
-      </footer>
-    </main>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="lore" slug={slug} entityId={entity.id} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} /></div>
+    </RecordPage>
   )
 }

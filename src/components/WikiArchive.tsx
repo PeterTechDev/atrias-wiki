@@ -7,7 +7,7 @@ import { WikiArchiveList, type ArchiveEntry } from './WikiArchiveList'
 export function WikiArchive({ title, subtitle, icon, collection, entries }: {
   title: string; subtitle: string; icon: string; collection: string; entries: ArchiveEntry[]
 }) {
-  if (collection === 'characters' || collection === 'places' || collection === 'deities' || collection === 'factions' || collection === 'items' || collection === 'monsters') {
+  if (collection === 'characters' || collection === 'places' || collection === 'deities' || collection === 'factions' || collection === 'items' || collection === 'monsters' || collection === 'lore' || collection === 'others') {
     return <ArchiveExplorer title={title} subtitle={subtitle} collection={collection} entries={entries}
       actions={<WikiContributionActions key={collection} collection={collection} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} subtle />} />
   }

@@ -10,7 +10,7 @@ import { ChronicleArt, Monogram } from './ChronicleArt'
 import s from './ArchiveExplorer.module.css'
 
 type Props = {
-  collection: 'characters' | 'places' | 'deities' | 'factions' | 'items' | 'monsters'
+  collection: 'characters' | 'places' | 'deities' | 'factions' | 'items' | 'monsters' | 'lore' | 'others'
   entries: ArchiveEntry[]
   title: string
   subtitle: string
@@ -144,13 +144,14 @@ export default function ArchiveExplorer(props: Props) {
   const visible = useMemo(() => filterArchiveEntries(entries, query), [entries, query])
   const tools = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const bar = tools.current!
+    const bar = tools.current
+    if (!bar) return
     const observer = new ResizeObserver(() => {
       bar.parentElement!.style.setProperty('--bar-height', bar.offsetHeight + 'px')
     })
     observer.observe(bar)
     return () => observer.disconnect()
-  }, [])
+  }, [collection, entries.length])
   function search(value: string) {
     const bar = tools.current!
     if (bar.parentElement!.getBoundingClientRect().top < 0) bar.parentElement!.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -158,10 +159,15 @@ export default function ArchiveExplorer(props: Props) {
   }
   return <main className={s.page}>
     <Opening {...props} />
+    {collection === 'others' && !entries.length ? <section className={s.blank}>
+      <Monogram name="Outros" kind="others" />
+      <h2>Ainda não há registros nesta categoria.</h2>
+      <div>{actions}<Link href="/browse">Explorar os arquivos <ArrowUpRight size={18} aria-hidden="true"/></Link></div>
+    </section> : <>
     <section className={s.wrap} aria-label="Registros">
       <div className={s.tools} ref={tools}>
         <label><Search size={20} aria-hidden="true"/>
-          <input id="archive-search" type="search" aria-label="Buscar por nome" placeholder={({ places: 'Buscar lugar…', characters: 'Buscar personagem…', factions: 'Buscar facção…', items: 'Buscar item…', monsters: 'Buscar criatura…', deities: 'Buscar divindade…' })[collection]}
+          <input id="archive-search" type="search" aria-label="Buscar por nome" placeholder={({ places: 'Buscar lugar…', characters: 'Buscar personagem…', factions: 'Buscar facção…', items: 'Buscar item…', monsters: 'Buscar criatura…', lore: 'Buscar conhecimento…', others: 'Buscar registro…', deities: 'Buscar divindade…' })[collection]}
             value={query} onChange={event => search(event.target.value)} />
         </label>
         <p role="status">{visible.length} de {entries.length} {entries.length === 1 ? 'registro' : 'registros'} · A–Z</p>
@@ -172,5 +178,6 @@ export default function ArchiveExplorer(props: Props) {
         {entries.length > 0 && <button onClick={() => {search(''); document.getElementById('archive-search')?.focus()}}>Limpar busca</button>}
       </div>}
     </section>
+    </>}
   </main>
 }

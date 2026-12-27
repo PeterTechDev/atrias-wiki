@@ -191,3 +191,17 @@
 .gallery:is([data-archive=items],[data-archive=monsters]) ul { grid-template-columns: 1fr; }
 .gallery:is([data-archive=items],[data-archive=monsters]) li { padding-block: 38px; }
 .gallery:is([data-archive=items],[data-archive=monsters]) .summary { max-width: 68ch; -webkit-line-clamp: 5; }
+.blank { padding: 56px 20px; text-align: center; }
+.blank > span { margin: auto; }
+.blank h2 { font: 500 30px/1.2 var(--font-crimson); margin-block: 24px; }
+.blank div,.blank a { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.blank a { min-height: 44px; color: var(--rust); }
+.blank a:hover { text-decoration: underline; }
+.opening:has([data-kind=others]) h1 { font-size: clamp(38px,4.7vw,74px); max-width: 60%; }
+@media(max-width:760px) {
+  .opening:has([data-kind=others]) h1 { margin-top: 30px; font-size: 32px; }
+  .opening:has([data-kind=lore]) h1 { font-size: 7.8vw; }
+}
+@media(min-width:761px) {
+  .opening:has([data-kind=lore]) h1 { font-size: min(4.7vw,72px); }
+}

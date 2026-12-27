@@ -12,5 +12,5 @@ export default async function ArchivePage() {
       image: getCharacterPortrait(e.data ?? {}, e.image)?.src, metadata: [],
     }
   }).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-  return <WikiArchive title="Outros" subtitle="Registros que não se encaixam nas outras categorias" icon="game-icons:archive-register" collection="others" entries={entries} />
+  return <WikiArchive title="Outros registros" subtitle="Registros que não se encaixam nas outras categorias" icon="game-icons:archive-register" collection="others" entries={entries} />
 }
