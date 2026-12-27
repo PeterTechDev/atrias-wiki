@@ -1,4 +1,18 @@
+// Atlas entries may omit aspect because the world map dimensions are known.
+export type ImageFocus = { x: number; y: number; width: number; height: number; aspect?: number }
+
+export function isImageFocus(value: unknown, atlas = false): value is ImageFocus {
+  if (!value || typeof value !== 'object') return false
+  const { x, y, width, height, aspect } = value as ImageFocus
+  return [x, y, width, height].every(Number.isFinite) &&
+    x >= 0 && y >= 0 &&
+    (atlas ? width > 0 && height > 0 : width >= 0.05 && height >= 0.05) &&
+    x + width <= 1 && y + height <= 1 &&
+    (atlas || (typeof aspect === 'number' && Number.isFinite(aspect) && aspect >= 0.5 && aspect <= 4))
+}
+
 export type CharacterMedia = {
+  focus?: ImageFocus
   type: 'image' | 'video'
   src: string
   alt?: string
@@ -23,6 +37,7 @@ export function validateCharacterMedia(value: unknown): asserts value is Charact
     const fail = (message: string) => { throw new Error(`Mídia ${index + 1}: ${message}`) }
     if (!item || typeof item !== 'object' || !['image', 'video'].includes(item.type)) fail('escolha imagem ou vídeo.')
     if (!isMediaUrl(item.src)) fail('informe um endereço http(s) ou um caminho local válido.')
+    if (item.focus !== undefined && (item.type !== 'image' || !isImageFocus(item.focus, item.src === '/world-map.jpg'))) fail('enquadramento inválido.')
     for (const key of ['alt', 'caption', 'credit']) {
       if (item[key] !== undefined && (typeof item[key] !== 'string' || item[key].length > 1000)) fail('use textos de até 1.000 caracteres.')
     }
@@ -36,7 +51,13 @@ export function validateCharacterMedia(value: unknown): asserts value is Charact
 export function getCharacterMedia(data: { media?: unknown; image?: unknown }, image?: string | null): CharacterMedia[] {
   if (Array.isArray(data.media)) {
     // An explicit empty collection removes the legacy portrait too.
-    return data.media.filter((item): item is CharacterMedia => {
+    return data.media.map(item => {
+      // A broken optional crop must never hide the underlying file.
+      if (item?.focus === undefined || (item.type === 'image' && isImageFocus(item.focus, item.src === '/world-map.jpg'))) return item
+      const original = { ...item }
+      delete original.focus
+      return original
+    }).filter((item): item is CharacterMedia => {
       try { validateCharacterMedia([item]); return true } catch { return false }
     }).slice(0, 50)
   }

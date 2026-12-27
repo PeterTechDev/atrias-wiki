@@ -39,6 +39,8 @@ function slugify(input: string) {
 }
 
 type CharacterFields = {
+  category: string
+  illustrations: CharacterMedia[]
   race: string
   class: string
   status: string
@@ -79,7 +81,7 @@ type FactionFields = {
 type ItemFields = {
   rarity: string
   type: string
-  attunement: boolean
+  attunement: string
   properties: string
   effects: string
 }
@@ -132,10 +134,6 @@ function getStringArray(obj: Record<string, unknown>, key: string): string[] {
   return value.filter((x): x is string => typeof x === 'string')
 }
 
-function getBool(obj: Record<string, unknown>, key: string): boolean {
-  return obj[key] === true
-}
-
 function toCommaList(values: string[]): string {
   return values.join(', ')
 }
@@ -153,6 +151,8 @@ function buildInitialFields(type: EntityType, data: Record<string, unknown>, des
     const statusRaw = getString(data, 'status')
 
     return {
+      category: getString(data, 'category'),
+      illustrations: getCharacterMedia({ media: data.illustrations }),
       race: getString(data, 'race'),
       class: getString(data, 'class'),
       status: statusRaw || 'unknown',
@@ -203,9 +203,9 @@ function buildInitialFields(type: EntityType, data: Record<string, unknown>, des
     return {
       rarity: getString(data, 'rarity'),
       type: getString(data, 'type'),
-      attunement: getBool(data, 'attunement'),
-      properties: toCommaList(getStringArray(data, 'properties')),
-      effects: toCommaList(getStringArray(data, 'effects')),
+      attunement: typeof data.attunement === 'boolean' ? String(data.attunement) : '',
+      properties: getStringArray(data, 'properties').join('\n'),
+      effects: getStringArray(data, 'effects').join('\n'),
     } satisfies ItemFields
   }
 
@@ -250,6 +250,8 @@ function assembleData(type: EntityType, fields: DataFields[keyof DataFields]): R
     const combatAc = f.combatAc.trim() ? Number.parseInt(f.combatAc.trim(), 10) : null
 
     return {
+      category: f.category || null,
+      illustrations: f.illustrations,
       race: f.race.trim() || undefined,
       class: f.class.trim() || undefined,
       status: f.status,
@@ -305,9 +307,9 @@ function assembleData(type: EntityType, fields: DataFields[keyof DataFields]): R
     return {
       rarity: f.rarity.trim() || undefined,
       type: f.type.trim() || undefined,
-      attunement: f.attunement,
-      properties: parseCommaList(f.properties),
-      effects: parseCommaList(f.effects),
+      attunement: f.attunement ? f.attunement === 'true' : null,
+      properties: f.properties.split('\n').map(line => line.trim()).filter(Boolean),
+      effects: f.effects.split('\n').map(line => line.trim()).filter(Boolean),
     }
   }
 
@@ -351,11 +353,6 @@ function buildContextSummary(type: EntityType, fields: DataFields[keyof DataFiel
     const v = value.trim()
     if (!v) return
     lines.push(`${label}: ${v}`)
-  }
-
-  function pushBool(label: string, value: boolean) {
-    if (!value) return
-    lines.push(`${label}: yes`)
   }
 
   if (type === 'character') {
@@ -402,7 +399,7 @@ function buildContextSummary(type: EntityType, fields: DataFields[keyof DataFiel
     const f = fields as ItemFields
     push('Rarity', f.rarity)
     push('Type', f.type)
-    pushBool('Attunement', f.attunement)
+    push('Attunement', f.attunement)
     push('Properties', f.properties)
     push('Effects', f.effects)
   }
@@ -574,7 +571,11 @@ export function AdminEntityForm({
     try {
       validateWikiSections(sections)
       validateCharacterMedia(media)
-      if (values.type === 'character') validateCharacterCard((dataFields as CharacterFields).card3d)
+      if (values.type === 'character') {
+        const character = dataFields as CharacterFields
+        validateCharacterCard(character.card3d)
+        validateCharacterMedia(character.illustrations)
+      }
     }
     catch (error) { if (detailsRef.current) detailsRef.current.open = true; setError(error instanceof Error ? error.message : 'Revise as mídias.'); return }
 
@@ -800,7 +801,17 @@ export function AdminEntityForm({
         <p className="mb-5 text-sm text-slate-600">Preencha somente o que você sabe. Os detalhes podem ficar para depois.</p>
       {values.type === 'character' ? (
         <div className="space-y-5 py-4">
+          <CharacterMediaEditor title="Ilustrações após a história" media={(dataFields as CharacterFields).illustrations}
+            onChange={items => updateDataField('illustrations', items)} onBusyChange={setIsUploading} />
           <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes do personagem</h2>
+          <label className="block text-sm font-semibold text-slate-700">Categoria do personagem
+            <select className="mt-1 block min-h-11 w-full rounded border border-slate-300 bg-white px-3 font-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-amber-800"
+              value={(dataFields as CharacterFields).category} onChange={event => updateDataField('category', event.target.value)}>
+              <option value="">Não informada</option>
+              <option value="Player">Personagem de jogador</option>
+              <option value="NPC">NPC</option>
+            </select>
+          </label>
 
           <div className="grid grid-cols-1 gap-4">
 
@@ -1048,19 +1059,18 @@ export function AdminEntityForm({
               />
             </label>
 
-            <label className="flex items-center gap-2 md:col-span-2">
-              <input
-                type="checkbox"
-                checked={(dataFields as ItemFields).attunement}
-                onChange={(e) => updateDataField('attunement', e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300"
-              />
-              <span className="text-sm font-semibold text-slate-700">Requer sintonização</span>
+            <label className="block md:col-span-2 text-sm font-semibold text-slate-700">Sintonização
+              <select className="mt-1 block min-h-11 w-full rounded border border-slate-300 bg-white px-3 font-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-amber-800"
+                value={(dataFields as ItemFields).attunement} onChange={event => updateDataField('attunement', event.target.value)}>
+                <option value="">Não informada</option>
+                <option value="true">Necessária</option>
+                <option value="false">Dispensada</option>
+              </select>
             </label>
 
             <label className="block md:col-span-2">
-              <span className="text-sm font-semibold text-slate-700">Propriedades (separadas por vírgulas)</span>
-              <input
+              <span className="text-sm font-semibold text-slate-700">Propriedades (uma por linha)</span>
+              <textarea rows={3}
                 value={(dataFields as ItemFields).properties}
                 onChange={(e) => updateDataField('properties', e.target.value)}
                 className="mt-1 min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -1068,8 +1078,8 @@ export function AdminEntityForm({
             </label>
 
             <label className="block md:col-span-2">
-              <span className="text-sm font-semibold text-slate-700">Efeitos (separados por vírgulas)</span>
-              <input
+              <span className="text-sm font-semibold text-slate-700">Efeitos (um por linha)</span>
+              <textarea rows={3}
                 value={(dataFields as ItemFields).effects}
                 onChange={(e) => updateDataField('effects', e.target.value)}
                 className="mt-1 min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"

@@ -11,6 +11,7 @@ const inputClass = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py
 export function CharacterMediaEditor({ media, onChange, title = 'Imagens e vídeos', imagesOnly = false, onBusyChange }: { media: CharacterMedia[]; onChange: (media: CharacterMedia[]) => void; title?: string; imagesOnly?: boolean; onBusyChange?: (busy: boolean) => void }) {
   const titleId = useId()
   function update(index: number, patch: Partial<CharacterMedia>) {
+    if ('src' in patch || 'type' in patch) patch.focus = undefined
     onChange(media.map((item, i) => i === index ? { ...item, ...patch } : item))
   }
   function move(index: number, step: number) {

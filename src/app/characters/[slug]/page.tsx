@@ -24,8 +24,11 @@ export default async function CharacterPage({ params }: { params: Promise<{ slug
   const places = await getPlacesForCharacter(slug)
   const data = (entity.data ?? {}) as CharacterData
   const media = getCharacterMedia(data, entity.image)
+  const illustrations = getCharacterMedia({ media: data.illustrations })
+  const category = data.category === 'Player' ? 'Personagem de jogador' : data.category === 'NPC' ? 'NPC' : undefined
   const card = getCharacterCard(data.card3d)
   const facts = [
+    { label: 'Categoria', value: category },
     { label: 'Raça', value: data.race },
     { label: 'Status', value: labelCharacterStatus(data.status) },
     { label: 'Alinhamento', value: data.alignment },
@@ -88,6 +91,10 @@ export default async function CharacterPage({ params }: { params: Promise<{ slug
             {entity.description.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => <p key={index}><WikiText text={paragraph} /></p>)}
           </div> : !Array.isArray(entity.data?.sections) || !entity.data.sections.length ? <p className={styles.empty}>A história deste personagem ainda não foi registrada.</p> : null}
           <WikiSections data={entity.data ?? {}} />
+          {!!illustrations.length && <section className="mt-8" aria-label="Ilustrações">
+            <h2>Ilustrações</h2>
+            <ImageGallery media={illustrations} name={`Ilustrações de ${entity.name}`} />
+          </section>}
         </article>
 
         {hasReference && <aside aria-label="Referência do personagem" className={styles.reference}>

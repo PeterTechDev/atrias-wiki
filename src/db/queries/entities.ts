@@ -52,7 +52,12 @@ export function validateEntityInput(input: { type: unknown; name: string; slug: 
     try {
       validateWikiSections(input.data.sections)
       if (input.data.media !== undefined) validateCharacterMedia(input.data.media)
-      if (input.type === 'character') validateCharacterCard(input.data.card3d)
+      if (input.type === 'character') {
+        validateCharacterCard(input.data.card3d)
+        if (input.data.illustrations !== undefined) validateCharacterMedia(input.data.illustrations)
+        const category = input.data.category
+        if (category != null && category !== 'NPC' && category !== 'Player') throw new Error('Categoria de personagem inválida.')
+      }
     }
     catch (error) { throw new EntityWriteError('invalid', error instanceof Error ? error.message : 'Mídia inválida.') }
   }

@@ -1,3 +1,5 @@
+import { itemSections } from '@/lib/itemSections'
+import { getWikiSections } from '@/lib/wikiSections'
 import { WikiSections } from '@/components/WikiSections'
 import ImageGallery from '@/components/ImageGallery'
 import { getCharacterMedia } from '@/lib/characterMedia'
@@ -37,16 +39,13 @@ export default async function ItemPage({ params }: PageProps) {
     notFound()
   }
 
-  const data = entity.data as ItemData
+  const data = (entity.data ?? {}) as ItemData
 
   const item = {
     name: entity.name,
     type: data.type || 'Item',
     rarity: data.rarity || 'Comum',
-    attunement: data.attunement || false,
     description: entity.description || '',
-    properties: data.properties || [],
-    effects: data.effects || [],
   }
 
   return (
@@ -76,11 +75,8 @@ export default async function ItemPage({ params }: PageProps) {
               <div className="flex flex-wrap gap-2 mb-2">
                 <span className="text-xs bg-cyan-600/20 text-cyan-400 px-2 py-1 rounded">{item.type}</span>
                 <span className={`text-xs px-2 py-1 rounded ${rarityColors[item.rarity] || rarityColors['Comum']}`}>{item.rarity}</span>
-                {item.attunement && (
-                  <span className="text-xs bg-purple-600/20 text-purple-400 px-2 py-1 rounded">Requer Sintonizacao</span>
-                )}
               </div>
-              <h1 className="font-cinzel text-4xl text-amber-400 mb-2">{item.name}</h1>
+              <h1 className="font-cinzel text-3xl sm:text-4xl text-amber-400 mb-2">{item.name}</h1>
               <div className="text-slate-300 font-crimson text-lg italic space-y-4">{(item.description || 'Um item misterioso aguardando para ser descoberto.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
             </div>
           </div>
@@ -88,70 +84,7 @@ export default async function ItemPage({ params }: PageProps) {
 
         <div className="mb-8"><ImageGallery media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
 
-        <WikiSections data={entity.data ?? {}} />
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Properties */}
-            {item.properties.length > 0 && (
-              <section className="bg-white/80 rounded-lg shadow-lg p-6">
-                <h2 className="font-cinzel text-2xl text-slate-800 mb-4 flex items-center gap-2">
-                  <Icon icon="game-icons:sparkles" className="w-6 h-6 text-amber-700" />
-                  Propriedades
-                </h2>
-                <ul className="space-y-2">
-                  {item.properties.map((t, i) => (
-                    <li key={i} className="flex items-start gap-2 text-slate-700">
-                      <Icon icon="game-icons:check-mark" className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                      <span className="font-crimson">{t}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {/* Effects */}
-            {item.effects.length > 0 && (
-              <section className="bg-white/80 rounded-lg shadow-lg p-6">
-                <h2 className="font-cinzel text-2xl text-slate-800 mb-4 flex items-center gap-2">
-                  <Icon icon="game-icons:magic-swirl" className="w-6 h-6 text-amber-700" />
-                  Efeitos
-                </h2>
-                <ul className="space-y-2">
-                  {item.effects.map((e, i) => (
-                    <li key={i} className="flex items-start gap-2 text-slate-700">
-                      <Icon icon="game-icons:sparkles" className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
-                      <span className="font-crimson">{e}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Quick Info */}
-            <div className="bg-white/80 rounded-lg shadow-lg p-6">
-              <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informacoes</h3>
-              <dl className="space-y-3 text-sm">
-                <div>
-                  <dt className="text-slate-500">Tipo</dt>
-                  <dd className="text-slate-800 font-medium">{item.type}</dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Raridade</dt>
-                  <dd className="text-slate-800 font-medium">{item.rarity}</dd>
-                </div>
-                <div>
-                  <dt className="text-slate-500">Sintonizacao</dt>
-                  <dd className="text-slate-800 font-medium">{item.attunement ? 'Requerida' : 'Nao Requerida'}</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-        </div>
+        <WikiSections sections={itemSections(data, getWikiSections(entity.data ?? {}))} />
 
         <WikiLastEdited entity={entity} />
         <div className="mt-4 flex justify-end gap-2"><WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="items" slug={slug} entityId={entity.id} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} /></div>

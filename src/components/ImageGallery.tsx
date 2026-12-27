@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Expand, ImageOff, Play, X } from 'lucide-react'
-import type { CharacterMedia } from '@/lib/characterMedia'
+import { isImageFocus, type CharacterMedia } from '@/lib/characterMedia'
 
 function MediaAsset({ item, name, expanded = false }: { item: CharacterMedia; name: string; expanded?: boolean }) {
   const [failed, setFailed] = useState(false)
@@ -18,6 +18,20 @@ function MediaAsset({ item, name, expanded = false }: { item: CharacterMedia; na
     Seu navegador não suporta este vídeo.
   </video>
   if (!src) return <span className="flex min-h-64 items-center justify-center"><Play aria-hidden="true" className="h-16 w-16 text-[#c6a862]" /></span>
+  const focus = item.focus
+  if (item.type === 'image' && isImageFocus(focus) && focus.aspect) {
+    const height = expanded ? '65dvh' : '34rem'
+    return <span className="relative mx-auto block overflow-hidden" style={{
+      aspectRatio: focus.aspect, width: `min(100%, calc(${height} * ${focus.aspect}))`,
+    }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img key={attempt} src={src} alt={item.alt || item.caption || name} onError={() => setFailed(true)}
+        className="absolute max-w-none" style={{
+          width: `${100 / focus.width}%`, height: `${100 / focus.height}%`,
+          left: `${-100 * focus.x / focus.width}%`, top: `${-100 * focus.y / focus.height}%`,
+        }} />
+    </span>
+  }
   // Remote editorial assets preserve their proportions without image-host configuration.
   // eslint-disable-next-line @next/next/no-img-element
   return <img key={attempt} src={src} alt={item.alt || item.caption || name} onError={() => setFailed(true)} className={expanded ? 'mx-auto max-h-[65dvh] max-w-full object-contain' : 'max-h-[34rem] w-full object-contain'} fetchPriority={expanded ? 'auto' : 'high'} />

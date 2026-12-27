@@ -11,6 +11,8 @@ export interface DeityData {
 
 // Type-specific data structures
 export interface CharacterData {
+  category?: 'Player' | 'NPC' | null
+  illustrations?: CharacterMedia[]
   image?: string
   media?: CharacterMedia[]
   card3d?: CharacterCard | null
@@ -60,7 +62,7 @@ export interface FactionData {
 export interface ItemData {
   rarity?: string
   type?: string
-  attunement?: boolean
+  attunement?: boolean | null
   properties?: string[]
   effects?: string[]
 }

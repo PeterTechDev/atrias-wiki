@@ -1,3 +1,5 @@
+import { GameRules } from '@/components/GameRules'
+import { isGameSection } from '@/lib/gameRules'
 import { WikiText } from '@/components/WikiText'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -34,11 +36,15 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   const gallery = crop ? maps.slice(1) : maps
   const residents = data.residents ?? []
   const characters = residents.some(resident => resident.characterSlug) ? await getEntitiesByType('character') : []
-  const sections = [
+  const allSections = [
     ...content.sections,
     ...(data.function ? [{ title: 'Função', content: data.function }] : []),
     ...(data.design ? [{ title: 'Arquitetura', content: data.design }] : []),
   ].filter(section => section.title && section.content)
+  // Keep existing deep links stable even when a rules section precedes the story.
+  const indexed = allSections.map((section, index) => ({ ...section, id: `secao-${index + 1}` }))
+  const sections = indexed.filter(section => !isGameSection(section))
+  const rules = indexed.filter(isGameSection)
   const facts = [
     { label: 'População', value: data.population },
     { label: 'Governo', value: data.government },
@@ -47,7 +53,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   const landmarks = (data.notableLocations ?? []).filter(Boolean)
   const navigation = [
     ...(continuation ? [{ id: 'contexto', title: 'Visão geral' }] : []),
-    ...sections.map((section, index) => ({ id: `secao-${index + 1}`, title: section.title })),
+    ...sections.map(({ id, title }) => ({ id, title })),
     ...(residents.length ? [{ id: 'pessoas', title: 'Pessoas' }] : []),
     ...(landmarks.length ? [{ id: 'locais', title: 'Locais de interesse' }] : []),
     ...(maps.length ? [{ id: 'mapas', title: 'Mapas' }] : []),
@@ -70,7 +76,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
       {!lead && !sections.length && <p className={styles.empty}>A descrição deste lugar ainda não foi registrada.</p>}
       {(continuation || !!sections.length) && <div className={styles.reading}>
         {continuation && <section id="contexto" className={styles.section}><h2>Visão geral</h2><div className={styles.prose}><Paragraphs text={continuation} /></div></section>}
-        {sections.map((section, index) => <section key={index} id={`secao-${index + 1}`} className={styles.section}><h2>{section.title}</h2><div className={styles.prose}><Paragraphs text={section.content} /></div></section>)}
+        {sections.map(section => <section key={section.id} id={section.id} className={styles.section}><h2>{section.title}</h2><div className={styles.prose}><Paragraphs text={section.content} /></div></section>)}
       </div>}
       {!!residents.length && <section id="pessoas" className={styles.people}>
         <h2>Pessoas de {entity.name}</h2>
@@ -101,6 +107,11 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
         </figure>}
         {!!gallery.length && <ImageGallery media={gallery} name={`Mapas — ${entity.name}`} />}
       </section>}
+      {!!rules.length && <div className="col-span-full min-w-0">
+        {rules.map(section => <div key={section.id} id={section.id} className="scroll-mt-6">
+          <GameRules title={section.title} text={section.content} />
+        </div>)}
+      </div>}
       <div className={styles.endmatter}><WikiLastEdited entity={entity} /><div><Link href="/places"><Icon icon="mdi:arrow-left" aria-hidden="true" />Todos os lugares</Link><a href="#inicio">Voltar ao início<Icon icon="mdi:arrow-up" aria-hidden="true" /></a></div></div>
     </div>
     <footer className={styles.footer}><span className="font-cinzel">Wiki Átrias</span><p>As crônicas de Átrias são escritas pelo sangue dos heróis e as lágrimas dos caídos.</p></footer>
