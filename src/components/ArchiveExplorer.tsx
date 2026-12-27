@@ -6,10 +6,11 @@ import { ArrowUpRight, ChevronRight, Map as MapIcon, Search } from 'lucide-react
 import { wikiLinkText } from '@/lib/wikiLinks'
 import WikiImage from './WikiImage'
 import { filterArchiveEntries, LinkFeedback, type ArchiveEntry } from './WikiArchiveList'
+import { ChronicleArt, Monogram } from './ChronicleArt'
 import s from './ArchiveExplorer.module.css'
 
 type Props = {
-  collection: 'characters' | 'places'
+  collection: 'characters' | 'places' | 'deities' | 'factions'
   entries: ArchiveEntry[]
   title: string
   subtitle: string
@@ -18,6 +19,14 @@ type Props = {
 
 function Opening({ title, subtitle, collection }: Props) {
   const places = collection === 'places'
+  if (collection === 'deities' || collection === 'factions') return <header className={s.opening}>
+    <ChronicleArt kind={collection} />
+    <div className={s.wrap}>
+      <nav aria-label="Navegação estrutural"><Link href="/browse">Arquivos</Link><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">{title}</span></nav>
+      <h1>{title}</h1>
+      <p>{subtitle}</p>
+    </div>
+  </header>
   return <header className={s.opening}>
     <div className={places ? s.harbour : s.light} />
     <svg className={s.dial} viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden="true">
@@ -71,7 +80,9 @@ const EntryRow = memo(function EntryRow({ entry, collection, current, index, set
   return <li data-current={current}
     onPointerEnter={places ? event => { if (event.pointerType === 'mouse') setActive(index) } : undefined}
     onFocus={places ? () => setActive(index) : undefined}>
-    {!places && <Portrait entry={entry} />}
+    {(collection === 'factions' || collection === 'deities') && !entry.image
+      ? <Monogram name={entry.name} kind={collection} />
+      : !places && <Portrait entry={entry} />}
     <div className={s.copy}>
       <h2><Link href={`/${collection}/${entry.slug}`}>{entry.name}<LinkFeedback /></Link></h2>
       {entry.metadata?.some(Boolean) && <p className={s.meta}>{entry.metadata.filter(Boolean).join(' · ')}</p>}
@@ -118,7 +129,7 @@ function Results({ entries, collection }: Pick<Props, 'entries' | 'collection'>)
     }
   }, [places, entries])
 
-  return <div className={places ? s.geography : s.gallery}>
+  return <div className={places ? s.geography : s.gallery} data-archive={collection}>
     {places && <Atlas entry={entries[active] ?? entries[0]} />}
     <ul ref={list}>
       {entries.map((entry, index) => <EntryRow key={entry.slug} entry={entry} collection={collection}
@@ -150,10 +161,10 @@ export default function ArchiveExplorer(props: Props) {
     <section className={s.wrap} aria-label="Registros">
       <div className={s.tools} ref={tools}>
         <label><Search size={20} aria-hidden="true"/>
-          <input id="archive-search" type="search" aria-label="Buscar por nome" placeholder={collection === 'places' ? 'Buscar lugar…' : 'Buscar personagem…'}
+          <input id="archive-search" type="search" aria-label="Buscar por nome" placeholder={({ places: 'Buscar lugar…', characters: 'Buscar personagem…', factions: 'Buscar facção…', deities: 'Buscar divindade…' })[collection]}
             value={query} onChange={event => search(event.target.value)} />
         </label>
-        <p role="status">{visible.length} de {entries.length} registros · A–Z</p>
+        <p role="status">{visible.length} de {entries.length} {entries.length === 1 ? 'registro' : 'registros'} · A–Z</p>
         {actions}
       </div>
       {visible.length ? <Results entries={visible} collection={collection} /> : <div className={s.empty}>

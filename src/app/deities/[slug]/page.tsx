@@ -1,3 +1,5 @@
+import { ChronicleArt } from '@/components/ChronicleArt'
+import art from '@/components/ChronicleArt.module.css'
 import {ShareEntry} from '@/components/ShareEntry'
 import { WikiSections } from '@/components/WikiSections'
 import Link from 'next/link'
@@ -33,15 +35,17 @@ export default async function DeityPage({ params }: { params: Promise<{ slug: st
     ...references,
   ]
 
-  return <main id="inicio" className={styles.page}>
+  return <main id="inicio" className={`${styles.page} ${art.page}`}>
     <div className={styles.container}>
+      <div className={art.banner}>
+        <ChronicleArt kind="deities" name={entity.name} />
       <nav aria-label="Caminho da página" className={styles.breadcrumb}>
         <Link href="/">Início</Link><ChevronRight aria-hidden="true" size={14} />
         <Link href="/deities">Divindades</Link><ChevronRight aria-hidden="true" size={14} />
         <span aria-current="page">{entity.name}</span>
       </nav>
 
-      <header className="py-8 md:py-12">
+      <header className={art.head}>
         <div className={styles.identity}>
           <h1>{entity.name}</h1>
           <div className={styles.actions}>
@@ -49,10 +53,11 @@ export default async function DeityPage({ params }: { params: Promise<{ slug: st
             <WikiContributionActions collection="deities" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
           </div>
         </div>
-        {!!facts.length && <dl aria-label="Ficha da divindade" className={`${styles.facts} mt-8 md:grid-cols-2`}>
+      </header>
+      </div>
+      {!!facts.length && <dl aria-label="Ficha da divindade" className={`${styles.facts} mt-8 md:grid-cols-2`}>
           {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd><WikiText text={fact.value!} /></dd></div>)}
         </dl>}
-      </header>
 
       <div className="mb-8"><LinkedGallery data={entity.data} media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
 

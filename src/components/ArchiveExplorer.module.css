@@ -184,3 +184,7 @@
     }
   }
 }
+.gallery[data-archive=deities] ul { grid-template-columns: 1fr; }
+.gallery[data-archive=deities] .summary { max-width: 68ch; -webkit-line-clamp: 5; }
+.gallery[data-archive=deities] li { padding-block: 40px; }
+.gallery[data-archive=factions] li { min-height: 190px; }
