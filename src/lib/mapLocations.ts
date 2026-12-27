@@ -14,7 +14,7 @@ const baseLocations = [
   { name: 'Vigília de Akos', coords: [2807, 4631], type: 'Entreposto', link: '/places/vigilia-de-akos', description: 'A mata esconde as muralhas de madeira da Vigília. Foi ali, no coração da Mortalha, que o cavaleiro Akos fundou o entreposto para proteger quem atravessa a floresta.', category: 'local' as LocationCategory },
   { name: 'Pengram', coords: [2331, 5007], type: 'Vila', link: '/places/pengram', description: 'O Pináculo de Meandor se ergue acima dos campos cultivados. A Lareira Desgastada recebe os viajantes da estrada.', category: 'local' as LocationCategory },
   { name: 'A Mortalha', coords: [2768, 4689], type: 'Floresta', link: '/places/mortalha', description: 'Floresta da Mortalha Negra — densa e cheia de mistérios', category: 'local' as LocationCategory },
-  { name: 'Portão do Vale', coords: [2898, 4927], type: 'Vila fortificada', link: null, description: 'Ao sul da Mortalha, a vila murada guarda a passagem junto às Corredeiras de Valenrock.', category: 'local' as LocationCategory },
+  { name: 'Portão do Vale', coords: [2898, 4927], type: 'Vila fortificada', link: '/places/portao-do-vale', description: 'A vila fica entre a orla da Mortalha e as Corredeiras de Valenrock, ao pé do Monte da Garra.', category: 'local' as LocationCategory },
   { name: 'Forte Falcão Cinzento', coords: [3464, 3102], type: 'Fortaleza', link: '/places/forte-falcao-cinzento', description: 'A oeste do Monte Soleste, o forte ocupa as colinas na margem do rio, a leste dos Rochedos de Baldren.', category: 'local' as LocationCategory },
   { name: 'Forte da Aliança', coords: [2682, 5047], type: 'Fortaleza', link: '/places/forte-da-alianca', description: 'Posto do Protetorado de Vellenor no extremo sul de Nerânia.', category: 'local' as LocationCategory },
   { name: 'Valtriunfo', coords: [2466, 4575], type: 'Vila', link: '/places/valtriunfo', description: 'Povoação junto ao rio Sollan, ao norte do Abrigo de Solária.', category: 'local' as LocationCategory },
@@ -38,10 +38,10 @@ const baseLocations = [
   { name: 'Elendel', coords: [1723, 3642], type: 'Reino', link: '/places/elendel', description: 'Depois da Ruptura, grande parte dos Eldaren se estabeleceu em Elendel. Nas cidades da fronteira, muitos meio-elfos também fizeram sua casa.', category: 'reino' as LocationCategory },
   { name: 'Nerânia', coords: [2554, 3865], type: 'Reino', link: '/places/nerania', description: 'Terra das três ordens de cavalaria. No extremo sul fica o Forte da Aliança.', category: 'reino' as LocationCategory },
   { name: 'Falandir', coords: [1724, 5003], type: 'Reino', link: '/places/falandir', description: 'Numa aldeia da fronteira de Falandir, a chuva apagou uma pira. Da madeira que ainda há pouco era brasa nasceu um broto. E o vento juntou as cinzas na forma de um homem.', category: 'reino' as LocationCategory },
-  { name: 'Zarkovia', coords: [2481, 5447], type: 'Reino', link: null, description: 'Reino ao sul', category: 'reino' as LocationCategory },
-  { name: 'Ardanore', coords: [2588, 6211], type: 'Reino', link: null, description: 'Reino ao extremo sul', category: 'reino' as LocationCategory },
-  { name: 'Zaoh', coords: [4396, 5923], type: 'Reino', link: null, description: 'Reino ao sudeste', category: 'reino' as LocationCategory },
-  { name: 'Raruna', coords: [4845, 5176], type: 'Reino', link: null, description: 'Reino a leste', category: 'reino' as LocationCategory },
+  { name: 'Zarkovia', coords: [2481, 5447], type: 'Reino', link: '/places/zarkovia', description: 'Entre os Prados de Koltar e as Planícies Sussurrantes, as terras de Zarkovia se estendem a oeste da Floresta dos Ecos Ancestrais.', category: 'reino' as LocationCategory },
+  { name: 'Ardanore', coords: [2588, 6211], type: 'Reino', link: '/places/ardanore', description: 'Em Ardanore, a capital Isil’Mendor fica no coração da Floresta Crescente.', category: 'reino' as LocationCategory },
+  { name: 'Zaoh', coords: [4396, 5923], type: 'Reino', link: '/places/zaoh', description: 'Mercadores de Zaoh viajam por mar.', category: 'reino' as LocationCategory },
+  { name: 'Raruna', coords: [4845, 5176], type: 'Reino', link: '/places/raruna', description: 'As Montanhas Soberanas dividem a paisagem de Raruna.', category: 'reino' as LocationCategory },
   { name: 'Kandar', coords: [6302, 5104], type: 'Reino', link: '/places/kandar', description: 'Entre as areias de Kandar, o Ancestral do Saber conduziu os homens a umas ruínas. Os que saíram de lá traziam consigo o conhecimento da magia arcana.', category: 'reino' as LocationCategory },
 ].map(location => ({ ...location, id: location.link?.split('/').pop() || location.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-') }))
 

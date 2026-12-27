@@ -48,12 +48,12 @@ assert.equal(new Set(locations.map(m => m.coords.join(','))).size, locations.len
 for (const place of locations) assert.equal(mapSearchRank(place, place.name), 5)
 assert.deepEqual(locations.find(m => m.id === 'vallen')?.coords, [2941, 3133])
 assert.equal(locations.find(m => m.id === 'elwic')?.link, '/places/elwic')
-assert.equal(locations.find(m => m.id === 'tilintar')?.link, null)
+assert.equal(locations.find(m => m.id === 'tilintar')?.link, '/places/tilintar')
 assert.equal(mapSearchRank(locations.find(m => m.id === 'ruinas-escuras-de-ilramok')!, 'Ruinas Escuras de Ilramok'), 5)
 
 assert.deepEqual(locations.find(m => m.id === 'kal-ulv')?.coords, [5059, 1781])
 assert.deepEqual(locations.find(m => m.id === 'bushinoren')?.coords, [6616, 7039])
-assert.equal(locations.find(m => m.id === 'bushinoren')?.link, null)
+assert.equal(locations.find(m => m.id === 'bushinoren')?.link, '/places/bushinoren')
 assert.equal(locations.find(m => m.id === 'kal-ulv')?.link, '/places/kal-ulv')
 
 const capital = locations.filter(m => m.coords[0] === 1765 && m.coords[1] === 3427)
@@ -74,4 +74,9 @@ for (const [name, id, neighbor] of [
   assert.equal(marker.link, '/places/' + id)
   assert.equal(mapSearchRank(marker, id.replaceAll('-', ' ')), 5)
   assert(atlas[neighbor]?.related?.includes(id))
+}
+
+// Keep these canonical routes even when a display name changes.
+for (const [id, name] of [['heladrien', 'Elden’dor'], ['vala-da-bruxa', 'Vala da Bruma']]) {
+  assert.equal(locations.find(place => place.name === name)?.link, '/places/' + id)
 }
