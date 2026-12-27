@@ -1,3 +1,5 @@
+import { ChronicleArt } from '@/components/ChronicleArt'
+import art from '@/components/ChronicleArt.module.css'
 import {ShareEntry} from '@/components/ShareEntry'
 import { WikiSections } from '@/components/WikiSections'
 import LinkedGallery from '@/components/LinkedGallery'
@@ -52,59 +54,50 @@ export default async function MonsterPage({ params }: PageProps) {
   }
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#e8dcc8]">
+    <main className="min-h-screen flex flex-col overflow-x-clip bg-[#e8dcc8]">
 
 
-      {/* Breadcrumb */}
-      <div className="max-w-6xl mx-auto px-6 py-4">
-        <nav className="flex items-center gap-2 text-sm text-slate-600">
-          <Link href="/" className="hover:text-amber-700">Home</Link>
-          <span>›</span>
-          <Link href="/monsters" className="hover:text-amber-700">Bestiario</Link>
-          <span>›</span>
-          <span className="text-slate-800">{monster.name}</span>
-        </nav>
-      </div>
-
-      {/* Content */}
       <div className="w-full max-w-6xl mx-auto px-6 pb-12">
-        {/* Hero Section */}
-        <div className="bg-[#0a1628] rounded-lg p-8 mb-8">
-          <div className="flex flex-col items-start gap-6 sm:flex-row">
-            <div className="w-20 h-20 rounded-lg bg-red-900/30 flex items-center justify-center flex-shrink-0">
-              <Icon icon="game-icons:spiked-dragon-head" className="w-10 h-10 text-red-400" />
-            </div>
-            <div className="min-w-0 flex-1 break-words">
-              <div className="flex flex-wrap gap-2 mb-2">
-                <span className="text-xs bg-red-900/30 text-red-400 px-2 py-1 rounded">{monster.type}</span>
-                {monster.size && (
-                  <span className="text-xs bg-slate-600/20 text-slate-400 px-2 py-1 rounded">{monster.size}</span>
-                )}
-                {monster.dangerLevel && (
-                  <span className={`text-xs px-2 py-1 rounded ${dangerColors[monster.dangerLevel] || dangerColors['Medio']}`}>
-                    \u26A0 Perigo: {monster.dangerLevel}
-                  </span>
-                )}
-              </div>
-              <h1 className="font-cinzel text-4xl text-amber-400 mb-2">{monster.name}</h1><div className="my-4"><ShareEntry entity={entity}/></div>
-              <div className="text-slate-300 font-crimson text-lg italic space-y-4">{(monster.description || 'Uma criatura misteriosa aguardando para ser documentada.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
-              {monster.habitat && (
-                <p className="text-slate-400 text-sm mt-2">
-                  <Icon icon="game-icons:compass" className="w-4 h-4 inline mr-1" />
-                  Habitat: {monster.habitat}
-                </p>
+        <header className={art.banner}>
+          <ChronicleArt kind="monsters" />
+          <nav aria-label="Caminho da página" className="flex flex-wrap items-center gap-2 pt-6 text-sm">
+            <Link href="/">Início</Link><span aria-hidden="true">›</span>
+            <Link href="/monsters">Bestiário</Link><span aria-hidden="true">›</span>
+            <span aria-current="page">{monster.name}</span>
+          </nav>
+          <div className={art.head}>
+            <div className="flex flex-wrap gap-2 mb-2">
+              <span className="text-xs bg-red-900/30 text-red-200 px-2 py-1 rounded">{monster.type}</span>
+              {monster.size && (
+                <span className="text-xs bg-slate-600/20 text-slate-200 px-2 py-1 rounded">{monster.size}</span>
+              )}
+              {monster.dangerLevel && (
+                <span className={`text-xs px-2 py-1 rounded ${dangerColors[monster.dangerLevel] || dangerColors['Medio']}`}>
+                  Perigo: {monster.dangerLevel}
+                </span>
               )}
             </div>
+            <h1 className="font-cinzel text-[#ffe0a1] leading-tight text-balance wrap-anywhere">{monster.name}</h1>
+            <div className="mt-5"><ShareEntry entity={entity}/></div>
           </div>
-        </div>
+        </header>
+        <article className={art.reading}>
+          <div className="space-y-5">{(monster.description || 'Uma criatura misteriosa aguardando para ser documentada.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
+          {monster.habitat && (
+            <p className="text-slate-700 text-sm mt-2">
+              <Icon icon="game-icons:compass" className="w-4 h-4 inline mr-1" />
+              Habitat: {monster.habitat}
+            </p>
+          )}
+        </article>
 
         <div className="mb-8"><LinkedGallery data={entity.data} media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
 
         <WikiSections data={entity.data ?? {}} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="flex flex-wrap gap-8 mb-8">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="flex-1 min-w-0 basis-80 empty:hidden">
             {/* Abilities */}
             {monster.abilities.length > 0 && (
               <section className="bg-white/80 rounded-lg shadow-lg p-6">
@@ -125,10 +118,10 @@ export default async function MonsterPage({ params }: PageProps) {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="grow">
             {/* Quick Info */}
             <div className="bg-white/80 rounded-lg shadow-lg p-6">
-              <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informacoes</h3>
+              <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informações</h3>
               <dl className="space-y-3 text-sm">
                 <div>
                   <dt className="text-slate-500">Tipo</dt>
@@ -148,7 +141,7 @@ export default async function MonsterPage({ params }: PageProps) {
                 )}
                 {monster.cr && (
                   <div>
-                    <dt className="text-slate-500">Nivel de Desafio</dt>
+                    <dt className="text-slate-500">Nível de desafio</dt>
                     <dd className="text-slate-800 font-medium">{monster.cr}</dd>
                   </div>
                 )}
@@ -158,16 +151,16 @@ export default async function MonsterPage({ params }: PageProps) {
         </div>
 
         <WikiLastEdited entity={entity} />
-        <div className="mt-4 flex justify-end gap-2"><WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="monsters" slug={slug} entityId={entity.id} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} /></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="monsters" slug={slug} entityId={entity.id} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} /></div>
       </div>
 
       {/* Footer */}
       <footer className="mt-auto bg-[#0a1628] text-white py-8 px-6">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-amber-400/60 font-crimson italic">
-            "Conhecer seu inimigo e o primeiro passo para sobreviver."
+          <p className="text-amber-200 font-crimson italic">
+            "Conhecer seu inimigo é o primeiro passo para sobreviver."
           </p>
-          <p className="text-slate-500 text-sm mt-4">Wiki Atrias &copy; 2026</p>
+          <p className="text-slate-300 text-sm mt-4">Wiki Átrias &copy; 2026</p>
         </div>
       </footer>
     </main>

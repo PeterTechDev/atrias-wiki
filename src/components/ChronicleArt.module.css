@@ -94,3 +94,52 @@
     }
   }
 }
+.scene[data-kind=items] .painting {
+  background: url('/hero.png') right bottom / 62% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent 38%,black 63%);
+}
+.scene[data-kind=monsters] .painting {
+  background: url('/images/characters/acervo/ilustracoes/skeld-9f20ebf648cd.webp') right 32% / 73% auto no-repeat;
+  mask-image: linear-gradient(90deg,transparent 28%,#0004 47%,black 80%);
+}
+.scene[data-kind=items] .ring { left: 69%; top: 60%; width: min(29vw,420px); }
+.scene[data-kind=monsters] .ring { color: #ffedb6; }
+.seal[data-kind=monsters] { background: radial-gradient(ellipse at top,#773e28,#221b26); }
+.reading {
+  max-width: 70ch;
+  margin: 40px auto;
+  font: 400 clamp(20px,1.6vw,24px)/1.6 var(--font-crimson);
+  color: #243044;
+  overflow-wrap: anywhere;
+}
+.reading > div > p:first-child::first-letter {
+  float: left;
+  font: 400 2.8em/1 var(--font-cinzel);
+  margin: .12em .13em 0 0;
+  color: #844218;
+}
+.banner nav a:hover { text-decoration: underline; }
+@media(max-width:760px) {
+  .scene:is([data-kind=items],[data-kind=monsters]) .painting {
+    background-size: cover;
+    mask-image: linear-gradient(60deg,transparent 14%,#0004 60%,#000c);
+  }
+  .scene[data-kind=items] .ring { width: 72vw; left: 78%; top: 32%; }
+  .reading { margin-block: 28px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .scene:is([data-kind=items],[data-kind=monsters]) .painting {
+    animation: emerge 780ms cubic-bezier(.16,1,.3,1);
+  }
+  @supports (animation-timeline:view()) {
+    .scene:is([data-kind=items],[data-kind=monsters]) .painting {
+      animation: emerge 780ms cubic-bezier(.16,1,.3,1), approach linear both;
+      animation-timeline: auto, --chronicle;
+      animation-range: normal, exit 0% exit 100%;
+    }
+  }
+}
+@keyframes emerge { from { opacity: .36; scale: 1.07; } }
+@media(max-width:760px) {
+  .scene[data-kind=items] .painting { background-position: 23% bottom; }
+}

@@ -188,3 +188,6 @@
 .gallery[data-archive=deities] .summary { max-width: 68ch; -webkit-line-clamp: 5; }
 .gallery[data-archive=deities] li { padding-block: 40px; }
 .gallery[data-archive=factions] li { min-height: 190px; }
+.gallery:is([data-archive=items],[data-archive=monsters]) ul { grid-template-columns: 1fr; }
+.gallery:is([data-archive=items],[data-archive=monsters]) li { padding-block: 38px; }
+.gallery:is([data-archive=items],[data-archive=monsters]) .summary { max-width: 68ch; -webkit-line-clamp: 5; }

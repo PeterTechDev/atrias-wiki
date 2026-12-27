@@ -1,3 +1,5 @@
+import { ChronicleArt } from '@/components/ChronicleArt'
+import art from '@/components/ChronicleArt.module.css'
 import {ShareEntry} from '@/components/ShareEntry'
 import { itemSections } from '@/lib/itemSections'
 import { getWikiSections } from '@/lib/wikiSections'
@@ -11,7 +13,6 @@ import { WikiText } from '@/components/WikiText'
 
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Icon } from '@iconify/react'
 import { getEntityBySlug } from '@/db/queries/entities'
 import type { ItemData } from '@/types/entities'
 import { WikiContributionActions } from '@/components/WikiContributionActions'
@@ -50,54 +51,45 @@ export default async function ItemPage({ params }: PageProps) {
   }
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#e8dcc8]">
+    <main className="min-h-screen flex flex-col overflow-x-clip bg-[#e8dcc8]">
 
 
-      {/* Breadcrumb */}
-      <div className="max-w-6xl mx-auto px-6 py-4">
-        <nav className="flex items-center gap-2 text-sm text-slate-600">
-          <Link href="/" className="hover:text-amber-700">Home</Link>
-          <span>›</span>
-          <Link href="/items" className="hover:text-amber-700">Itens</Link>
-          <span>›</span>
-          <span className="text-slate-800">{item.name}</span>
-        </nav>
-      </div>
-
-      {/* Content */}
       <div className="w-full max-w-6xl mx-auto px-6 pb-12">
-        {/* Hero Section */}
-        <div className="bg-[#0a1628] rounded-lg p-8 mb-8">
-          <div className="flex flex-col items-start gap-6 sm:flex-row">
-            <div className="w-20 h-20 rounded-lg bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-              <Icon icon="game-icons:swap-bag" className="w-10 h-10 text-amber-400" />
+        <header className={art.banner}>
+          <ChronicleArt kind="items" />
+          <nav aria-label="Caminho da página" className="flex flex-wrap items-center gap-2 pt-6 text-sm">
+            <Link href="/">Início</Link><span aria-hidden="true">›</span>
+            <Link href="/items">Itens</Link><span aria-hidden="true">›</span>
+            <span aria-current="page">{item.name}</span>
+          </nav>
+          <div className={art.head}>
+            <div className="flex flex-wrap gap-2 mb-2">
+              <span className="text-xs bg-cyan-600/20 text-cyan-400 px-2 py-1 rounded">{item.type}</span>
+              <span className={`text-xs px-2 py-1 rounded ${rarityColors[item.rarity] || rarityColors['Comum']}`}>{item.rarity}</span>
             </div>
-            <div className="min-w-0 flex-1 break-words">
-              <div className="flex flex-wrap gap-2 mb-2">
-                <span className="text-xs bg-cyan-600/20 text-cyan-400 px-2 py-1 rounded">{item.type}</span>
-                <span className={`text-xs px-2 py-1 rounded ${rarityColors[item.rarity] || rarityColors['Comum']}`}>{item.rarity}</span>
-              </div>
-              <h1 className="font-cinzel text-3xl sm:text-4xl text-amber-400 mb-2">{item.name}</h1><div className="my-4"><ShareEntry entity={entity}/></div>
-              <div className="text-slate-300 font-crimson text-lg italic space-y-4">{(item.description || 'Um item misterioso aguardando para ser descoberto.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
-            </div>
+            <h1 className="font-cinzel text-[#ffe0a1] leading-tight text-balance wrap-anywhere">{item.name}</h1>
+            <div className="mt-5"><ShareEntry entity={entity}/></div>
           </div>
-        </div>
+        </header>
+        <article className={art.reading}>
+          <div className="space-y-5">{(item.description || 'Um item misterioso aguardando para ser descoberto.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
+        </article>
 
         <div className="mb-8"><LinkedGallery data={entity.data} media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
 
         <WikiSections sections={itemSections(data, getWikiSections(entity.data ?? {}))} />
 
         <WikiLastEdited entity={entity} />
-        <div className="mt-4 flex justify-end gap-2"><WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="items" slug={slug} entityId={entity.id} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} /></div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="items" slug={slug} entityId={entity.id} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} /></div>
       </div>
 
       {/* Footer */}
       <footer className="mt-auto bg-[#0a1628] text-white py-8 px-6">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-amber-400/60 font-crimson italic">
-            "Todo artefato carrega a historia daqueles que o empunharam."
+          <p className="text-amber-200 font-crimson italic">
+            "Todo artefato carrega a história daqueles que o empunharam."
           </p>
-          <p className="text-slate-500 text-sm mt-4">Wiki Atrias &copy; 2026</p>
+          <p className="text-slate-300 text-sm mt-4">Wiki Átrias &copy; 2026</p>
         </div>
       </footer>
     </main>

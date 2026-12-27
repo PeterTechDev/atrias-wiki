@@ -1,11 +1,12 @@
+import { BookOpen, Skull } from 'lucide-react'
 import s from './ChronicleArt.module.css'
 
-type Kind = 'deities' | 'factions'
+type Kind = 'deities' | 'factions' | 'items' | 'monsters'
 
 export function Monogram({ name, kind }: { name: string; kind: Kind }) {
   const words = name.split(' ').filter(word => !['de','da','do','o'].includes(word.toLowerCase()))
   return <span className={s.seal} data-kind={kind} aria-hidden="true">
-    {words.slice(0,2).map(word => word[0]).join('')}
+    {kind === 'items' ? <BookOpen size="48%" strokeWidth={1.3}/> : kind === 'monsters' ? <Skull size="48%" strokeWidth={1.3}/> : words.slice(0,2).map(word => word[0]).join('')}
   </span>
 }
 
