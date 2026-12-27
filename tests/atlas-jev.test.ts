@@ -64,3 +64,14 @@ for (const [id, coords] of Object.entries({
   pengram: [2331, 5007], 'portao-do-vale': [2898, 4927],
   'forte-da-alianca': [2682, 5047], valtriunfo: [2466, 4575],
 })) assert.deepEqual(locations.find(m => m.id === id)?.coords, coords, id)
+
+for (const [name, id, neighbor] of [
+  ['Brejo do Coacho', 'brejo-do-coacho', 'passofundo'],
+  ['Sylnandorë', 'sylnandore', 'tiratan'],
+] as const) {
+  const marker = locations.find(m => m.id === id)!
+  assert.equal(marker.name, name)
+  assert.equal(marker.link, '/places/' + id)
+  assert.equal(mapSearchRank(marker, id.replaceAll('-', ' ')), 5)
+  assert(atlas[neighbor]?.related?.includes(id))
+}

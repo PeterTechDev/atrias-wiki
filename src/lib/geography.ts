@@ -162,6 +162,8 @@ export const geography: [
   ["brejo-de-basin", "Brejo de Basin", [5880, 3430], "Brejo", "Área alagada a nordeste de Teotepec e a leste de Atecan.", ["teotepec", "atecan"], false],
   ["ninho-de-arfelee", "Ninho de Arfelee", [4480, 4920], "Montanhas", "Serra ao norte de Feyrun, a oeste do Lago Eshnur.", ["feyrun", "lago-eshnur"], false],
   ["berco-de-amalwat", "Berço de Amalwat", [6780, 5170], "Montanhas", "A cadeia de montanhas separa Tas’alad da costa oriental. Ao sul, a serra termina perto de Baldurash.", ["tasalad", "baldurash"], true],
+  ["brejo-do-coacho", "Brejo do Coacho", [3250, 3216], "Brejo", "Entre Passofundo e Valbrindin, o terreno alagado se estende até a orla do Bosque do Batuque. Ao norte do brejo erguem-se os Rochedos de Baldren.", ["passofundo", "valbrindin", "rochedos-de-baldren"], true],
+  ["sylnandore", "Sylnandorë", [3040, 6000], "Floresta", "A vila de Tir’Atan fica entre as árvores de Sylnandorë. A floresta ocupa a faixa entre o rio a oeste e o litoral a leste. Ao sul, a mata se estreita na direção de Barad’Thol.", ["tiratan", "baradthol"], true],
 ]
 
 export const regionalGuides: Partial<Record<string, { image?: string; aliases?: string[]; notes?: [string, string][] }>> = {
