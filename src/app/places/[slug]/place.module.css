@@ -89,3 +89,27 @@
   .person { gap: 16px; }
   .person > img { width: 76px; height: 92px; }
 }
+.page { overflow-x: clip; }
+.banner { position: relative; grid-column: 1/-1; isolation: isolate; padding-bottom: 48px; min-height: clamp(290px,26vw,400px); }
+.banner > nav, .heading { position: relative; }
+.banner .breadcrumb { color: #f5efe5; }
+.banner a:focus-visible { outline-color: #ffe0a1; }
+.heading { margin-top: clamp(34px,4vw,68px); width: 58%; text-shadow: 0 2px 7px #0a1628; }
+.heading h1 { font: 500 clamp(40px,4.5vw,72px)/1.14 var(--font-cinzel); text-wrap: balance; overflow-wrap: anywhere; color: #ffe0a1; }
+.heading .location { color: #f5efe5; font: italic 26px var(--font-manuscript); }
+.identity .intro { margin-top: 0; }
+@media (max-width:767px) {
+  .heading { width: 100%; margin-top: 58px; }
+  .heading h1 { font-size: clamp(30px,9vw,46px); }
+  .heading .location { font-size: 22px; }
+}
+@keyframes openPrint { from { transform: translateY(28px) rotate(-1.5deg); } }
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .cover,.atlas,.person {
+      animation: openPrint linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}

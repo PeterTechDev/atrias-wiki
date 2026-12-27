@@ -1,3 +1,4 @@
+import DetailSky from '@/components/DetailSky'
 import ShareCharacter from '@/components/ShareCharacter'
 import {canShareCharacter} from '@/lib/shareCharacter'
 import { WikiSections } from '@/components/WikiSections'
@@ -67,6 +68,7 @@ export default async function CharacterPage({ params }: { params: Promise<{ slug
       </nav>
 
       <section aria-labelledby="character-name" className={`${styles.hero} ${!media.length ? styles.withoutMedia : ''}`}>
+        <div className={styles.sky}><DetailSky initial={!media.length ? entity.name[0] : undefined} /></div>
         <div className={styles.identity}>
           <h1 id="character-name">{entity.name}</h1>
           {data.class && <p className={styles.characterClass}>{data.class}</p>}

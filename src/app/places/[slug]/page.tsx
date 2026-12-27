@@ -1,4 +1,5 @@
 import {ShareEntry} from '@/components/ShareEntry'
+import DetailSky from '@/components/DetailSky'
 import {placeStamp} from '@/lib/galleryStamp'
 import { GameRules } from '@/components/GameRules'
 import { isGameSection } from '@/lib/gameRules'
@@ -64,9 +65,12 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   const compact = crop && !gallery.length && !media.length && !facts.length && lead && navigation.length === 1
   return <main id="inicio" className={styles.page}>
     <div className={compact ? `${styles.container} ${styles.compact}` : styles.container}>
-      <nav aria-label="Caminho da página" className={styles.breadcrumb}><Link href="/">Início</Link><span aria-hidden="true">/</span><Link href="/places">Lugares</Link><span aria-hidden="true">/</span><span aria-current="page">{entity.name}</span></nav>
+      <div className={styles.banner}>
+        <DetailSky image={media.find(item => item.type === 'image')?.src} coords={marker?.coords} />
+        <nav aria-label="Caminho da página" className={styles.breadcrumb}><Link href="/">Início</Link><span aria-hidden="true">/</span><Link href="/places">Lugares</Link><span aria-hidden="true">/</span><span aria-current="page">{entity.name}</span></nav>
+        <div className={styles.heading}><h1>{entity.name}</h1>{(data.type || data.region) && <p className={styles.location}>{[data.type, data.region].filter(Boolean).join(' · ')}</p>}</div>
+      </div>
       <header className={styles.identity}>
-        <div><h1>{entity.name}</h1>{(data.type || data.region) && <p className={styles.location}>{[data.type, data.region].filter(Boolean).join(' · ')}</p>}</div>
         {lead && <div id="visao-geral" className={`${styles.intro} ${styles.prose}`}><Paragraphs text={lead} /></div>}
         <div className={styles.actions}>
           {marker && <Link href={`/map?place=${encodeURIComponent(slug)}`} className={styles.mapLink}><Icon icon="mdi:map-marker-outline" aria-hidden="true" />Ver no mapa de Átrias</Link>}

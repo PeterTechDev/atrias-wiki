@@ -1,0 +1,77 @@
+.sky {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 75% 65%, #34445b, #101f35 40%, #0a1628 76%);
+  view-timeline-name: --detail;
+}
+.art,.map {
+  position: absolute;
+  right: 0;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg,transparent,#0002 18%,black 70%);
+}
+.map { opacity: .72; }
+.map img { position: absolute; left: 64%; top: 50%; width: max(310%,1900px); max-width: none; }
+.map::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 64%;
+  translate: -50% -50%;
+  width: 22px;
+  height: 22px;
+  border: 5px solid #ffe0a1;
+  border-radius: 50%;
+  background: #0a1628;
+  outline: 2px solid #0a1628;
+}
+.dial {
+  position: absolute;
+  width: min(47vw,680px);
+  top: 73%;
+  left: 74%;
+  translate: -50% -50%;
+  color: #ebcb85;
+  opacity: .64;
+}
+.art + .dial, .map + .dial { opacity: .38; top: 50%; width: min(34vw, 420px); }
+@media (max-width:767px) {
+  .dial { width: 105vw; left: 80%; opacity: .3; }
+  .art,.map { width: 100%; mask-image: linear-gradient(0deg,transparent,#0004 52%,#0009); }
+  .map img,.map::after { left: 78%; top: 28%; }
+  .art + .dial,.map + .dial { width: 66vw; left: 78%; top: 28%; }
+}
+@keyframes travel { to { transform: scale(1.16) translateY(6%); } }
+@keyframes rotateDial { to { transform: rotate(56deg) scale(1.28); opacity: 0; } }
+@keyframes read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .art,.map,.dial {
+      animation: travel linear both;
+      animation-timeline: --detail;
+      animation-range: exit 0% exit 100%;
+    }
+    .dial { animation-name: rotateDial; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      z-index: 35;
+      background: #bc8834;
+      transform-origin: left;
+      animation: read linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+.dial:has(text) { top: 62%; width: min(32vw,440px); }
+@media (max-width:767px) {
+  .dial:has(text) { top: 58%; width: 58vw; opacity: .52; }
+}
