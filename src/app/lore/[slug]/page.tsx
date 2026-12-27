@@ -1,3 +1,4 @@
+import {ShareEntry} from '@/components/ShareEntry'
 import { WikiSections } from '@/components/WikiSections'
 import LinkedGallery from '@/components/LinkedGallery'
 import { getCharacterMedia } from '@/lib/characterMedia'
@@ -79,7 +80,7 @@ export default async function LorePage({ params }: PageProps) {
                   <span className="text-xs bg-slate-600/20 text-slate-400 px-2 py-1 rounded">{lore.era}</span>
                 )}
               </div>
-              <h1 className="font-cinzel text-4xl text-amber-400 mb-2">{lore.name}</h1>
+              <h1 className="font-cinzel text-4xl text-amber-400 mb-2">{lore.name}</h1><div className="my-4"><ShareEntry entity={entity}/></div>
               <div className="text-slate-300 font-crimson text-lg italic space-y-4">{(lore.description || 'Conhecimento antigo aguardando para ser revelado.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
             </div>
           </div>

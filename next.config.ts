@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['pdfkit'],
-  outputFileTracingIncludes: { '/api/export/characters/*': ['./src/pdf/*.ttf', './public/images/characters/**/*'], '/api/wiki/thaveus': ['./SOUL.md'] },
+  outputFileTracingIncludes: { '/api/export/**/*': ['./src/pdf/*.ttf'], '/api/export/characters/*': ['./public/images/characters/**/*'], '/api/export/*/*': ['./public/images/{places,monsters,maps,campaigns}/**/*','./public/world-map.jpg'], '/api/wiki/thaveus': ['./SOUL.md'] },
   experimental: {
     turbopackFileSystemCacheForBuild: true,
   },

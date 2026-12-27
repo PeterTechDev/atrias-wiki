@@ -1,3 +1,4 @@
+import {ShareEntry} from '@/components/ShareEntry'
 import { WikiSections } from '@/components/WikiSections'
 import LinkedGallery from '@/components/LinkedGallery'
 import { getCharacterMedia } from '@/lib/characterMedia'
@@ -85,7 +86,7 @@ export default async function MonsterPage({ params }: PageProps) {
                   </span>
                 )}
               </div>
-              <h1 className="font-cinzel text-4xl text-amber-400 mb-2">{monster.name}</h1>
+              <h1 className="font-cinzel text-4xl text-amber-400 mb-2">{monster.name}</h1><div className="my-4"><ShareEntry entity={entity}/></div>
               <div className="text-slate-300 font-crimson text-lg italic space-y-4">{(monster.description || 'Uma criatura misteriosa aguardando para ser documentada.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
               {monster.habitat && (
                 <p className="text-slate-400 text-sm mt-2">

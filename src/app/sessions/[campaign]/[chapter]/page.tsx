@@ -1,3 +1,5 @@
+import ShareCharacter from '@/components/ShareCharacter'
+import {sessionMatches,publicEntry,publicChapter,validSlug} from '@/lib/shareEntry'
 import { WikiText } from '@/components/WikiText'
 import Readings from '@/app/thaveus/Readings'
 /**
@@ -82,7 +84,7 @@ export default async function SessionLogPage({ params }: PageProps) {
 
         {/* Breadcrumb */}
         <div className="max-w-4xl mx-auto px-6 py-4">
-          <nav className="flex items-center gap-2 text-sm text-slate-600">
+          <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
             <Link href="/" className="hover:text-amber-700">Home</Link>
             <span>›</span>
             <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
@@ -94,7 +96,7 @@ export default async function SessionLogPage({ params }: PageProps) {
         </div>
 
         {/* Content — single column, reading-focused */}
-        <div className="max-w-4xl mx-auto px-6 pb-12">
+        <div className="w-full max-w-4xl mx-auto px-6 pb-12">
           <div className="bg-white/80 rounded-lg shadow-lg p-8 md:p-12">
             {/* Chapter header */}
             <div className="text-center mb-10">
@@ -104,6 +106,7 @@ export default async function SessionLogPage({ params }: PageProps) {
               <h1 className="font-cinzel text-3xl md:text-4xl text-slate-800 mb-2">
                 {log.title}
               </h1>
+              {validSlug(slug) && publicChapter(log,chapter) && <div className="my-4"><ShareCharacter collection="sessions" campaign={slug} slug={chapter} name={log.title}/></div>}
               {played && (
                 <p className="text-slate-500 font-crimson text-sm italic">{played}</p>
               )}
@@ -111,10 +114,10 @@ export default async function SessionLogPage({ params }: PageProps) {
 
             {/* Audio narrator button */}
             <div className="flex justify-center mb-8">
-              <div className="inline-flex items-center gap-3 bg-[#0a1628] rounded-full px-6 py-3 shadow-lg">
+              <div className="inline-flex max-w-full flex-wrap justify-center items-center gap-3 bg-[#0a1628] rounded-2xl sm:rounded-full px-4 sm:px-6 py-3 shadow-lg">
                 <Icon icon="game-icons:quill-ink" className="w-5 h-5 text-amber-400" />
                 <span className="text-amber-200/80 font-crimson text-sm italic">Ouvir narração de Thaveus</span>
-                <audio controls className="h-8" preload="none">
+                <audio controls className="h-8 min-w-0 max-w-full" preload="none">
                   <source src={`/audio/${campaign.slug}/chapter-${log.chapterNumber}.mp3`} type="audio/mpeg" />
                 </audio>
               </div>
@@ -159,7 +162,7 @@ export default async function SessionLogPage({ params }: PageProps) {
                   <span>Ver detalhes da sessão</span>
                 </summary>
                 <div className="mt-4 space-y-3 pl-6">
-                  {played && (
+              {played && (
                     <div className="flex gap-2 text-sm">
                       <span className="text-amber-700 font-crimson font-semibold">Data:</span>
                       <span className="text-slate-600 font-crimson">{played}</span>
@@ -233,7 +236,7 @@ export default async function SessionLogPage({ params }: PageProps) {
 
       {/* Breadcrumb */}
       <div className="max-w-4xl mx-auto px-6 py-4">
-        <nav className="flex items-center gap-2 text-sm text-slate-600">
+        <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <Link href="/" className="hover:text-amber-700">Home</Link>
           <span>›</span>
           <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
@@ -244,13 +247,14 @@ export default async function SessionLogPage({ params }: PageProps) {
         </nav>
       </div>
 
-      <div className="max-w-4xl mx-auto px-6 pb-12">
+      <div className="w-full max-w-4xl mx-auto px-6 pb-12">
         <div className="bg-white/80 rounded-lg shadow-lg p-8 md:p-12">
           <div className="text-center mb-10">
             <span className="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full mb-4">
               Sessão
             </span>
             <h1 className="font-cinzel text-3xl md:text-4xl text-slate-800 mb-2">{sessionEntity.name}</h1>
+            {publicEntry(sessionEntity) && sessionMatches(data,slug,chapter) && <div className="my-4"><ShareCharacter collection="sessions" campaign={slug} slug={chapter} name={sessionEntity.name}/></div>}
             {played && (
               <p className="text-slate-500 font-crimson text-sm italic">{played}</p>
             )}

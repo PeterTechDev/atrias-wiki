@@ -1,3 +1,4 @@
+import {ShareEntry} from '@/components/ShareEntry'
 import { itemSections } from '@/lib/itemSections'
 import { getWikiSections } from '@/lib/wikiSections'
 import { WikiSections } from '@/components/WikiSections'
@@ -76,7 +77,7 @@ export default async function ItemPage({ params }: PageProps) {
                 <span className="text-xs bg-cyan-600/20 text-cyan-400 px-2 py-1 rounded">{item.type}</span>
                 <span className={`text-xs px-2 py-1 rounded ${rarityColors[item.rarity] || rarityColors['Comum']}`}>{item.rarity}</span>
               </div>
-              <h1 className="font-cinzel text-3xl sm:text-4xl text-amber-400 mb-2">{item.name}</h1>
+              <h1 className="font-cinzel text-3xl sm:text-4xl text-amber-400 mb-2">{item.name}</h1><div className="my-4"><ShareEntry entity={entity}/></div>
               <div className="text-slate-300 font-crimson text-lg italic space-y-4">{(item.description || 'Um item misterioso aguardando para ser descoberto.').split('\n\n').map((p, i) => (<p key={i}><WikiText text={p} /></p>))}</div>
             </div>
           </div>

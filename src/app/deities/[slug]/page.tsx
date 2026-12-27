@@ -1,3 +1,4 @@
+import {ShareEntry} from '@/components/ShareEntry'
 import { WikiSections } from '@/components/WikiSections'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -44,7 +45,7 @@ export default async function DeityPage({ params }: { params: Promise<{ slug: st
         <div className={styles.identity}>
           <h1>{entity.name}</h1>
           <div className={styles.actions}>
-            <WikiFavoriteButton entityId={entity.id} />
+            <WikiFavoriteButton entityId={entity.id} /><ShareEntry entity={entity}/>
             <WikiContributionActions collection="deities" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
           </div>
         </div>

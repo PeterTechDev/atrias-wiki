@@ -1,3 +1,4 @@
+import {ShareEntry} from '@/components/ShareEntry'
 import {placeStamp} from '@/lib/galleryStamp'
 import { GameRules } from '@/components/GameRules'
 import { isGameSection } from '@/lib/gameRules'
@@ -69,7 +70,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
         {lead && <div id="visao-geral" className={`${styles.intro} ${styles.prose}`}><Paragraphs text={lead} /></div>}
         <div className={styles.actions}>
           {marker && <Link href={`/map?place=${encodeURIComponent(slug)}`} className={styles.mapLink}><Icon icon="mdi:map-marker-outline" aria-hidden="true" />Ver no mapa de Átrias</Link>}
-          <WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="places" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
+          <WikiFavoriteButton entityId={entity.id} /><ShareEntry entity={entity}/><WikiContributionActions collection="places" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
         </div>
       </header>
       {!!media.length && <div className={styles.cover}><ImageGallery stamp={stamp} inscription={entity.name} media={media} name={entity.name} /></div>}

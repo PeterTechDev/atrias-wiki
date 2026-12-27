@@ -9,9 +9,9 @@ export function canShareCharacter(entity: {
     entity.isSpoiler!==true && entity.archivedAt===null
 }
 
-// Accept only the local character collection and public objects in this Wiki's bucket.
+// Accept only local Wiki art and public objects in this Wiki's bucket.
 export function portraitSource(value:string,endpoint?:string) {
-  if (/^\/images\/characters\/(?:[\p{L}\p{N}_ -]+\/)*[\p{L}\p{N} _'’().-]+\.(?:png|jpe?g|webp)$/iu.test(value))
+  if (/^\/images\/(?:characters|places|monsters|maps|campaigns)\/(?:[\p{L}\p{N}_ -]+\/)*[\p{L}\p{N} _'’().-]+\.(?:png|jpe?g|webp)$/iu.test(value))
     return {file:value}
   if(!endpoint || !/^https:\/\/[^/?#@\\]+\/wiki-media\/[\w-]+\/[\w-]+\.(png|jpe?g|webp)$/i.test(value))return
   try {

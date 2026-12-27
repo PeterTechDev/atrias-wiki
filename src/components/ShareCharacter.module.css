@@ -5,7 +5,7 @@
 .panel section{padding:30px 24px 12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .panel h2{font:400 24px/1.35 var(--font-cinzel);padding-right:32px;overflow-wrap:anywhere}
 .panel label{font:19px var(--font-crimson)}
-.panel textarea{resize:none;line-height:1.5;overflow-wrap:anywhere;display:block;width:100%;border-bottom:1px solid #a8935a;padding:8px 0;font:14px/1.5 var(--font-geist)}
+.panel textarea{resize:none;field-sizing:content;min-height:59px;max-height:8em;line-height:1.5;overflow-wrap:anywhere;display:block;width:100%;border-bottom:1px solid #a8935a;padding:8px 0;font:14px/1.5 var(--font-geist)}
 .panel .close{position:absolute;top:10px;right:10px;padding:6px;background:transparent;border:0}
 .panel .download{background:#11243b;color:#fff0ce}
 .panel .download:hover{background:#253b51}
