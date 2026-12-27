@@ -1,4 +1,6 @@
-.page { min-height: 100vh; background: #e8dcc8; color: #243044; }
+/* Only place details share the viewport with the variable-height site header. */
+:global(body):has(> .page) { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.page { flex: 1 0 auto; display: flex; flex-direction: column; background: #e8dcc8; color: #243044; }
 .page ::selection { background: #c6a862; color: #0a1628; }
 .page * { scrollbar-color: #a8935a transparent; }
 .page :is(a, button):focus-visible { outline: 2px solid #92400e; outline-offset: 4px; }
@@ -59,7 +61,7 @@
 .endmatter > div:first-child { color: #665b49; border-color: #bdae95; }
 .endmatter > div:last-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: 16px; }
 .endmatter a { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: 14px; }
-.footer { background: #0a1628; color: #c6a862; padding: 28px 24px; text-align: center; }
+.footer { margin-top: auto; background: #0a1628; color: #c6a862; padding: 28px 24px; text-align: center; }
 .footer p { color: #e8dcc8; font-family: var(--font-crimson); font-size: 17px; font-style: italic; margin-top: 12px; }
 @media (min-width: 1000px) {
   .compact { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 56px; }

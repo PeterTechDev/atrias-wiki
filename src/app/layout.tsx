@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cinzel_Decorative, Crimson_Pro, IM_Fell_English, Geist } from "next/font/google";
 import AuthProvider from '@/components/AuthProvider'
+import NavigationOrigin from './NavigationOrigin'
 import "./globals.css";
 
 // Ornate display font for titles (like Lovable)
@@ -46,7 +47,7 @@ export default function RootLayout({
         className={`${cinzelDecorative.variable} ${crimsonPro.variable} ${imFellEnglish.variable} ${geist.variable} antialiased bg-zinc-900`}
       >
         <AuthProvider>
-          {children}
+          <NavigationOrigin>{children}</NavigationOrigin>
         </AuthProvider>
       </body>
     </html>
