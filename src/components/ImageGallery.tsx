@@ -4,7 +4,7 @@ import { useEffect, type ReactNode, useRef, useState } from 'react'
 import { ExternalLink, ArrowLeft, ArrowRight, Expand, ImageOff, Play, X } from 'lucide-react'
 import { isImageFocus, type CharacterMedia } from '@/lib/characterMedia'
 
-import { rendition } from '@/lib/artwork'
+import { controlBelowArt, rendition } from '@/lib/artwork'
 import WikiImage from './WikiImage'
 import {GalleryStamp} from './GalleryStamp'
 import {general,type Stamp} from '@/lib/galleryStamp'
@@ -93,7 +93,7 @@ export default function ImageGallery({media,name,stamp=general,inscription=name,
   return <div className={s.gallery}>
     <button type="button" onClick={show} aria-label={action+' de '+name} className={children?s.atlas:s.preview}>
       {children||print(current,false)}
-      {!children&&<span className={s.expand}>{current.type==='video'?<Play size={16}/>:<Expand size={16}/>}{current.type==='video'?'Ver vídeo':'Ampliar'}</span>}
+      {!children&&<span className={s.expand} data-below={controlBelowArt(current.src)}>{current.type==='video'?<Play size={16}/>:<Expand size={16}/>}{current.type==='video'?'Ver vídeo':'Ampliar'}</span>}
     </button>
     {!children&&(current.caption||current.credit)&&<p className={s.caption}>{desc}</p>}
     {count>1&&<div className={s.thumbs} aria-label="Selecionar mídia">

@@ -1,10 +1,15 @@
 import {portraitSource} from './shareCharacter'
 import type {CharacterMedia} from './characterMedia'
 
+const fullPortrait='/images/characters/abigail.png'
+
+// The face is near the top edge of this composition.
+export const controlBelowArt=(src:string)=>src===fullPortrait
+
 // This legacy URL is also used for small resident icons. Keep those references intact.
 export function fullArtwork(item:CharacterMedia):CharacterMedia{
   return item.type==='image' && !item.focus && item.src==='/images/characters/solaria/abigail.png'
-    ? {...item,src:'/images/characters/abigail.png'} : item
+    ? {...item,src:fullPortrait} : item
 }
 
 export function imageGrade(width:number,height:number){

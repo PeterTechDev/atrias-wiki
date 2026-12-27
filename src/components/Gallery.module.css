@@ -1,7 +1,7 @@
 @font-face{font-family:Allura;src:url('/allura.woff2') format('woff2');font-display:swap}
 .gallery {container-type:inline-size; text-align:center;min-width:0}
 .preview,.viewer {--pad:clamp(12px,2.2cqw,22px);--h:min(460px,112cqw);--w:calc(95cqw - 2 * var(--pad));}
-.gallery .preview {margin:15px auto 22px;display:block} .preview:has(.paper[data-portrait=true]) .expand{position:absolute;top:7%;right:10%}
+.gallery .preview {margin:15px auto 22px;display:block} .preview:has(.paper[data-portrait=true]) .expand:not([data-below=true]){position:absolute;top:7%;right:10%}
 .paper {display:block;width:fit-content;min-width:min(275px,95cqw);padding:var(--pad) var(--pad) 0;position:relative;color:#402615;background:radial-gradient(ellipse at 45% 40%,#fff9e8 38%,#efe2c8 78%,#d8c09c);
   mask:radial-gradient(circle at 0 50%,transparent 3px,black 3.8px) left / 100% 13px repeat-y,
        radial-gradient(circle at 100% 50%,transparent 3px,black 3.8px) right / 100% 13px repeat-y,
