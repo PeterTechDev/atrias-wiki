@@ -137,7 +137,7 @@ export const geography: [
   ["savanas-de-sangue", "As Savanas de Sangue", [5250, 5530], "Savanas", "A sudeste de Kaoblaikhan.", ["kaoblaikhan"], true],
   ["picos-de-hiporion", "Picos de Hiporion", [5340, 5270], "Picos", "A nordeste de Kaoblaikhan.", ["kaoblaikhan"], true],
   ["torres-rompidas", "As Torres Rompidas", [5310, 5770], "Torres", "A sul de Kaoblaikhan.", ["kaoblaikhan"], true],
-  ["garras-ardentes", "Garras Ardentes", [5840, 4770], "Região", "A sul de Yaucapan.", ["yaucapan"], true],
+  ["garras-ardentes", "Escarpas Ardentes", [5840, 4770], "Escarpas", "Entre Yaucapan e o Deserto de Shay’Tan.", ["yaucapan"], true],
   ["deserto-de-shaytan", "Deserto de Shay’Tan", [6070, 5410], "Deserto", "A sudoeste de Hafriat.", ["hafriat"], true],
   ["costa-do-velho-mundo", "Costa do Velho Mundo", [6990, 5370], "Costa", "A leste de Baldurash.", ["baldurash"], true],
   ["taiyomo", "Taiyomo", [4930, 6790], "Vila portuária", "A norte de Zakawa.", ["zakawa"], true],
@@ -167,6 +167,8 @@ export const geography: [
 ]
 
 export const regionalGuides: Partial<Record<string, { image?: string; aliases?: string[]; notes?: [string, string][] }>> = {
+  'garras-ardentes': { aliases: ['Garras Ardentes'] },
+  'floresta-do-sem-olhos': { aliases: ['Floresta dos Sem Olhos'] },
   "picos-de-gugnir": {"aliases": ["Montes Gugnir", "Montes Gungnir"]},
   "lago-hjertefrig": {"image": "skeld"},
   "montanhas-da-trindade": {"image": "serpeio", "aliases": ["Cachoeira Trina", "Mirante da Trindade", "Passo da Vela Branca", "Caverna dos Ecos Antigos"], "notes": [["No mapa regional", "Cachoeira Trina, Mirante da Trindade, Passo da Vela Branca, Caverna dos Ecos Antigos."]]},
