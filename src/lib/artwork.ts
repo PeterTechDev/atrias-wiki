@@ -1,15 +1,19 @@
 import {portraitSource} from './shareCharacter'
 import type {CharacterMedia} from './characterMedia'
 
-const fullPortrait='/images/characters/abigail.png'
+// Only these legacy icons have a verified, higher-resolution counterpart.
+const portraits = new Map<string,string>([
+  'abigail', 'bertrand', 'marcellus-stone', 'lysandra', 'gwendolyn-de-roccia',
+  'isadora', 'barao-aric-valtor', 'thorne-ravenwood',
+].map(slug => [`/images/characters/solaria/${slug}.png`, `/images/characters/${slug}.png`] as const))
+const originals = new Set<string>(portraits.values())
 
-// The face is near the top edge of this composition.
-export const controlBelowArt=(src:string)=>src===fullPortrait
+export const controlBelowArt=(src:string)=>originals.has(src)
 
-// This legacy URL is also used for small resident icons. Keep those references intact.
 export function fullArtwork(item:CharacterMedia):CharacterMedia{
-  return item.type==='image' && !item.focus && item.src==='/images/characters/solaria/abigail.png'
-    ? {...item,src:fullPortrait} : item
+  if(item.type!=='image'||item.focus)return item
+  const src=portraits.get(item.src)
+  return src ? {...item,src} : item
 }
 
 export function imageGrade(width:number,height:number){

@@ -1,12 +1,25 @@
 import assert from 'node:assert/strict'
-import {fullArtwork,imageGrade,imageNote,rendition,checkNewArt} from '../src/lib/artwork'
+import {controlBelowArt,fullArtwork,imageGrade,imageNote,rendition,checkNewArt} from '../src/lib/artwork'
 import {getCharacterMedia,validateCharacterMedia} from '../src/lib/characterMedia'
 
 const small={type:'image' as const,src:'/images/characters/solaria/abigail.png'}
 const large={type:'image' as const,src:'/images/characters/idris-portrait.jpg'}
 assert.equal(fullArtwork(small).src,'/images/characters/abigail.png')
 assert.equal(fullArtwork(large),large)
-assert.equal(fullArtwork({...small,src:'/images/characters/solaria/bertrand.png'}).src,'/images/characters/solaria/bertrand.png')
+for(const slug of ['abigail','bertrand','marcellus-stone','lysandra','gwendolyn-de-roccia','isadora','barao-aric-valtor','thorne-ravenwood']){
+ const src=`/images/characters/solaria/${slug}.png`
+ const item={...small,src,alt:slug}
+ const art=fullArtwork(item)
+ assert.deepEqual(art,{...item,src:`/images/characters/${slug}.png`})
+ assert.equal(item.src,src)
+ assert.ok(controlBelowArt(art.src))
+ assert.equal(rendition(src,128),src)
+ assert.equal(fullArtwork(art),art)
+ const focused={...item,focus:{x:0,y:0,width:0.6,height:0.6,aspect:1}}
+ assert.equal(fullArtwork(focused),focused)
+}
+const unknown={...small,src:'/images/characters/solaria/unknown.png'}
+assert.equal(fullArtwork(unknown),unknown)
 assert.equal(imageGrade(122,94),'icon')
 assert.equal(imageGrade(319,900),'icon')
 assert.equal(imageGrade(480,320),'standard')
