@@ -9,18 +9,38 @@
 .page p { font-family: var(--font-crimson); font-size: 19px; line-height: 1.6; overflow-wrap: anywhere; }
 .page a svg { width: 20px; height: 20px; flex-shrink: 0; }
 .container { width: min(100% - 48px, 1152px); margin-inline: auto; }
-.hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; background: url('/hero.png') center / cover; }
-.hero canvas, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero { position: relative; min-height: 100svh; margin-bottom: 36svh; display: flex; align-items: center; justify-content: center; background: url('/hero.png') center / cover; }
+.stage { position: absolute; inset: 0 0 -36svh; pointer-events: none; }
+.scene { position: sticky; top: 0; height: 100svh; background: url('/hero.png') center / cover; }
+.hero canvas, .scene::after { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero canvas { object-fit: cover; }
-.hero::after { content: ''; background: linear-gradient(to bottom, #0a162895, #0a162878 46%, #0a1628a8 76%, #0a1628); }
+.scene::after { content: ''; background: linear-gradient(to bottom, #0a162895, #0a162878 46%, #0a1628a8 76%, #0a1628); }
 .hero .scrollHint { z-index: 1; }
-@media (prefers-reduced-motion: reduce) { .hero canvas { display: none; } }
+.hero .scrollHint svg { filter: drop-shadow(0 1px 3px #0a1628); }
+@media (max-height: 660px) {
+  .hero .scrollHint { bottom: 14px; }
+}
+@media (max-height: 510px) {
+  .hero { margin-bottom: 0; }
+  .stage { bottom: 0; }
+  .stage .scene { height: 100%; position: relative; }
+  .hero .scrollHint { bottom: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .scrollHint:not(:focus-visible) { opacity: var(--hint, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero { margin-bottom: 0; }
+  .stage { bottom: 0; }
+  .scene { position: absolute; inset: 0; height: 100%; }
+  .hero canvas { display: none; }
+}
 .heroContent { position: relative; z-index: 10; width: 100%; max-width: 960px; margin-top: -80px; padding: 64px 24px; text-align: center; }
 .hero h1 { font-size: clamp(48px, 7vw, 96px); line-height: 1.15; font-weight: 700; color: #c6a862; text-shadow: 0 4px 20px #0a1628; }
 .hero .subtitle { margin-top: 16px; font-family: var(--font-manuscript); font-size: 24px; font-style: italic; color: #e8dcc8; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 40px; }
 .actions > a { padding: 16px 24px; font-size: 16px; }
-.scrollHint { position: absolute; bottom: 24px; left: calc(50% - 22px); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #c6a862; }
+.scrollHint { position: absolute; bottom: 76px; left: calc(50% - 22px); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #c6a862; }
 .primary, .secondary { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 24px; border-radius: 6px; font-size: 14px; font-weight: 600; transition: background-color 160ms ease-out; }
 .primary { background: #c6a862; color: #0a1628; }
 .secondary { border: 1px solid #a8935a; color: #e8dcc8; background: #0a1628; }
