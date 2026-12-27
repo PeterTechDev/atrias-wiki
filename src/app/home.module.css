@@ -82,12 +82,13 @@
 .about p { margin-top: 16px; max-width: 65ch; }
 .total { font-variant-numeric: tabular-nums; font-weight: 600; }
 .contribute .secondary { margin-top: 20px; }
-.footer { padding-block: 24px; }
-.footer > div { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; }
-.footer p { font-size: 16px; }
+.footer { background: #e8dcc8; color: #152844; padding-top: 32px; }
+.footer > .container { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.footer p { font-size: 17px; text-wrap: balance; }
 .footer nav { display: flex; flex-wrap: wrap; gap: 24px; }
 .footer a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
-.footer a:hover { color: #c6a862; text-decoration: underline; }
+.footer a:focus-visible { outline-color: #152844; }
+.footer a:hover { color: #68400e; text-decoration: underline; }
 @media (max-width: 760px) {
   .directory { gap: 24px; }
   .sectionHeading { flex-direction: column; gap: 4px; margin-bottom: 20px; }
@@ -95,7 +96,8 @@
   .placeImage { width: 100%; min-height: 0; aspect-ratio: 16 / 9; }
   .placeText { padding: 24px; align-self: stretch; }
   .aboutContent { grid-template-columns: 1fr; gap: 16px; }
-  .footer > div { flex-direction: column; align-items: flex-start; }
+  .footer > .container { flex-direction: column; text-align: center; gap: 8px; }
+  .footer nav { justify-content: center; gap: 8px 20px; }
 }
 @media (max-width: 540px) {
   .heroContent { padding-block: 40px 32px; }
@@ -150,4 +152,24 @@
   .page :is(a, a svg, .directory a > span),
   .page :is(.place, .character, .faction):hover .readLink svg,
   .directory a:hover > span:first-child { translate: none; }
+}
+
+.landscape { position: relative; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; margin-top: 8px; }
+.engraving { position: relative; width: max(100%, 780px); left: 50%; transform: translateX(-50%); }
+.engraving > img:first-child { display: block; width: 100%; height: auto; }
+.engraving .wheel { position: absolute; width: 7.36648%; height: auto; left: 52.48619%; top: 58.14917%; }
+.engraving canvas { position: absolute; bottom: 0; left: 0; width: 100%; height: 21.54696%; }
+@media (max-width: 540px) {
+  .engraving { left: 48%; }
+}
+
+.inscription {
+  position: absolute;
+  top: 6%;
+  left: clamp(5%, calc(50% - 240px), 21%);
+  width: clamp(116px, 13vw, 220px);
+  height: auto;
+}
+@media (max-width: 540px) {
+  .inscription { top: 2%; width: min(30vw, 128px); }
 }

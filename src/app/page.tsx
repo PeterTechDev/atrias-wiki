@@ -1,6 +1,7 @@
 import WikiImage from '@/components/WikiImage'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
+import Pedraluna from './Pedraluna'
 import LibraryLight from './LibraryLight'
 import { getEntityCounts, getEntitiesByType } from '@/db/queries/entities'
 import { getCharacterMedia } from '@/lib/characterMedia'
@@ -115,8 +116,10 @@ export default async function Home() {
     </section>
 
     <footer className={styles.footer}><div className={styles.container}>
-      <p>© 2026 Wiki Átrias. Um cenário de campanha de D&amp;D.</p>
+      <p>© 2026 Wiki Átrias. Átrias, cenário de campanha de D&amp;D por Rafael Marchiori.</p>
       <nav aria-label="Links do rodapé"><Link href="/browse">Arquivos</Link><Link href="/search">Pesquisar</Link><Link href="/login">Minha conta</Link></nav>
-    </div></footer>
+    </div>
+      <Pedraluna />
+    </footer>
   </main>
 }
