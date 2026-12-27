@@ -1,5 +1,5 @@
 import { WikiSections } from '@/components/WikiSections'
-import ImageGallery from '@/components/ImageGallery'
+import LinkedGallery from '@/components/LinkedGallery'
 import { getCharacterMedia } from '@/lib/characterMedia'
 import { WikiText } from '@/components/WikiText'
 /**
@@ -85,7 +85,7 @@ export default async function LorePage({ params }: PageProps) {
           </div>
         </div>
 
-        <div className="mb-8"><ImageGallery media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
+        <div className="mb-8"><LinkedGallery data={entity.data} media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
 
         <WikiSections data={entity.data ?? {}} />
 

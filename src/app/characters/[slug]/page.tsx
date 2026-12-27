@@ -1,8 +1,12 @@
+import ShareCharacter from '@/components/ShareCharacter'
+import {canShareCharacter} from '@/lib/shareCharacter'
 import { WikiSections } from '@/components/WikiSections'
 import { WikiText } from '@/components/WikiText'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowUp, BookOpen, ChevronRight, Feather } from 'lucide-react'
+import {residentStamp,residentChoices} from '@/lib/galleryStamp'
+
 import ImageGallery from '@/components/ImageGallery'
 import { getEntityBySlug, getPlacesForCharacter } from '@/db/queries/entities'
 import type { CharacterData } from '@/types/entities'
@@ -23,6 +27,10 @@ export default async function CharacterPage({ params }: { params: Promise<{ slug
   if (!entity) notFound()
   const places = await getPlacesForCharacter(slug)
   const data = (entity.data ?? {}) as CharacterData
+  const chosen = residentChoices.get(slug)
+  const linked = chosen && !places.some(p=>p.slug===chosen) ? await getEntityBySlug('place',chosen) : null
+  const visible = places.filter(p=>p.status==='published')
+  const stamp = residentStamp(slug, linked?.status==='published' ? [...visible,{slug:linked.slug,name:linked.name,kind:(linked.data as {type?:string}|null)?.type}] : visible)
   const media = getCharacterMedia(data, entity.image)
   const illustrations = getCharacterMedia({ media: data.illustrations })
   const category = data.category === 'Player' ? 'Personagem de jogador' : data.category === 'NPC' ? 'NPC' : undefined
@@ -66,12 +74,13 @@ export default async function CharacterPage({ params }: { params: Promise<{ slug
           {!!places.length && <p className="mt-4 flex flex-wrap gap-3 text-sm text-amber-900">{places.map(place => <Link key={place.slug} href={`/places/${place.slug}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{place.name}</Link>)}</p>}
           <div className={styles.actions}>
             <WikiFavoriteButton entityId={entity.id} />
+            {canShareCharacter(entity) && <ShareCharacter slug={slug} name={entity.name}/>}
             <WikiContributionActions collection="characters" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
           </div>
           {!media.length && card && <CharacterCardViewer card={card} name={entity.name} />}
         </div>
         {!!media.length && <div className={styles.media}>
-          <ImageGallery key={entity.id} media={media} name={entity.name} />
+          <ImageGallery key={entity.id} media={media} name={entity.name} stamp={stamp} portrait />
           {card && <CharacterCardViewer card={card} name={entity.name} />}
         </div>}
         {!!facts.length && <dl aria-label="Ficha do personagem" className={styles.facts}>
@@ -93,7 +102,7 @@ export default async function CharacterPage({ params }: { params: Promise<{ slug
           <WikiSections data={entity.data ?? {}} />
           {!!illustrations.length && <section className="mt-8" aria-label="Ilustrações">
             <h2>Ilustrações</h2>
-            <ImageGallery media={illustrations} name={`Ilustrações de ${entity.name}`} />
+            <ImageGallery stamp={stamp} inscription={entity.name} media={illustrations} name={`Ilustrações de ${entity.name}`} />
           </section>}
         </article>
 

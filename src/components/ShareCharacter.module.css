@@ -1,0 +1,12 @@
+.trigger,.panel button{display:inline-flex;gap:10px;align-items:center;justify-content:center;color:#35271a;border:1px solid #967d55;border-radius:6px;padding:8px 14px;font:14px var(--font-geist),sans-serif;background:#f5efe5;min-height:44px}
+.trigger:hover,.panel button:hover{background:#e4d5ba}
+.panel{margin:auto;width:min(420px,92vw);max-height:90dvh;padding:0;color:#14263b;background:#f5efe5;border:1px solid #bba276;border-radius:9px;box-shadow:0 22px 60px #150e0666}
+.panel::backdrop{background:#07101bcc}
+.panel section{padding:30px 24px 12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.panel h2{font:400 24px/1.35 var(--font-cinzel);padding-right:32px;overflow-wrap:anywhere}
+.panel label{font:19px var(--font-crimson)}
+.panel textarea{resize:none;line-height:1.5;overflow-wrap:anywhere;display:block;width:100%;border-bottom:1px solid #a8935a;padding:8px 0;font:14px/1.5 var(--font-geist)}
+.panel .close{position:absolute;top:10px;right:10px;padding:6px;background:transparent;border:0}
+.panel .download{background:#11243b;color:#fff0ce}
+.panel .download:hover{background:#253b51}
+.panel [role=status]{font:16px var(--font-crimson);min-height:22px;text-align:center}

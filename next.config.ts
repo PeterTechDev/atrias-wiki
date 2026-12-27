@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: { '/api/wiki/thaveus': ['./SOUL.md'] },
+  serverExternalPackages: ['pdfkit'],
+  outputFileTracingIncludes: { '/api/export/characters/*': ['./src/pdf/*.ttf', './public/images/characters/**/*'], '/api/wiki/thaveus': ['./SOUL.md'] },
   experimental: {
     turbopackFileSystemCacheForBuild: true,
   },

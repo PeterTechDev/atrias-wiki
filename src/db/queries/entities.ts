@@ -216,7 +216,7 @@ export async function getMapEntries() {
     type: entities.type, slug: entities.slug, name: entities.name,
     marker: sql<string | null>`${entities.data}->>'mapMarker'`,
     hasMarker: sql<boolean>`${entities.data} ? 'mapMarker'`,
-    references: sql<unknown>`${entities.data}->'mapReferences'`,
+    status: entities.status, kind: sql<string | null>`${entities.data}->>'type'`, references: sql<unknown>`${entities.data}->'mapReferences'`,
   }).from(entities).where(and(
     isNull(entities.archivedAt), await readVisibility(),
     sql`(${entities.type} = 'place' OR ${entities.data} ? 'mapReferences')`
@@ -248,7 +248,7 @@ export async function getEntityById(id: string, isDM?: boolean): Promise<Entity 
 }
 
 export async function getPlacesForCharacter(slug: string) {
-  return db.select({ name: entities.name, slug: entities.slug }).from(entities).where(and(
+  return db.select({ name: entities.name, slug: entities.slug, status: entities.status, kind: sql<string | null>`${entities.data}->>'type'` }).from(entities).where(and(
     eq(entities.type, 'place'), isNull(entities.archivedAt), await readVisibility(),
     sql`${entities.data}->'residents' @> ${JSON.stringify([{ characterSlug: slug }])}::jsonb`,
   )).orderBy(entities.name)

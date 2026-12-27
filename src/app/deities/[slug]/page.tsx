@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowUp, BookOpen, ChevronRight, Feather } from 'lucide-react'
 import { getEntityBySlug } from '@/db/queries/entities'
 import type { DeityData } from '@/types/entities'
-import ImageGallery from '@/components/ImageGallery'
+import LinkedGallery from '@/components/LinkedGallery'
 import { getCharacterMedia } from '@/lib/characterMedia'
 import { WikiText } from '@/components/WikiText'
 import { WikiContributionActions } from '@/components/WikiContributionActions'
@@ -53,7 +53,7 @@ export default async function DeityPage({ params }: { params: Promise<{ slug: st
         </dl>}
       </header>
 
-      <div className="mb-8"><ImageGallery media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
+      <div className="mb-8"><LinkedGallery data={entity.data} media={getCharacterMedia(entity.data ?? {}, entity.image)} name={entity.name} /></div>
 
       {sections.length > 1 && <nav className={styles.sectionNav} aria-label="Nesta página">
         <span>Nesta página</span>

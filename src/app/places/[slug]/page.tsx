@@ -1,3 +1,4 @@
+import {placeStamp} from '@/lib/galleryStamp'
 import { GameRules } from '@/components/GameRules'
 import { isGameSection } from '@/lib/gameRules'
 import { WikiText } from '@/components/WikiText'
@@ -29,6 +30,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
   const content = getPlaceContent(data, entity.description ?? '')
   const [lead, ...paragraphs] = content.intro.split(/\r?\n/).filter(line => line.trim())
   const continuation = paragraphs.join('\n')
+  const stamp = placeStamp({slug,name:entity.name,kind:data.type})
   const media = getCharacterMedia(data, entity.image)
   const maps = getPlaceMaps(data)
   const marker = getPlaceMarker(data, slug)
@@ -70,7 +72,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           <WikiFavoriteButton entityId={entity.id} /><WikiContributionActions collection="places" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
         </div>
       </header>
-      {!!media.length && <div className={styles.cover}><ImageGallery media={media} name={entity.name} /></div>}
+      {!!media.length && <div className={styles.cover}><ImageGallery stamp={stamp} inscription={entity.name} media={media} name={entity.name} /></div>}
       {!!facts.length && <dl className={styles.facts} aria-label="Ficha do lugar">{facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
       {navigation.length > 1 && <nav aria-label="Nesta página" className={styles.sectionNav}><span>Nesta página</span><div>{navigation.map(section => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}</div></nav>}
       {!lead && !sections.length && <p className={styles.empty}>A descrição deste lugar ainda não foi registrada.</p>}
@@ -100,12 +102,14 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           {crop && <a href={maps[0].src} target="_blank" rel="noopener noreferrer">Abrir mapa completo<Icon icon="mdi:open-in-new" aria-hidden="true" /></a>}
         </div>
         {crop && <figure className={styles.atlas}>
+          <ImageGallery stamp={stamp} inscription={entity.name} name={`Mapa de ${entity.name}`} media={[{...maps[0],focus:{x:crop.x/8192,y:crop.y/7842,width:crop.w/8192,height:crop.h/7842,aspect:crop.w/crop.h}}]}>
           <svg role="img" aria-label={maps[0].alt || entity.name} viewBox={`${crop.x} ${crop.y} ${crop.w} ${crop.h}`}>
             <image href={maps[0].src} width="8192" height="7842" />
           </svg>
+          </ImageGallery>
           {(maps[0].caption || maps[0].credit) && <figcaption>{maps[0].caption}{maps[0].credit && <span> Crédito: {maps[0].credit}</span>}</figcaption>}
         </figure>}
-        {!!gallery.length && <ImageGallery media={gallery} name={`Mapas — ${entity.name}`} />}
+        {!!gallery.length && <ImageGallery stamp={stamp} inscription={entity.name} media={gallery} name={`Mapas — ${entity.name}`} />}
       </section>}
       {!!rules.length && <div className="col-span-full min-w-0">
         {rules.map(section => <div key={section.id} id={section.id} className="scroll-mt-6">

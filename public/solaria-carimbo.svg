@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="540" viewBox="0 0 180 180">
+<defs>
+  <filter id="wear" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".43" numOctaves="3" seed="45" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 -1.85" result="dust"/>
+    <feComposite in="SourceGraphic" in2="dust" operator="in"/>
+  </filter>
+  <path id="upper" d="M24 90 A66 66 0 0 1 156 90"/>
+  <path id="lower" d="M12 90 A78 78 0 0 0 168 90"/>
+</defs>
+<g filter="url(#wear)" fill="#852f1e">
+<g stroke="#852f1e" fill="none">
+<circle cx="90" cy="90" r="85" stroke-width="4"/>
+<circle cx="90" cy="90" r="80" stroke-width="1.5"/>
+<circle cx="90" cy="90" r="58" stroke-width="2.7"/>
+<circle cx="90" cy="90" r="54" stroke-dasharray="1 3" stroke-width="2"/>
+<path d="M41 92L61 64L75 81L99 48L123 83L131 74L140 91M53 84L61 74L64 79M90 68L99 56L108 71" stroke-width="3"/>
+<path d="M47 109Q90 96 134 110M52 116Q84 103 129 116M62 123Q91 113 119 123M72 129Q90 124 109 129" stroke-width="3.5"/>
+</g>
+<path fill-rule="evenodd" d="M60 102V86H56L67 71L78 86H74V91H81V73H77L89 54L101 73H97V91H105V86H101L112 71L123 86H119V102H96V98A6 6 0 0 0 84 98V102ZM87 75V85H91V75ZM65 87V94H69V87ZM110 87V94H114V87Z"/>
+<path d="M21 80L24 88L30 90L24 92L21 100L18 92L12 90L18 88ZM159 80L162 88L168 90L162 92L159 100L156 92L150 90L156 88Z"/>
+<g text-anchor="middle" font-family="Georgia,serif" font-weight="bold">
+<text font-size="18" letter-spacing="3"><textPath href="#upper" startOffset="50%">ABRIGO DE</textPath></text>
+<text font-size="22" letter-spacing="4"><textPath href="#lower" startOffset="50%">SOLÁRIA</textPath></text>
+</g></g></svg>
