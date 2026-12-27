@@ -8,7 +8,7 @@ import { useState } from 'react'
 import Link, { useLinkStatus } from 'next/link'
 import { ArrowUpRight, LoaderCircle, Search } from 'lucide-react'
 
-function LinkFeedback() {
+export function LinkFeedback() {
   const { pending } = useLinkStatus()
   return <span hidden={!pending} role="status" className="ml-3 inline-flex items-center gap-2 font-sans text-sm font-normal text-amber-800">
     <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -18,6 +18,7 @@ function LinkFeedback() {
 
 export type ArchiveEntry = {
   slug: string; name: string; description: string | null; image?: string | null
+  marker?: { id: string; coords: number[] }
   metadata?: (string | undefined)[]
 }
 

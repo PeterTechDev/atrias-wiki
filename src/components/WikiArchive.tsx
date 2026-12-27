@@ -1,3 +1,4 @@
+import ArchiveExplorer from './ArchiveExplorer'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
 import { WikiContributionActions } from './WikiContributionActions'
@@ -6,6 +7,10 @@ import { WikiArchiveList, type ArchiveEntry } from './WikiArchiveList'
 export function WikiArchive({ title, subtitle, icon, collection, entries }: {
   title: string; subtitle: string; icon: string; collection: string; entries: ArchiveEntry[]
 }) {
+  if (collection === 'characters' || collection === 'places') {
+    return <ArchiveExplorer title={title} subtitle={subtitle} collection={collection} entries={entries}
+      actions={<WikiContributionActions collection={collection} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} subtle />} />
+  }
   return (
     <main className="min-h-screen bg-[#e8dcc8] text-slate-800 selection:bg-amber-200 selection:text-slate-900">
 
@@ -23,7 +28,7 @@ export function WikiArchive({ title, subtitle, icon, collection, entries }: {
             </div>
             <p className="mt-2 font-manuscript text-base italic text-slate-600">{subtitle}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">{collection === 'places' && <Link href="/map" className="inline-flex min-h-11 items-center gap-2 text-sm text-amber-900 underline-offset-4 hover:underline"><Icon icon="mdi:map-outline" aria-hidden="true" />Explorar o mapa</Link>}<WikiContributionActions collection={collection} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} subtle /></div>
+          <div className="flex flex-wrap items-center gap-4"><WikiContributionActions collection={collection} enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} subtle /></div>
         </div>
         <WikiArchiveList collection={collection} entries={entries} />
       </div>
