@@ -107,13 +107,13 @@ export default async function Home() {
       </div>
     </section>
 
-    <section className={`${styles.container} ${styles.section}`} aria-labelledby="characters-title">
-      <div className={styles.sectionHeading}><h2 id="characters-title">Personagens em destaque</h2><Link href="/characters">Todos os personagens <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
+    <section className={styles.section} aria-labelledby="characters-title">
+      <div className={`${styles.container} ${styles.sectionHeading}`}><h2 id="characters-title">Personagens em destaque</h2><Link href="/characters">Todos os personagens <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
       <CharacterCarousel>
         {featured.map(({ character, portrait }) => {
           return <Link key={character.id} href={`/characters/${character.slug}`} aria-label={`Conhecer ${character.name}`} className={`wiki-card ${styles.character}`}>
             {portrait && <div className={styles.frame}><WikiImage src={portrait.src} alt={portrait.alt || `Retrato de ${character.name}`} width={480} height={560} loading="lazy" className={styles.portrait} /></div>}
-            <div><h3>{character.name}</h3><p>{wikiLinkText(character.description ?? '') || 'A história deste personagem ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {character.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
+            <div className={styles.characterText}><h3>{character.name}</h3><p>{wikiLinkText(character.description ?? '') || 'A história deste personagem ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {character.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
           </Link>
         })}
         {!featured.length && <p className={styles.empty}>Veja todos os personagens nos arquivos.</p>}

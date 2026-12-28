@@ -107,7 +107,7 @@ export default function CharacterCarousel({ children }: { children: ReactNode })
     <div ref={viewport} className={styles.carouselViewport}>
       <div className={styles.characters}>{children}</div>
     </div>
-    {available.some(Boolean) && <div className={styles.controls}>
+    {available.some(Boolean) && <div className={`${styles.container} ${styles.controls}`}>
       <button className={styles.autoToggle} aria-label={paused ? 'Retomar rolagem automática' : 'Pausar rolagem automática'}
         onClick={() => setPaused(value => !value)}>{paused ? '▶' : 'Ⅱ'}</button>
       <button disabled={!available[0]} aria-label="Personagem anterior" onClick={() => api?.scrollPrev()}>←</button>
