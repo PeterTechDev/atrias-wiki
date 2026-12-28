@@ -13,6 +13,7 @@ const money = (v: number, detail = false) =>
 const pageSize = 15
 
 export function Ledger({
+  billing,
   rows,
   rate,
   allowance,
@@ -20,6 +21,7 @@ export function Ledger({
   stamp,
 }: {
   rows: Row[]
+  billing: React.ReactNode
   rate: number
   allowance: number
   balance: number
@@ -32,7 +34,6 @@ export function Ledger({
     { name: string; count: number; audio: number; usd: number; missing: number; errors: number }
   >()
   let total = 0,
-    spent = 0,
     unknown = 0,
     interactions = 0,
     calls = 0
@@ -58,10 +59,9 @@ export function Ledger({
     person.usd += row.usd
     people.set(row.owner, person)
     total += row.usd * rate
-    if (row.since) spent += row.usd * rate
     calls += row.calls.length
   }
-  const left = balance - spent
+  const left = Math.max(0, balance)
   const filtered = owner ? rows.filter((r) => r.owner === owner) : rows
   const pick = (id: string) => {
     select(id)
@@ -103,10 +103,11 @@ export function Ledger({
         </p>
         <p className="mt-2 text-slate-300">
           {stamp
-            ? 'Saldo conferido em ' + stamp + ' · ' + money(balance) + '.'
+            ? 'Última conferência manual em ' + stamp + '.'
             : 'Sem conferência no Google. O orçamento considera apenas o uso registrado desde a instalação.'}
         </p>
       </section>
+      {billing}
       {unknown > 0 && (
         <p role="status" className="rounded bg-orange-100 px-3 py-2 text-orange-950">
           {unknown} pedido(s) com custo incompleto. O saldo pode estar superestimado.

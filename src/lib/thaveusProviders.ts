@@ -93,7 +93,7 @@ async function post(url: string, headers: Record<string, string>, body: unknown,
   return res
 }
 
-async function vertexToken() {
+export async function vertexToken() {
   const audience = process.env.THAVEUS_WIF_AUDIENCE
   if (!audience) return auth.getAccessToken()
   const res = await post('https://sts.googleapis.com/v1/token', {}, {
