@@ -27,3 +27,8 @@ export function canReadFeedbackEvent(
 export function canReplyDirectly(actor: FeedbackPrincipal, report: ReportAccess) {
   return actor.role === 'admin' && report.author !== null && feedbackAccess(actor, report) === 'staff'
 }
+
+// A verified integration key grants access to restricted feedback only on reads.
+export function codexFeedbackPrincipal(method: string): FeedbackPrincipal {
+  return { role: 'codex', dm: method === 'GET' }
+}

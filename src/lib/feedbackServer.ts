@@ -4,6 +4,7 @@ import { isWikiAdmin } from '@/lib/wikiAdmin'
 import { classifyWikiMember } from '@/lib/wikiAuth'
 import {
   feedbackAccess,
+  codexFeedbackPrincipal,
   canReplyDirectly,
   type FeedbackPrincipal,
 } from '@/lib/feedbackAccess'
@@ -46,7 +47,7 @@ async function identity(
     !admin &&
     secret(req.headers.get('x-feedback-key'), process.env.FEEDBACK_CODEX_KEY)
   )
-    return { role: 'codex', dm: false }
+    return codexFeedbackPrincipal(req.method)
   const result = await classifyWikiMember(req)
   if (result.state === 'unavailable') fail(503)
   const expected = req.headers.get('X-Feedback-Account')

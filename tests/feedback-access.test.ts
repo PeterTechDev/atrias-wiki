@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { feedbackAccess, canReadFeedbackEvent, canReplyDirectly } from '../src/lib/feedbackAccess'
+import { codexFeedbackPrincipal, feedbackAccess, canReadFeedbackEvent, canReplyDirectly } from '../src/lib/feedbackAccess'
 
 const report = { author: 'alice', dmOnly: false }
 const restricted = { ...report, dmOnly: true }
@@ -21,3 +21,6 @@ assert.equal(canReplyDirectly(admin, report), true)
 assert.equal(canReplyDirectly(admin, { ...report, author: null }), false)
 assert.equal(canReplyDirectly(codex, report), false)
 assert.equal(canReplyDirectly(admin, restricted), false)
+assert.equal(feedbackAccess(codexFeedbackPrincipal('GET'), restricted), 'staff')
+assert.equal(feedbackAccess(codexFeedbackPrincipal('PATCH'), restricted), 'none')
+assert.equal(canReplyDirectly(codexFeedbackPrincipal('GET'), restricted), false)
