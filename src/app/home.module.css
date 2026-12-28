@@ -275,7 +275,7 @@
 }
 @keyframes approach {
   from { transform: translateX(-50%) scale(1); }
-  to { transform: translateX(-50%) scale(1.12); }
+  to { transform: translateX(-50%) scale(1.18); }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
