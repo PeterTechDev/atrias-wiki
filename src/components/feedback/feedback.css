@@ -1,0 +1,193 @@
+.atr-feedback,
+.atr-inbox {
+  font:
+    15px/1.48 var(--font-geist),
+    sans-serif;
+  color: #f5efe5;
+  --gold: #e0be77;
+  --rule: #65563e;
+  overflow-wrap: anywhere;
+}
+.atr-feedback dialog,
+.atr-inbox {
+  background: #101928;
+  color: #f5efe5;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 20px;
+  color-scheme: dark;
+}
+.atr-feedback dialog {
+  margin: auto 20px 80px auto;
+  width: min(440px, 95vw);
+  max-height: calc(100dvh - 110px);
+  overscroll-behavior: contain;
+  box-shadow: 0 15px 60px #0008;
+}
+.atr-feedback dialog::backdrop {
+  background: #05091977;
+}
+:is(.atr-feedback, .atr-inbox) :is(section, fieldset, form) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+:is(.atr-feedback, .atr-inbox)
+  :is(button, a, .atr-file, select, textarea, input:not([type='checkbox'])) {
+  background: #19263a;
+  color: #f5efe5;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  padding: 9px 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  text-align: left;
+}
+:is(.atr-feedback, .atr-inbox) :is(button, a, .atr-file):hover {
+  border-color: var(--gold);
+  background: #28364a;
+}
+:is(.atr-feedback, .atr-inbox) :focus-visible,
+.atr-file:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+:is(.atr-feedback, .atr-inbox) :is(header, footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+:is(.atr-feedback, .atr-inbox) header {
+  margin-bottom: 16px;
+}
+:is(.atr-feedback, .atr-inbox) h2 {
+  font:
+    600 24px/1.2 var(--font-crimson),
+    serif;
+  color: var(--gold);
+  flex: 1;
+}
+:is(.atr-feedback, .atr-inbox) :is(small, summary) {
+  display: block;
+  color: #d1c4ae;
+  font-size: 14px;
+}
+:is(.atr-feedback, .atr-inbox) :is(summary, label) {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 6px;
+}
+:is(.atr-feedback, .atr-inbox) pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  max-height: 270px;
+  overflow: auto;
+}
+:is(.atr-feedback, .atr-inbox) :is(textarea, audio) {
+  width: 100%;
+  margin-top: 6px;
+}
+:is(.atr-feedback, .atr-inbox) img {
+  max-height: 42vh;
+  object-fit: contain;
+  margin: auto;
+}
+:is(.atr-feedback, .atr-inbox) blockquote {
+  white-space: pre-wrap;
+  border-left: 2px solid var(--gold);
+  padding-left: 12px;
+}
+:is(.atr-feedback, .atr-inbox) button.primary {
+  background: var(--gold);
+  color: #101928;
+  font-weight: 600;
+}
+:is(.atr-feedback, .atr-inbox) button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.atr-feedback .atr-trigger,
+.atr-feedback .atr-quote {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: 20px;
+  z-index: 1000;
+  border-radius: 28px;
+  box-shadow: 0 5px 20px #0006;
+  color: var(--gold);
+}
+.atr-feedback .atr-quote {
+  bottom: 85px;
+}
+.atr-file {
+  position: relative;
+  overflow: hidden;
+}
+.atr-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.atr-inbox {
+  max-width: 1100px;
+  margin: 24px auto 100px;
+}
+.atr-inbox article {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.atr-inbox button.entry {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  justify-content: space-between;
+  width: 100%;
+  flex-wrap: wrap;
+  padding: 15px 8px;
+}
+@media (max-width: 620px) {
+  .atr-feedback dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 16px 16px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .atr-trigger span {
+    display: none;
+  }
+  .atr-inbox {
+    padding: 12px;
+  }
+  .atr-feedback .atr-trigger {
+    right: 12px;
+  }
+  .atr-feedback footer button {
+    font-size: 14px;
+  }
+}
+
+.atr-feedback textarea::placeholder,
+.atr-inbox input::placeholder {
+  color: #bcc6d4;
+  opacity: 1;
+}
+.atr-feedback footer.atr-actions {
+  background: #101928;
+  padding-block: 8px;
+  border-top: 1px solid var(--rule);
+}
+.atr-feedback.atr-tool .atr-trigger {
+  bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.atr-inbox :is(input, select) {
+  min-width: 0;
+}

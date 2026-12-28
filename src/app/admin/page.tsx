@@ -62,7 +62,7 @@ export default async function AdminDashboardPage() {
       subtitle="Content management for the Átrias Wiki"
     >
       <Link href="/admin/thaveus" className="mb-3 mr-3 inline-block rounded bg-slate-900 px-4 py-2 text-amber-200">Consumo do Thaveus</Link>
-      <Link href="/admin/users" className="mb-6 inline-block rounded bg-slate-900 px-4 py-2 text-amber-200">Permissões de mestre (DM)</Link>
+      <Link href="/admin/feedback" className="mr-4 mb-6 inline-block rounded bg-slate-900 px-4 py-2 text-amber-200">Feedbacks</Link><Link href="/admin/users" className="mb-6 inline-block rounded bg-slate-900 px-4 py-2 text-amber-200">Permissões de mestre (DM)</Link>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {cards.map((c) => (
           <Link

@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "node scripts/build-vercel.mjs",
-  "ignoreCommand": "node scripts/ignore-build.mjs"
+  "ignoreCommand": "node scripts/ignore-build.mjs",
+  "crons": [
+    {
+      "path": "/api/feedback/maintenance",
+      "schedule": "15 4 * * *"
+    }
+  ]
 }

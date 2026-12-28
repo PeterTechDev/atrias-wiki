@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel_Decorative, Crimson_Pro, IM_Fell_English, Geist } from "next/font/google";
+import Feedback from '@/components/feedback/Feedback'
 import AuthProvider from '@/components/AuthProvider'
 import NavigationOrigin from './NavigationOrigin'
 import "./globals.css";
@@ -48,6 +49,7 @@ export default function RootLayout({
       >
         <AuthProvider>
           <NavigationOrigin>{children}</NavigationOrigin>
+          <Feedback />
         </AuthProvider>
       </body>
     </html>
