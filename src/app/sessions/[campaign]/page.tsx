@@ -2,6 +2,8 @@
  * Campaign page (chapter list)
  */
 
+import { Chronicle } from '@/components/Chronicle'
+import motion from '@/components/Chronicle.module.css'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Icon } from '@iconify/react'
@@ -35,55 +37,12 @@ export default async function CampaignPage({ params }: PageProps) {
     <main className="min-h-screen flex flex-col bg-[#e8dcc8]">
 
 
-      {/* Breadcrumb */}
-      <div className="max-w-6xl mx-auto px-6 py-4">
-        <nav className="flex items-center gap-2 text-sm text-slate-600">
-          <Link href="/" className="hover:text-amber-700">Home</Link>
-          <span>›</span>
-          <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
-          <span>›</span>
-          <span className="text-slate-800">{campaign.name}</span>
-        </nav>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-6 pb-12">
-        {/* Campaign Header */}
-        <div className="bg-white/80 rounded-lg shadow-lg overflow-hidden mb-8">
-          <div
-            className="h-52 bg-gradient-to-br from-amber-50 via-amber-100/40 to-slate-100"
-            style={
-              campaign.image
-                ? {
-                    backgroundImage: `url('${campaign.image}')`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                  }
-                : undefined
-            }
-          />
-          <div className="p-8">
-            <div className="flex items-center gap-3 mb-2">
-              <Icon icon="game-icons:flag-objective" className="w-7 h-7 text-amber-700" />
-              <h1 className="font-cinzel text-4xl text-slate-800">{campaign.name}</h1>
-              <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full">
-                {chapters.length} capítulo{chapters.length === 1 ? '' : 's'}
-              </span>
-            </div>
-            {campaign.description && (
-              <p className="text-slate-700 font-crimson text-lg">{campaign.description}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Chapter list */}
-        <div className="bg-white/80 rounded-lg shadow-lg overflow-hidden">
-          <div className="bg-[#0a1628] p-4">
-            <div className="flex items-center gap-3">
-              <Icon icon="game-icons:scroll-unfurled" className="w-6 h-6 text-amber-400" />
-              <h2 className="font-cinzel text-xl text-amber-400">Capítulos</h2>
-            </div>
-          </div>
-
+      <Chronicle title={campaign.name} path={[{label:'Sessões',href:'/sessions'}]} image={campaign.image || '/images/places/abrigo-de-solaria.png'}>
+        {campaign.description && <p>{campaign.description}</p>}
+      </Chronicle>
+      <div className={motion.shelf}>
+        <div className={motion.index}>
+          <h2>Capítulos ({chapters.length})</h2>
           {chapters.length === 0 ? (
             <div className="p-8 text-slate-600 font-crimson">
               Nenhum capítulo publicado ainda.
@@ -101,11 +60,11 @@ export default async function CampaignPage({ params }: PageProps) {
                   <Link
                     key={ch.id}
                     href={`/sessions/${campaign.slug}/${ch.chapterNumber}`}
-                    className="group block p-5 hover:bg-amber-50/50 transition-colors"
+                    className={motion.chapter}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <h3 className="font-cinzel text-lg text-slate-800 group-hover:text-amber-800 transition-colors truncate">
+                        <h3 className="font-cinzel text-lg text-slate-800 group-hover:text-amber-800 transition-colors wrap-anywhere">
                           {ch.title.startsWith(`Capítulo ${ch.chapterNumber} — `) ? ch.title : `Capítulo ${ch.chapterNumber} — ${ch.title}`}
                         </h3>
                         <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
@@ -139,10 +98,10 @@ export default async function CampaignPage({ params }: PageProps) {
       {/* Footer */}
       <footer className="mt-auto bg-[#0a1628] text-white py-8 px-6">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-amber-400/60 font-crimson italic">
+          <p className="text-amber-200 font-crimson italic">
             &quot;Os pergaminhos não mentem — apenas aguardam a leitura.&quot;
           </p>
-          <p className="text-slate-500 text-sm mt-4">Wiki Átrias © 2026</p>
+          <p className="text-slate-300 text-sm mt-4">Wiki Átrias © 2026</p>
         </div>
       </footer>
     </main>

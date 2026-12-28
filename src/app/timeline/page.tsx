@@ -1,5 +1,7 @@
 'use client'
 
+import { Chronicle } from '@/components/Chronicle'
+import motion from '@/components/Chronicle.module.css'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
@@ -615,17 +617,15 @@ export default function TimelinePage() {
     const events = timelineData.events
     if (witnessIndex >= events.length) {
       // End of timeline
-      setTimeout(() => {
-        setWitnessMode(false)
-      }, 3000)
-      return
+      const finish = setTimeout(() => setWitnessMode(false), 3000)
+      return () => clearTimeout(finish)
     }
 
     const currentEvent = events[witnessIndex]
     // Scroll to event
     const eventElement = document.getElementById(`event-${currentEvent.id}`)
     if (eventElement) {
-      eventElement.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      eventElement.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
     }
 
     // Move to next event
@@ -643,21 +643,22 @@ export default function TimelinePage() {
 
     const handleScroll = () => {
       const sections = document.querySelectorAll('[data-era]')
-      let currentEra = 0
+      let currentEra = Math.max(0, timelineData.eras.findIndex(era => era.id === sections[0]?.getAttribute("data-era")))
 
-      sections.forEach((section, index) => {
+      sections.forEach((section) => {
         const rect = section.getBoundingClientRect()
         if (rect.top <= window.innerHeight / 2) {
-          currentEra = index
+          currentEra = timelineData.eras.findIndex(era => era.id === section.getAttribute("data-era"))
         }
       })
 
       setCurrentEraIndex(currentEra)
     }
 
+    handleScroll()
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [witnessMode])
+  }, [witnessMode, selectedEra, selectedCategories])
 
   const activeEraIndex = witnessMode
     ? timelineData.eras.findIndex((era) => era.id === timelineData.events[witnessIndex]?.era)
@@ -666,7 +667,7 @@ export default function TimelinePage() {
   const CurrentBackground = backgrounds[timelineData.eras[activeEraIndex]?.bgStyle || 'cosmic']
 
   return (
-    <main className="min-h-screen relative">
+    <main className={motion.timeline}>
       {/* Dynamic Background */}
       <div className="fixed inset-0 transition-all duration-1000">
         <CurrentBackground />
@@ -674,27 +675,24 @@ export default function TimelinePage() {
 
       {/* Content */}
       <div className="relative z-10">
-        {/* Header */}
-        <div className="sticky top-0 z-50 backdrop-blur-md bg-black/30 border-b border-white/10">
-          <div className="max-w-6xl mx-auto px-4 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <Link
-                  href="/"
-                  className="text-amber-500/70 hover:text-amber-400 transition-colors"
-                >
-                  ← Início
-                </Link>
-                <h1 className="font-cinzel text-2xl font-bold text-amber-100">
-                  Linha do Tempo
-                </h1>
-              </div>
-
+        <Chronicle title="Linha do Tempo" time>
+          <p>{timelineData.eras.length} eras · {timelineData.events.length} eventos</p>
+        </Chronicle>
+        <div className={motion.toolbar}>
+          <div className="max-w-4xl mx-auto px-4 py-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className={motion.eraName}>
+                <svg viewBox="0 0 32 32" width="28" height="28" stroke="currentColor" fill="none" aria-hidden="true">
+                  <circle cx="16" cy="16" r="14"/>
+                  <circle cx="16" cy="16" r="11.5" strokeDasharray="1 5.02" strokeWidth="2"/>
+                  <path d="M16 6V16L10 13" strokeWidth="1.6"/>
+                </svg>
+                {timelineData.eras[activeEraIndex]?.name}</span>
               {/* Guided playback */}
               {!witnessMode ? (
                 <button
                   onClick={startWitnessMode}
-                  className="px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold rounded-lg transition-all hover:scale-105 flex items-center gap-2 shadow-lg shadow-amber-900/50"
+                  className={motion.action}
                 >
                   <span>▶</span>
                   {uiCopy.witnessHistory}
@@ -735,9 +733,10 @@ export default function TimelinePage() {
 
         {/* Filters Toggle (hidden in witness mode) */}
         {!witnessMode && (
-          <div className="max-w-6xl mx-auto px-4 pt-6">
+          <div className="max-w-4xl mx-auto px-4 py-5">
             {/* Filter Toggle Button */}
             <button
+              aria-expanded={showFilters}
               onClick={() => setShowFilters(!showFilters)}
               className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-amber-100/70 text-sm font-medium transition-all"
             >
@@ -843,16 +842,17 @@ export default function TimelinePage() {
           </div>
         )}
 
+        {!filteredEvents.length && <p className="mx-auto max-w-4xl px-4 py-10 text-amber-100">Nenhum evento corresponde aos filtros.</p>}
         {/* Timeline */}
-        <div ref={timelineRef} className="max-w-4xl mx-auto px-4 pb-32">
-          {timelineData.eras.map((era, eraIndex) => {
+        <div ref={timelineRef} className="max-w-4xl mx-auto px-4 pb-10">
+          {timelineData.eras.map((era) => {
             const eraEvents = filteredEvents.filter((e) => e.era === era.id)
             if (eraEvents.length === 0 && !witnessMode) return null
 
             return (
               <div key={era.id} data-era={era.id} className="relative mb-16">
                 {/* Era Header */}
-                <div className="sticky top-24 z-40 mb-8">
+                <div className={motion.era}>
                   <div
                     className="inline-flex items-center gap-4 px-6 py-4 rounded-2xl backdrop-blur-md border shadow-2xl"
                     style={{
@@ -878,7 +878,7 @@ export default function TimelinePage() {
                 <div className="relative">
                   {/* Timeline Line */}
                   <div
-                    className="absolute left-8 top-0 bottom-0 w-1 rounded-full"
+                    className={motion.rail}
                     style={{
                       background: `linear-gradient(to bottom, ${era.color}, ${era.color}50, transparent)`,
                     }}
@@ -896,13 +896,13 @@ export default function TimelinePage() {
                         <div
                           key={event.id}
                           id={`event-${event.id}`}
-                          className={`relative pl-20 transition-all duration-500 ${
-                            isWitnessing ? 'scale-105' : ''
+                          className={`relative pl-8 sm:pl-16 transition-transform duration-500 ${
+                            isWitnessing ? 'scale-[1.01]' : ''
                           }`}
                         >
                           {/* Timeline Node */}
                           <div
-                            className={`absolute left-6 w-5 h-5 rounded-full border-4 transition-all duration-500 ${
+                            className={`absolute left-0 sm:left-6 w-5 h-5 rounded-full border-4 transition-all duration-500 ${
                               isWitnessing ? 'scale-150' : ''
                             }`}
                             style={{
@@ -919,7 +919,7 @@ export default function TimelinePage() {
                           {/* Event Card */}
                           <div
                             onClick={() => setExpandedEvent(isExpanded ? null : event.id)}
-                            className={`cursor-pointer bg-black/40 backdrop-blur-md rounded-2xl border transition-all duration-500 hover:border-opacity-100 ${
+                            className={`${motion.event} relative cursor-pointer bg-black/40 backdrop-blur-md rounded-2xl border transition-all duration-500 hover:border-opacity-100 ${
                               event.importance === 'legendary'
                                 ? 'ring-2 ring-opacity-50'
                                 : ''
@@ -968,16 +968,15 @@ export default function TimelinePage() {
                                 {event.description}
                               </p>
 
-                              {/* Expand indicator */}
-                              <div className="mt-3 flex items-center gap-2 text-amber-500/60 text-xs">
-                                <span>{isExpanded ? '▼' : '▶'}</span>
-                                <span>Clique para {isExpanded ? 'fechar' : 'expandir'}</span>
-                              </div>
+                              {!witnessMode && <button type="button" className={motion.expand} aria-expanded={isExpanded}
+                                aria-label={`${isExpanded ? 'Fechar' : 'Ler'} história de ${event.title}`}>
+                                {isExpanded ? 'Fechar história' : 'Ler história'} <span aria-hidden="true">↓</span>
+                              </button>}
                             </div>
 
                             {/* Expanded Content */}
                             {isExpanded && (
-                              <div className="px-5 pb-5 border-t border-white/10 pt-4 animate-fadeIn">
+                              <div className={motion.details}>
                                 <h4 className="text-amber-400 font-semibold mb-2">
                                   A História Completa
                                 </h4>
@@ -1110,7 +1109,7 @@ export default function TimelinePage() {
 
         {/* Stats Bar */}
         {!witnessMode && (
-          <div className="fixed bottom-0 left-0 right-0 backdrop-blur-md bg-black/50 border-t border-white/10 py-3 z-40">
+          <div className={motion.stats}>
             <div className="max-w-6xl mx-auto px-4 flex justify-center gap-8">
               <div className="text-center">
                 <div className="text-2xl font-cinzel font-bold text-amber-400">

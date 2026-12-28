@@ -1,3 +1,5 @@
+import { Chronicle } from '@/components/Chronicle'
+import motion from '@/components/Chronicle.module.css'
 import ShareCharacter from '@/components/ShareCharacter'
 import {sessionMatches,publicEntry,publicChapter,validSlug} from '@/lib/shareEntry'
 import { WikiText } from '@/components/WikiText'
@@ -82,36 +84,13 @@ export default async function SessionLogPage({ params }: PageProps) {
       <main className="min-h-screen flex flex-col bg-[#e8dcc8]">
 
 
-        {/* Breadcrumb */}
-        <div className="max-w-4xl mx-auto px-6 py-4">
-          <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-            <Link href="/" className="hover:text-amber-700">Home</Link>
-            <span>›</span>
-            <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
-            <span>›</span>
-            <Link href={`/sessions/${campaign.slug}`} className="hover:text-amber-700">{campaign.name}</Link>
-            <span>›</span>
-            <span className="text-slate-800">Capítulo {log.chapterNumber}</span>
-          </nav>
-        </div>
-
-        {/* Content — single column, reading-focused */}
-        <div className="w-full max-w-4xl mx-auto px-6 pb-12">
-          <div className="bg-white/80 rounded-lg shadow-lg p-8 md:p-12">
-            {/* Chapter header */}
-            <div className="text-center mb-10">
-              <span className="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full mb-4">
-                Capítulo {log.chapterNumber}
-              </span>
-              <h1 className="font-cinzel text-3xl md:text-4xl text-slate-800 mb-2">
-                {log.title}
-              </h1>
-              {validSlug(slug) && publicChapter(log,chapter) && <div className="my-4"><ShareCharacter collection="sessions" campaign={slug} slug={chapter} name={log.title}/></div>}
-              {played && (
-                <p className="text-slate-500 font-crimson text-sm italic">{played}</p>
-              )}
-            </div>
-
+        <Chronicle title={log.title.replace(new RegExp(`^Capítulo ${log.chapterNumber} — `), '')} chapter={`Capítulo ${log.chapterNumber}`} image={campaign?.image || '/images/places/abrigo-de-solaria.png'}
+          path={[{label:'Sessões',href:'/sessions'},{label:campaign.name,href:`/sessions/${slug}`}]}>
+          {played && <p>{played}</p>}
+          {validSlug(slug) && publicChapter(log,chapter) && <div className="my-4"><ShareCharacter collection="sessions" campaign={slug} slug={chapter} name={log.title}/></div>}
+        </Chronicle>
+        <div className={motion.reader}>
+          <div>
             {/* Audio narrator button */}
             <div className="flex justify-center mb-8">
               <div className="inline-flex max-w-full flex-wrap justify-center items-center gap-3 bg-[#0a1628] rounded-2xl sm:rounded-full px-4 sm:px-6 py-3 shadow-lg">
@@ -131,7 +110,7 @@ export default async function SessionLogPage({ params }: PageProps) {
             </div>
 
             <Readings chapter={log.id} />
-            <div className="text-slate-700 font-crimson text-lg leading-relaxed space-y-5">
+            <div className="text-slate-700 font-crimson text-[22px] leading-relaxed space-y-5">
               {(log.narration || '').split('\n\n').map((p, i) => (
                 <p key={i}><WikiText text={p} /></p>
               ))}
@@ -206,10 +185,10 @@ export default async function SessionLogPage({ params }: PageProps) {
         {/* Footer */}
         <footer className="mt-auto bg-[#0a1628] text-white py-8 px-6">
           <div className="max-w-6xl mx-auto text-center">
-            <p className="text-amber-400/60 font-crimson italic">
+            <p className="text-amber-200 font-crimson italic">
               &quot;As palavras registradas resistem ao tempo.&quot;
             </p>
-            <p className="text-slate-500 text-sm mt-4">Wiki Átrias © 2026</p>
+            <p className="text-slate-300 text-sm mt-4">Wiki Átrias © 2026</p>
           </div>
         </footer>
       </main>
@@ -234,39 +213,20 @@ export default async function SessionLogPage({ params }: PageProps) {
     <main className="min-h-screen flex flex-col bg-[#e8dcc8]">
 
 
-      {/* Breadcrumb */}
-      <div className="max-w-4xl mx-auto px-6 py-4">
-        <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-          <Link href="/" className="hover:text-amber-700">Home</Link>
-          <span>›</span>
-          <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
-          <span>›</span>
-          <Link href={`/sessions/${slug}`} className="hover:text-amber-700">{campaignDisplayName}</Link>
-          <span>›</span>
-          <span className="text-slate-800">{sessionEntity.name}</span>
-        </nav>
-      </div>
-
-      <div className="w-full max-w-4xl mx-auto px-6 pb-12">
-        <div className="bg-white/80 rounded-lg shadow-lg p-8 md:p-12">
-          <div className="text-center mb-10">
-            <span className="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full mb-4">
-              Sessão
-            </span>
-            <h1 className="font-cinzel text-3xl md:text-4xl text-slate-800 mb-2">{sessionEntity.name}</h1>
-            {publicEntry(sessionEntity) && sessionMatches(data,slug,chapter) && <div className="my-4"><ShareCharacter collection="sessions" campaign={slug} slug={chapter} name={sessionEntity.name}/></div>}
-            {played && (
-              <p className="text-slate-500 font-crimson text-sm italic">{played}</p>
-            )}
-          </div>
-
+      <Chronicle title={sessionEntity.name} image={campaign?.image || '/images/places/abrigo-de-solaria.png'}
+          path={[{label:'Sessões',href:'/sessions'},{label:campaignDisplayName,href:`/sessions/${slug}`}]}>
+          {played && <p>{played}</p>}
+          {publicEntry(sessionEntity) && sessionMatches(data,slug,chapter) && <div className="my-4"><ShareCharacter collection="sessions" campaign={slug} slug={chapter} name={sessionEntity.name}/></div>}
+        </Chronicle>
+        <div className={motion.reader}>
+          <div>
           <div className="flex items-center justify-center gap-4 mb-10">
             <div className="h-px bg-amber-300/50 flex-1" />
             <Icon icon="game-icons:quill-ink" className="w-5 h-5 text-amber-400" />
             <div className="h-px bg-amber-300/50 flex-1" />
           </div>
 
-          <div className="text-slate-700 font-crimson text-lg leading-relaxed space-y-5">
+          <div className="text-slate-700 font-crimson text-[22px] leading-relaxed space-y-5">
             {(sessionEntity.description || '').split('\n\n').map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -323,8 +283,8 @@ export default async function SessionLogPage({ params }: PageProps) {
 
       <footer className="mt-auto bg-[#0a1628] text-white py-8 px-6">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-amber-400/60 font-crimson italic">&quot;As palavras registradas resistem ao tempo.&quot;</p>
-          <p className="text-slate-500 text-sm mt-4">Wiki Átrias © 2026</p>
+          <p className="text-amber-200 font-crimson italic">&quot;As palavras registradas resistem ao tempo.&quot;</p>
+          <p className="text-slate-300 text-sm mt-4">Wiki Átrias © 2026</p>
         </div>
       </footer>
     </main>
