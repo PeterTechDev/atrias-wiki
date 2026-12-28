@@ -7,7 +7,12 @@ function createWikiAuth() {
   const secret = process.env.BETTER_AUTH_SECRET
   const baseURL = process.env.BETTER_AUTH_URL
   if (!secret || !baseURL) throw new Error('Wiki authentication not configured')
-  return betterAuth({ ...wikiAccountOptions, database: db.$client, secret, baseURL })
+  return betterAuth({ ...wikiAccountOptions, database: db.$client, secret, baseURL,
+    // Both public Wiki domains serve the same application. Keep preview hosts isolated.
+    trustedOrigins: baseURL.replace(/\/$/, '') === 'https://atrias.petersouza.dev'
+      ? ['https://atrias-wiki.vercel.app']
+      : [],
+  })
 }
 
 let instance: ReturnType<typeof createWikiAuth> | undefined

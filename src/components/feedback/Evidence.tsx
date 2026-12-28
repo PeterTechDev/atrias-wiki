@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { hasSignal } from './signal'
 import { Mic, ImagePlus } from 'lucide-react'
 type Set<T> = (v: T) => void
 type Props = {
@@ -158,6 +159,10 @@ export default function Evidence(p: Props) {
     [paused, pause] = useState(false)
   const [speech, enable] = useState(false)
   const speechRef = useRef<Speech | null>(null)
+  const [quiet, setQuiet] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
+  const [device, chooseDevice] = useState('')
   const priorSpeech = useRef('')
   const pending = useRef(false)
   const wave = useRef<HTMLCanvasElement>(null),
@@ -168,21 +173,42 @@ export default function Evidence(p: Props) {
     pending.current = true
     priorSpeech.current = transcript
     let stream: MediaStream | undefined
+    let context: AudioContext | undefined
+    let tick: ReturnType<typeof setInterval> | undefined
+    setQuiet(false)
+    setChecking(false)
     try {
       mic(true)
       warn('')
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const ctx = new AudioContext()
+      context = ctx
+      await ctx.resume()
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: device ? { deviceId: { exact: device } } : true,
+      })
+      const track = stream.getAudioTracks()[0]
+      if (!track || track.readyState !== 'live') throw Error('No audio input')
+      void navigator.mediaDevices
+        .enumerateDevices()
+        .then((all) => setDevices(all.filter((d) => d.kind === 'audioinput')))
+        .catch(() => {})
       const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 64000 }),
         chunks: Blob[] = []
-      const ctx = new AudioContext(),
-        an = ctx.createAnalyser()
+      const an = ctx.createAnalyser()
       ctx.createMediaStreamSource(stream).connect(an)
       let duration = 0,
         last = performance.now()
-      const tick = setInterval(() => {
+      const signal = new Float32Array(an.fftSize)
+      let lastSound = 0
+      tick = setInterval(() => {
         const now = performance.now()
         if (recorder.state === 'recording') duration += now - last
         last = now
+        if (recorder.state === 'recording') {
+          an.getFloatTimeDomainData(signal)
+          if (hasSignal(signal, ctx.sampleRate, 1)) lastSound = duration
+          setQuiet(track.muted || duration - lastSound > 2500)
+        }
         time(Math.floor(duration / 1000))
         const g = wave.current?.getContext('2d')
         if (g) {
@@ -206,7 +232,7 @@ export default function Evidence(p: Props) {
       recorder.onstop = async () => {
         clearInterval(tick)
         stream?.getTracks().forEach((t) => t.stop())
-        void ctx.close()
+        setChecking(true)
         if (speechRef.current) voice?.stop()
         speechRef.current = null
         try {
@@ -217,8 +243,27 @@ export default function Evidence(p: Props) {
             ).fixWebmDuration(blob, Math.max(1, Math.round(duration)), {
               logger: false,
             })
+          const decoded = await ctx.decodeAudioData(await blob.arrayBuffer())
+          const audible = Array.from(
+            { length: decoded.numberOfChannels },
+            (_, i) => i,
+          ).some((i) =>
+            hasSignal(decoded.getChannelData(i), decoded.sampleRate),
+          )
+          if (!audible) {
+            warn(
+              'Não detectamos som. Confira o microfone, escolha outra entrada ou escreva sua mensagem. Grave novamente antes de enviar o áudio.',
+            )
+            return
+          }
           record(blob)
+        } catch {
+          warn(
+            'Não foi possível verificar o áudio. Grave novamente ou escreva sua mensagem.',
+          )
         } finally {
+          void ctx.close()
+          setChecking(false)
           pending.current = false
           mic(false)
           set(undefined)
@@ -227,6 +272,7 @@ export default function Evidence(p: Props) {
       stop.current = () => {
         if (recorder.state !== 'inactive') recorder.stop()
       }
+      track.onended = () => stop.current()
       recorder.start()
       set(recorder)
       pause(false)
@@ -253,6 +299,9 @@ export default function Evidence(p: Props) {
         }
       } else if (speech) warn('Transcrição indisponível neste navegador.')
     } catch {
+      clearInterval(tick)
+      void context?.close()
+      chooseDevice('')
       stream?.getTracks().forEach((t) => t.stop())
       pending.current = false
       mic(false)
@@ -263,6 +312,27 @@ export default function Evidence(p: Props) {
   }
   return (
     <>
+      {!rec && !audio && devices.length > 1 && (
+        <label>
+          Microfone
+          <select value={device} onChange={(e) => chooseDevice(e.target.value)}>
+            <option value="">Padrão do dispositivo</option>
+            {devices
+              .filter((d) => d.deviceId && d.deviceId !== 'default')
+              .map((d, i) => (
+                <option key={d.deviceId} value={d.deviceId}>
+                  {d.label || 'Microfone ' + (i + 1)}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      {checking && <p role="status">Verificando áudio…</p>}
+      {rec && quiet && !paused && !checking && (
+        <p role="status">
+          Não detectamos som. Confira se o microfone está ativo.
+        </p>
+      )}
       {!rec && !audio && (
         <label>
           <input
@@ -274,7 +344,7 @@ export default function Evidence(p: Props) {
         </label>
       )}
       <footer>
-        {rec ? (
+        {checking ? null : rec ? (
           <>
             <button
               onClick={() => {
