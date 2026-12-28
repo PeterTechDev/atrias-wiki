@@ -76,6 +76,14 @@
   border-bottom: 1px solid var(--rule);
   scroll-margin-top: calc(var(--bar-height, var(--tools)) + 12px);
 }
+.page :is([data-archive=characters], [data-archive=places], [data-archive=factions]) li {
+  padding-inline: 24px;
+}
+@media (max-width: 540px) {
+  .page :is([data-archive=characters], [data-archive=places], [data-archive=factions]) li {
+    padding-inline: 16px;
+  }
+}
 .copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .copy h2 { font: 600 clamp(28px,2.4vw,38px)/1.07 var(--font-crimson); }
 .copy a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
