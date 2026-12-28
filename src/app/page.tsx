@@ -57,6 +57,15 @@ export default async function Home() {
         <circle cx="300" cy="300" r="275" strokeOpacity=".45" />
         <circle cx="300" cy="300" r="263" strokeDasharray="1 10.476" strokeWidth="7" />
         <circle cx="300" cy="300" r="252" strokeOpacity=".3" />
+        <g className={styles.starlight} strokeLinecap="round">
+          {[0, 180].map(angle => (
+            <g key={angle} transform={`rotate(${angle} 300 300)`}>
+              <circle cx="300" cy="300" r="275" pathLength="100" strokeDasharray="7 93" strokeOpacity=".35" />
+              <circle cx="300" cy="300" r="275" pathLength="100" strokeDasharray="2 98" strokeWidth="1.5" />
+              <path d="M575 291L576.6 298.4L582 300L576.6 301.6L575 309L573.4 301.6L568 300L573.4 298.4Z" fill="#fff5cc" stroke="none" />
+            </g>
+          ))}
+        </g>
         {Array.from({ length: 12 }, (_, index) => <g key={index} transform={`rotate(${index * 30} 300 300)`}>
           <path d="M300 11L304 25L300 39L296 25Z" fill={index % 3 ? '#0a1628' : 'currentColor'} />
           <path d="M300 48V63" />

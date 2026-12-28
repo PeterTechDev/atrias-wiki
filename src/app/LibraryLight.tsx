@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { separate, pages } from './libraryLayers'
 import { makeSky, firmament, constellation, ramp } from './librarySky'
 import styles from './home.module.css'
@@ -94,6 +95,7 @@ function paint(
 }
 
 export default function LibraryLight() {
+  const painting = useRef<HTMLImageElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const layer = canvas.current!
@@ -101,9 +103,13 @@ export default function LibraryLight() {
     const hero = stage.parentElement!
     const arrow = hero.querySelector<HTMLElement>('a[href="#arquivos"]')
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-    const art = new Image()
+    const art = painting.current!
+    let active = true
+    art.decode().catch(() => {}).then(() => {
+      if (active) hero.dataset.ready = 'true'
+    })
     const ctx = layer.getContext('2d')
-    if (!ctx) return
+    if (!ctx) return () => { active = false }
     let parts: ReturnType<typeof prepare> | undefined
     let frame = 0,
       last = 0,
@@ -163,10 +169,9 @@ export default function LibraryLight() {
         previous = -1
       }
       if (!visible || document.hidden || reduce.matches) return
-      if (!art.src) art.src = '/hero.png'
       if (art.complete && art.naturalWidth) frame = requestAnimationFrame(draw)
     }
-    art.onload = sync
+    art.addEventListener('load', sync)
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       sync()
@@ -177,7 +182,8 @@ export default function LibraryLight() {
     reduce.addEventListener('change', sync)
     document.addEventListener('visibilitychange', sync)
     return () => {
-      art.onload = null
+      active = false
+      art.removeEventListener('load', sync)
       observer.disconnect()
       cancelAnimationFrame(frame)
       hero.removeEventListener('pointermove', pointer)
@@ -189,6 +195,7 @@ export default function LibraryLight() {
   return (
     <div className={styles.stage} aria-hidden="true">
       <div className={styles.scene}>
+        <Image ref={painting} src="/library.webp" alt="" fill preload unoptimized style={{ objectFit: 'cover' }} />
         <canvas ref={canvas} width={1713} height={969} />
       </div>
     </div>
