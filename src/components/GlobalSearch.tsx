@@ -42,7 +42,7 @@ export default function GlobalSearch() {
   }, [open])
 
   return <>
-    <button ref={trigger} type="button" aria-haspopup="dialog" aria-controls="global-search" aria-keyshortcuts="Control+k Meta+k" onClick={() => { dialog.current?.showModal(); setOpen(true) }} className="flex min-h-11 min-w-0 shrink-0 items-center gap-2 rounded-lg border border-amber-200/25 bg-white/5 px-3 text-amber-100/80 hover:border-amber-200/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 sm:w-56 lg:w-64">
+    <button ref={trigger} type="button" aria-haspopup="dialog" aria-controls="global-search" aria-keyshortcuts="Control+k Meta+k" onClick={() => { dialog.current?.showModal(); setOpen(true) }} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-amber-200/40 bg-white/5 px-3 text-amber-100/80 hover:border-amber-200/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 sm:w-56 lg:w-64">
       <Search aria-hidden="true" size={16} className="shrink-0" />
       <span className="sr-only sm:not-sr-only">Buscar na wiki…</span>
       <kbd className="ml-auto hidden font-sans text-xs text-amber-100/65 sm:inline">Ctrl K / ⌘ K</kbd>

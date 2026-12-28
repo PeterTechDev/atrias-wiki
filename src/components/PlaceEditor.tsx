@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Icon } from '@iconify/react'
+import { Plus } from 'lucide-react'
 import type { PlaceData } from '@/types/entities'
 import { mapLocations } from '@/lib/mapLocations'
 import { memberHeaders } from '@/lib/memberClient'
@@ -29,7 +29,7 @@ export function PlaceEditor({ value, onChange, onBusyChange, audience = 'member'
     return () => { active = false }
   }, [attempt, audience])
   const residents = value.residents ?? []
-  return <div className="space-y-8 text-slate-800 [&_h2]:font-cinzel [&_h2]:text-xl">
+  return <div className="space-y-8 text-slate-800 [&_h2]:font-crimson [&_h2]:font-semibold [&_h2]:text-xl">
     <section className="border-t border-stone-300 pt-6">
       <h2>Ficha do lugar</h2><p className="mt-2 text-sm text-stone-600">Preencha somente o que é conhecido. Campos vazios não aparecem na página.</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -55,7 +55,7 @@ export function PlaceEditor({ value, onChange, onBusyChange, audience = 'member'
         <ImageUpload onBusyChange={onBusyChange} onUpload={image => onChange({ ...value, residents: residents.map((item, i) => i === index ? { ...item, image } : item) })} />
         <button type="button" className={`${action} wiki-button-danger`} onClick={() => onChange({ ...value, residents: residents.filter((_, i) => i !== index) })}>Remover pessoa {index + 1}</button>
       </fieldset>)}
-      <button type="button" className={`${action} mt-4`} disabled={residents.length >= 100} onClick={() => onChange({ ...value, residents: [...residents, { name: '' }] })}><Icon icon="mdi:plus" />Adicionar pessoa</button>
+      <button type="button" className={`${action} mt-4`} disabled={residents.length >= 100} onClick={() => onChange({ ...value, residents: [...residents, { name: '' }] })}><Plus size="1em" />Adicionar pessoa</button>
     </section>
     <section className="border-t border-stone-300 pt-6">
       <h2>Mapas e localização</h2>

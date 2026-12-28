@@ -66,7 +66,7 @@ As páginas também usam as escalas Amber, Slate, Stone e Zinc do Tailwind insta
 
 ## Typography
 
-Cinzel Decorative é carregada em 400, 700 e 900 para títulos; Crimson Pro em 400–700 para prosa; IM Fell English em normal e itálico para subtítulos de manuscrito. Arial/Helvetica é a fonte efetiva padrão do body. Geist também é carregada no layout, sem substituir esse padrão global.
+Cinzel Decorative é carregada em 400, 700 e 900 para títulos de página e marca. Crimson Pro em 600 identifica seções e categorias. Use `.wiki-category-title` (22px/28px) nas categorias dos arquivos e mantenha Crimson Pro para prosa. IM Fell English em normal e itálico para subtítulos de manuscrito. Arial/Helvetica é a fonte efetiva padrão do body. Geist também é carregada no layout, sem substituir esse padrão global.
 
 O título da home usa 48px, 72px e 96px conforme o breakpoint. Títulos de seção variam entre 24px e 48px; títulos de cartão usam frequentemente 20px; textos auxiliares usam 12px e 14px. Não existe uma escala tipográfica única aplicada a todas as rotas.
 
@@ -107,6 +107,21 @@ O cabeçalho global em AuthProvider reúne marca, busca e conta em uma única li
 ### Chips
 
 Tags de personagens usam tamanho de 12px, padding de 4px por 8px e cantos de 4px. Combinações de cor distinguem tipo, estado e atributos; manter os significados existentes.
+
+### Ícones
+
+Use Lucide para ações, navegação e feedback, com traço de 1,75 no desenho de 24 unidades. Preserve o nome acessível no controle quando houver apenas um ícone. Reserve Game Icons para categorias, entidades e ilustrações do cenário.
+
+### Margens, agrupamento e bordas
+
+As regras de `src/app/globals.css` orientam a consulta pública. Use uma única moldura por faixa horizontal.
+
+- `.wiki-frame` centraliza até 72rem. `.wiki-reader` limita capítulos e formulários a 56rem. Ambas incluem 16px de cada lado e 24px a partir de 40rem, considerando uma raiz de 16px. Nos módulos de detalhe, reutilize `--wiki-width` e `--wiki-gutter`.
+- `.wiki-crumbs` permite quebra de linha, com 8px entre itens e links de pelo menos 44px de altura. Reserve 16px acima e abaixo na navegação das listas.
+- Mantenha 8px entre rótulo e campo, 16px entre cartões e 32px entre cabeçalho e conteúdo. Aplique `.wiki-inset` no conteúdo interno quando a imagem ocupar toda a largura.
+- `.wiki-panel` usa uma linha de 1px em `--wiki-rule` e raio de 8px. Em listas contínuas, separe linhas sem emoldurar cada registro. Links com a mesma função mantêm o mesmo contorno e resposta ao apontador.
+- `.wiki-control` compartilha o raio de 6px e a altura mínima de 44px com os botões. Preserve um contorno de foco independente da borda de repouso.
+- A capa ilustrada, os mapas, o grafo e as ferramentas de administração mantêm composição própria. Evite aplicar a moldura de leitura ao espaço de manipulação de mapas.
 
 ## Do's and Don'ts
 

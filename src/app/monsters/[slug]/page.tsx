@@ -12,6 +12,7 @@ import { WikiText } from '@/components/WikiText'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Icon } from '@iconify/react'
+import { Check } from 'lucide-react'
 import { getEntityBySlug } from '@/db/queries/entities'
 import type { MonsterData } from '@/types/entities'
 import { WikiContributionActions } from '@/components/WikiContributionActions'
@@ -57,7 +58,7 @@ export default async function MonsterPage({ params }: PageProps) {
     <main className="min-h-screen flex flex-col overflow-x-clip bg-[#e8dcc8]">
 
 
-      <div className="w-full max-w-6xl mx-auto px-6 pb-12">
+      <div className="wiki-frame pb-12">
         <header className={art.banner}>
           <ChronicleArt kind="monsters" />
           <nav aria-label="Caminho da página" className="flex flex-wrap items-center gap-2 pt-6 text-sm">
@@ -100,15 +101,15 @@ export default async function MonsterPage({ params }: PageProps) {
           <div className="flex-1 min-w-0 basis-80 empty:hidden">
             {/* Abilities */}
             {monster.abilities.length > 0 && (
-              <section className="bg-white/80 rounded-lg shadow-lg p-6">
-                <h2 className="font-cinzel text-2xl text-slate-800 mb-4 flex items-center gap-2">
+              <section className="wiki-panel wiki-inset">
+                <h2 className="font-crimson font-semibold text-2xl text-slate-800 mb-4 flex items-center gap-2">
                   <Icon icon="game-icons:burning-meteor" className="w-6 h-6 text-red-700" />
                   Habilidades
                 </h2>
                 <ul className="space-y-2">
                   {monster.abilities.map((ability, i) => (
                     <li key={i} className="flex items-start gap-2 text-slate-700">
-                      <Icon icon="game-icons:check-mark" className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                      <Check className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
                       <span className="font-crimson">{ability}</span>
                     </li>
                   ))}
@@ -120,8 +121,8 @@ export default async function MonsterPage({ params }: PageProps) {
           {/* Sidebar */}
           <div className="grow">
             {/* Quick Info */}
-            <div className="bg-white/80 rounded-lg shadow-lg p-6">
-              <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informações</h3>
+            <div className="wiki-panel wiki-inset">
+              <h3 className="font-crimson font-semibold text-lg text-slate-800 mb-4">Informações</h3>
               <dl className="space-y-3 text-sm">
                 <div>
                   <dt className="text-slate-500">Tipo</dt>

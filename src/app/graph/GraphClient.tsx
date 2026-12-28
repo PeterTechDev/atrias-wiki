@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
+import { TriangleAlert } from 'lucide-react'
 
 type EntityType =
   | 'character'
@@ -682,7 +683,7 @@ export default function GraphClient() {
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="max-w-md rounded-xl border border-red-500/30 bg-slate-950/70 px-5 py-4 text-slate-200 shadow-xl">
             <div className="flex items-center gap-2 text-red-300 font-semibold">
-              <Icon icon="game-icons:warning" className="h-5 w-5" />
+              <TriangleAlert className="h-5 w-5" />
               <span>Failed to load graph</span>
             </div>
             <p className="mt-2 text-sm text-slate-300">{error}</p>

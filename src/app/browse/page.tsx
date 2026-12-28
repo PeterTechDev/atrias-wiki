@@ -33,9 +33,9 @@ export default async function BrowsePage() {
     <main className="min-h-screen flex flex-col bg-[#e8dcc8]">
 
 
-      <div className="w-full max-w-6xl mx-auto px-6 pt-6 pb-12 sm:pb-16">
+      <div className="wiki-frame pb-12 sm:pb-16">
         {/* Breadcrumb */}
-        <nav aria-label="Navegação estrutural" className="mb-6 flex items-center gap-2 text-sm text-slate-600">
+        <nav aria-label="Navegação estrutural" className="wiki-crumbs py-4 text-sm text-slate-600">
           <Link href="/" className="hover:text-amber-700">Home</Link>
           <span>›</span>
           <span aria-current="page" className="text-slate-800">Arquivos</span>
@@ -47,7 +47,7 @@ export default async function BrowsePage() {
             <h1 className="font-cinzel text-3xl leading-tight text-balance text-slate-800 sm:text-4xl">Arquivos de Átrias</h1>
             <p className="mt-2 font-manuscript text-base leading-relaxed italic text-slate-600">Tudo que foi registrado pelo Escriba</p>
           </div>
-          {process.env.WIKI_EDITING_ENABLED !== 'false' && <Link href="/wiki/others/new" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded border border-amber-800/40 px-4 py-2 font-semibold text-amber-800 hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800">Adicionar registro</Link>}
+          {process.env.WIKI_EDITING_ENABLED !== 'false' && <Link href="/wiki/others/new" className="inline-flex wiki-control shrink-0 items-center justify-center px-4 py-2 font-semibold text-amber-800 hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800">Adicionar registro</Link>}
         </div>
 
         {/* Entity Categories */}
@@ -56,13 +56,13 @@ export default async function BrowsePage() {
             <Link
               key={cat.type}
               href={cat.href}
-              className="wiki-card group last:col-span-full bg-white/80 rounded-lg p-4 sm:p-6 border border-amber-800/20 hover:border-amber-700 hover:bg-white transition-colors last:border-transparent last:bg-transparent last:py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800"
+              className="wiki-card group last:col-span-full wiki-panel wiki-inset hover:border-amber-700 hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800"
             >
               <div className="flex items-start gap-4">
                 <Icon icon={cat.icon} className="mt-1 h-8 w-8 shrink-0 text-amber-800" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <h2 className="font-cinzel text-lg leading-snug sm:text-xl text-slate-800 group-hover:text-amber-800 transition-colors">
+                    <h2 className="wiki-category-title text-slate-800 group-hover:text-amber-800 transition-colors">
                       {cat.label}
                     </h2>
                     <span className="shrink-0 text-sm leading-6 text-amber-800 tabular-nums">
@@ -87,7 +87,7 @@ export default async function BrowsePage() {
               <div className="flex items-start gap-4">
                 <Icon icon={item.icon} className="h-8 w-8 shrink-0 text-amber-800" />
                 <div className="min-w-0">
-                  <h2 className="font-cinzel text-lg leading-snug sm:text-xl text-slate-800 decoration-amber-800 underline-offset-4 group-hover:underline">
+                  <h2 className="wiki-category-title text-slate-800 decoration-amber-800 underline-offset-4 group-hover:underline">
                     {item.label}
                   </h2>
                   <p className="mt-2 font-crimson text-base leading-6 text-slate-600">{item.description}</p>

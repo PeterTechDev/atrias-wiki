@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Icon } from '@iconify/react'
+import { Check, X } from 'lucide-react'
 
 type SuccessKind = 'created' | 'updated'
 
@@ -70,9 +70,9 @@ export function AdminSuccessBanner() {
       className={`w-full rounded border px-4 py-3 text-left text-sm ${copy.className}`}
     >
       <div className="flex items-start gap-2">
-        <Icon icon="game-icons:check-mark" className={`w-5 h-5 mt-0.5 ${copy.iconClassName}`} />
+        <Check className={`w-5 h-5 mt-0.5 ${copy.iconClassName}`} />
         <div className="flex-1">{copy.text}</div>
-        <Icon icon="game-icons:cancel" className="w-4 h-4 opacity-70" />
+        <X className="w-4 h-4 opacity-70" />
       </div>
     </button>
   )

@@ -11,6 +11,7 @@ import Readings from '@/app/thaveus/Readings'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Icon } from '@iconify/react'
+import { ArrowLeft, ArrowRight, Info } from 'lucide-react'
 import {
   getCampaignBySlug,
   getPrevNextChapterNumbers,
@@ -119,7 +120,7 @@ export default async function SessionLogPage({ params }: PageProps) {
             {/* Decorative end */}
             <div className="flex items-center justify-center gap-4 mt-10 mb-6">
               <div className="h-px bg-amber-300/50 flex-1" />
-              <span className="text-amber-400 font-cinzel text-sm">✦</span>
+              <span className="text-amber-400 text-sm">✦</span>
               <div className="h-px bg-amber-300/50 flex-1" />
             </div>
 
@@ -137,7 +138,7 @@ export default async function SessionLogPage({ params }: PageProps) {
             {hasMetadata && (
               <details className="border-t border-amber-200 pt-4 mt-4">
                 <summary className="cursor-pointer flex items-center gap-2 text-slate-500 hover:text-amber-700 transition-colors text-sm font-crimson">
-                  <Icon icon="game-icons:info" className="w-4 h-4" />
+                  <Info className="w-4 h-4" />
                   <span>Ver detalhes da sessão</span>
                 </summary>
                 <div className="mt-4 space-y-3 pl-6">
@@ -162,7 +163,7 @@ export default async function SessionLogPage({ params }: PageProps) {
                   href={`/sessions/${campaign.slug}/${prev}`}
                   className="inline-flex items-center gap-2 text-amber-800 hover:text-amber-900 font-crimson font-semibold"
                 >
-                  ← Capítulo {prev}
+                  <ArrowLeft aria-hidden="true" size="1em" className="inline-block align-middle" /> Capítulo {prev}
                 </Link>
               ) : (
                 <div />
@@ -173,7 +174,7 @@ export default async function SessionLogPage({ params }: PageProps) {
                   href={`/sessions/${campaign.slug}/${next}`}
                   className="inline-flex items-center gap-2 text-amber-800 hover:text-amber-900 font-crimson font-semibold"
                 >
-                  Capítulo {next} →
+                  Capítulo {next} <ArrowRight aria-hidden="true" size="1em" className="inline-block align-middle" />
                 </Link>
               ) : (
                 <div />
@@ -235,7 +236,7 @@ export default async function SessionLogPage({ params }: PageProps) {
           {(keyEvents.length > 0 || quotes.length > 0 || cliffhanger || transcript) && (
             <details className="border-t border-amber-200 pt-4 mt-10">
               <summary className="cursor-pointer flex items-center gap-2 text-slate-500 hover:text-amber-700 transition-colors text-sm font-crimson">
-                <Icon icon="game-icons:info" className="w-4 h-4" />
+                <Info className="w-4 h-4" />
                 <span>Ver detalhes</span>
               </summary>
               <div className="mt-4 space-y-4 pl-6">

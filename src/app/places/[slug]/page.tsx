@@ -6,7 +6,7 @@ import { isGameSection } from '@/lib/gameRules'
 import { WikiText } from '@/components/WikiText'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Icon } from '@iconify/react'
+import { ArrowLeft, ArrowUp, ArrowUpRight, MapPin } from 'lucide-react'
 import { getEntitiesByType, getEntityBySlug } from '@/db/queries/entities'
 import type { PlaceData } from '@/types/entities'
 import { atlasCrop, getPlaceContent, getPlaceMaps } from '@/lib/placeContent'
@@ -74,7 +74,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
       <header className={styles.identity}>
         {lead && <div id="visao-geral" className={`${styles.intro} ${styles.prose}`}><Paragraphs text={lead} /></div>}
         <div className={styles.actions}>
-          {marker && <Link href={`/map?place=${encodeURIComponent(slug)}`} className={styles.mapLink}><Icon icon="mdi:map-marker-outline" aria-hidden="true" />Ver no mapa de Átrias</Link>}
+          {marker && <Link href={`/map?place=${encodeURIComponent(slug)}`} className={styles.mapLink}><MapPin aria-hidden="true" size="1em" />Ver no mapa de Átrias</Link>}
           <WikiFavoriteButton entityId={entity.id} /><ShareEntry entity={entity}/><WikiContributionActions collection="places" slug={slug} entityId={entity.id} subtle enabled={process.env.WIKI_EDITING_ENABLED !== 'false'} />
         </div>
       </header>
@@ -93,7 +93,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           const portrait = resident.image || (character ? getCharacterMedia(character.data ?? {}, character.image).find(item => item.type === 'image')?.src : undefined)
           return <article key={index} className={styles.person}>
             {isMediaUrl(portrait) && <WikiImage variant="icon" src={portrait} alt={`Retrato de ${resident.name}`} width={112} height={128} loading="lazy" />}
-            <div><h3>{character ? <Link href={`/characters/${character.slug}`}>{resident.name}<Icon icon="mdi:arrow-top-right" aria-hidden="true" /></Link> : resident.name}</h3>
+            <div><h3>{character ? <Link href={`/characters/${character.slug}`}>{resident.name}<ArrowUpRight aria-hidden="true" size="1em" /></Link> : resident.name}</h3>
               {resident.role && <p className={styles.role}>{resident.role}</p>}
               {resident.description && <div className={styles.personDescription}><Paragraphs text={resident.description} /></div>}
               {!resident.characterSlug && <Link className={styles.createLink} href={`/wiki/characters/new?name=${encodeURIComponent(resident.name)}`}>Criar página de personagem</Link>}
@@ -105,7 +105,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
       {!!maps.length && <section id="mapas" className={styles.maps}>
         <div className={styles.mapHeading}>
           <h2>{crop && !gallery.length ? 'Localização em Átrias' : 'Mapas do lugar'}</h2>
-          {crop && <a href={maps[0].src} target="_blank" rel="noopener noreferrer">Abrir mapa completo<Icon icon="mdi:open-in-new" aria-hidden="true" /></a>}
+          {crop && <a href={maps[0].src} target="_blank" rel="noopener noreferrer">Abrir mapa completo<ArrowUpRight size="1em" aria-hidden="true" /></a>}
         </div>
         {crop && <figure className={styles.atlas}>
           <ImageGallery stamp={stamp} inscription={entity.name} name={`Mapa de ${entity.name}`} media={[{...maps[0],focus:{x:crop.x/8192,y:crop.y/7842,width:crop.w/8192,height:crop.h/7842,aspect:crop.w/crop.h}}]}>
@@ -122,7 +122,7 @@ export default async function PlacePage({ params }: { params: Promise<{ slug: st
           <GameRules title={section.title} text={section.content} />
         </div>)}
       </div>}
-      <div className={styles.endmatter}><WikiLastEdited entity={entity} /><div><Link href="/places"><Icon icon="mdi:arrow-left" aria-hidden="true" />Todos os lugares</Link><a href="#inicio">Voltar ao início<Icon icon="mdi:arrow-up" aria-hidden="true" /></a></div></div>
+      <div className={styles.endmatter}><WikiLastEdited entity={entity} /><div><Link href="/places"><ArrowLeft aria-hidden="true" size="1em" />Todos os lugares</Link><a href="#inicio">Voltar ao início<ArrowUp aria-hidden="true" size="1em" /></a></div></div>
     </div>
     <footer className={styles.footer}><span className="font-cinzel">Wiki Átrias</span><p>As crônicas de Átrias são escritas pelo sangue dos heróis e as lágrimas dos caídos.</p></footer>
   </main>

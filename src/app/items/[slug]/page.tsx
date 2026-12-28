@@ -54,7 +54,7 @@ export default async function ItemPage({ params }: PageProps) {
     <main className="min-h-screen flex flex-col overflow-x-clip bg-[#e8dcc8]">
 
 
-      <div className="w-full max-w-6xl mx-auto px-6 pb-12">
+      <div className="wiki-frame pb-12">
         <header className={art.banner}>
           <ChronicleArt kind="items" />
           <nav aria-label="Caminho da página" className="flex flex-wrap items-center gap-2 pt-6 text-sm">

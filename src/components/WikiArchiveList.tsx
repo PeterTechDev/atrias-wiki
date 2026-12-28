@@ -38,15 +38,15 @@ export function WikiArchiveList({ collection, entries }: { collection: string; e
           <label htmlFor="archive-search" className="mb-2 block text-sm font-semibold">Buscar por nome</label>
           <div className="relative">
             <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 h-5 w-5 text-amber-800" />
-            <input id="archive-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Digite um nome…" className="min-h-11 w-full rounded border border-amber-800/40 bg-white/70 py-2 pr-3 pl-10 text-base text-slate-800 caret-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800" />
+            <input id="archive-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Digite um nome…" className="wiki-control w-full bg-white/70 py-2 pr-3 pl-10 text-base text-slate-800 caret-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800" />
           </div>
         </div>
         <p role="status" className="text-sm text-slate-600 tabular-nums">{visible.length} de {entries.length} registros · A–Z</p>
       </div>
       {visible.length ? (
-        <ul className="divide-y divide-amber-900/20 border-y border-amber-900/30">
+        <ul className="divide-y divide-amber-900/20 border-y border-[var(--wiki-rule)]">
           {visible.map((entry) => (
-            <li key={entry.slug} className="wiki-card wiki-card-wide relative flex items-start gap-4 py-5 sm:gap-5">
+            <li key={entry.slug} className="wiki-card wiki-card-wide relative flex items-start gap-4 py-4 sm:py-5">
               <div className="min-w-0 flex-1">
                 <h2 className="font-crimson text-2xl leading-7 font-semibold break-words">
                   <Link href={`/${collection}/${entry.slug}`} className="underline-offset-4 after:absolute after:inset-0 hover:text-amber-800 hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-amber-800">{entry.name}<LinkFeedback /></Link>
@@ -60,7 +60,7 @@ export function WikiArchiveList({ collection, entries }: { collection: string; e
           ))}
         </ul>
       ) : (
-        <div className="border-t border-amber-900/30 py-10">
+        <div className="border-t border-[var(--wiki-rule)] py-10">
           <p className="font-crimson text-xl">{entries.length ? 'Nenhum registro corresponde à busca.' : 'Ainda não há registros nesta categoria.'}</p>
           {entries.length > 0 && <button type="button" onClick={() => setQuery('')} className="mt-3 min-h-11 text-amber-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800">Limpar busca</button>}
         </div>

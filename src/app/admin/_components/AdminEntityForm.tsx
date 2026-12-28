@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Icon } from '@iconify/react'
-import { AlertCircle, Loader2 } from 'lucide-react'
+import { AlertCircle, Loader2, Pencil, Save, X } from 'lucide-react'
 import type { EntityStatus, EntityType } from '@/db/schema'
 import { useAuth } from '@/components/AuthProvider'
 import { memberHeaders } from '@/lib/memberClient'
@@ -717,7 +716,7 @@ export function AdminEntityForm({
     }} className={article ? "wiki-manuscript" : "space-y-5"}>
       <fieldset disabled={saved || isSaving || isUploading || (audience === 'member' && authLoading)} className="space-y-5">
       {article ? <h1 className="flex items-center gap-2 text-sm font-semibold tracking-widest text-amber-900 uppercase">
-        <Icon icon="game-icons:quill-ink" width={21} />
+        <Pencil size={21} />
         Em edição · {articleLabels[values.type]}
       </h1> : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="block">
@@ -799,7 +798,7 @@ export function AdminEntityForm({
               </>
             ) : (
               <>
-                <Icon icon="game-icons:quill-ink" className="h-4 w-4" />
+                <Pencil className="h-4 w-4" />
                 <span>Magic Pen</span>
               </>
             )}
@@ -1252,7 +1251,7 @@ export function AdminEntityForm({
           disabled={isSaving || isUploading || (article && !dirty)}
           className="wiki-button wiki-button-primary"
         >
-          <Icon icon="game-icons:save" className="w-5 h-5" />
+          <Save className="w-5 h-5" />
           {saved ? 'Salvo' : isSaving ? 'Salvando…' : isUploading ? 'Aguarde o envio da foto…' : mode === 'create' ? 'Criar página' : 'Salvar alterações'}
         </button>
         <button
@@ -1265,7 +1264,7 @@ export function AdminEntityForm({
           }}
           className="wiki-button"
         >
-          <Icon icon="game-icons:cancel" className="w-5 h-5" />
+          <X className="w-5 h-5" />
           Cancelar
         </button>
       </div>

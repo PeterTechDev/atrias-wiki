@@ -14,13 +14,13 @@ export function WikiArchive({ title, subtitle, icon, collection, entries }: {
   return (
     <main className="min-h-screen bg-[#e8dcc8] text-slate-800 selection:bg-amber-200 selection:text-slate-900">
 
-      <div className="mx-auto w-full max-w-6xl px-5 pb-12 sm:px-6">
-        <nav aria-label="Navegação estrutural" className="flex flex-wrap items-center gap-2 py-4 text-sm">
+      <div className="wiki-frame pb-12">
+        <nav aria-label="Navegação estrutural" className="wiki-crumbs py-4 text-sm">
           <Link href="/browse" className="inline-flex min-h-11 items-center text-amber-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800">Arquivos</Link>
           <span aria-hidden="true">›</span>
           <span aria-current="page">{title}</span>
         </nav>
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1 basis-64">
             <div className="flex items-center gap-3">
               <Icon icon={icon} className="hidden h-8 w-8 shrink-0 text-amber-800 sm:block" aria-hidden="true" />

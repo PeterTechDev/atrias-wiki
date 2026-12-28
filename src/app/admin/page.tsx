@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
+import { ChevronRight, Info } from 'lucide-react'
 import { getEntityCounts } from '@/db/queries/entities'
 import { AdminShell } from './_components/AdminShell'
 
@@ -73,11 +74,11 @@ export default async function AdminDashboardPage() {
               <div className="flex items-center gap-3">
                 <Icon icon={c.icon} className="w-8 h-8 text-amber-700" />
                 <div>
-                  <div className="font-cinzel text-xl text-slate-900">{c.label}</div>
+                  <div className="wiki-category-title text-slate-900">{c.label}</div>
                   <div className="text-sm text-slate-600">{c.count} total</div>
                 </div>
               </div>
-              <Icon icon="game-icons:chevron-right" className="w-6 h-6 text-slate-400 group-hover:text-slate-600" />
+              <ChevronRight className="w-6 h-6 text-slate-400 group-hover:text-slate-600" />
             </div>
           </Link>
         ))}
@@ -85,7 +86,7 @@ export default async function AdminDashboardPage() {
 
       <div className="mt-6 rounded-lg bg-slate-900/5 p-4 text-sm text-slate-700">
         <div className="flex items-center gap-2">
-          <Icon icon="game-icons:info" className="w-5 h-5 text-amber-700" />
+          <Info className="w-5 h-5 text-amber-700" />
           <span>
             Auth is protected via <code className="font-mono">ADMIN_SECRET</code> (Basic Auth) if configured.
           </span>

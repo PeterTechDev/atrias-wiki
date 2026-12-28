@@ -100,7 +100,7 @@ function Favorites({ userId }: { userId: string }) {
     <li key={item.id} className="wiki-card rounded-xl border border-zinc-700 bg-zinc-800 p-4 sm:p-5">
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:gap-6">
         <div className="min-w-0 flex-1 self-stretch">
-          <h2 className="break-words text-lg font-semibold"><Link href={item.archivedAt ? `/wiki/${paths[item.type]}/${item.slug}` : `/${paths[item.type]}/${item.slug}`} className="rounded text-amber-300 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400">{item.name}</Link></h2>
+          <h2 className="break-words wiki-category-title"><Link href={item.archivedAt ? `/wiki/${paths[item.type]}/${item.slug}` : `/${paths[item.type]}/${item.slug}`} className="rounded text-amber-300 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400">{item.name}</Link></h2>
           <p className="mt-1 text-xs text-zinc-400">{labels[item.type]}{item.archivedAt && <span className="ml-2 text-amber-400">Arquivada</span>}</p>
           {item.description && <p className="mt-2 line-clamp-2 break-words text-sm leading-6 text-zinc-300">{wikiLinkText(item.description)}</p>}
         </div>
