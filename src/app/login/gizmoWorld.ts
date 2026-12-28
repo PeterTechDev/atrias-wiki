@@ -1,120 +1,147 @@
+import * as CANNON from 'cannon-es'
 import * as THREE from 'three'
-import { PLATFORMS, WORLD } from '@/lib/gizmoGame'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
+import { PLATFORMS, STEP, WORLD, type GizmoBody } from '@/lib/gizmoGame'
 
-const STONE = 0x465070
-const ROCK = 0x2c3454
-const GOLD = 0xc6a862
-const TEAL = 0x1fae9d
+const ASSETS = '/models/desk/'
+// The baked images hold the scene's light divided by this, so highlights survive in 8 bits.
+const BAKED_RANGE = 2
+// Same direction and strength as the sun in the Blender scene the desk was baked in.
+export const SUN = new THREE.Vector3(0.78, 0.72, 0.42).normalize()
+const LANE = 1.35
 
-// Repeatable scatter, so the ruins look the same on every visit.
-const scatter = (seed: number) => { const n = Math.sin(seed * 127.1) * 43758.5453; return n - Math.floor(n) }
+type Loose = { mesh: THREE.Object3D; body: CANNON.Body; home: CANNON.Vec3; turn: CANNON.Quaternion }
 
-function skyTexture() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 4; canvas.height = 256
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('2D canvas unavailable')
-  const sky = ctx.createLinearGradient(0, 0, 0, 256)
-  sky.addColorStop(0, '#0a1628'); sky.addColorStop(0.55, '#1f2850'); sky.addColorStop(0.85, '#4a4672'); sky.addColorStop(1, '#8a6a72')
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, 4, 256)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-}
+/** The desk: baked scenery, plus a few loose things he can kick, land on and blow away. */
+export async function createGizmoWorld(scene: THREE.Scene, renderer: THREE.WebGLRenderer, flasks: { green: THREE.Object3D; red: THREE.Object3D }) {
+  const textures = new THREE.TextureLoader()
+  const texture = (name: string) => textures.loadAsync(`${ASSETS}${name}.webp`)
+  const [{ scene: desk }, plate, deskMap, propsMap, sky] = await Promise.all([
+    new GLTFLoader().loadAsync(`${ASSETS}desk.glb`),
+    texture('plate'), texture('desk'), texture('props'),
+    new HDRLoader().loadAsync(`${ASSETS}desk.hdr`),
+  ])
 
-/** Floating ruins at night: the walkable surfaces come from PLATFORMS, everything else is scenery behind them. */
-export function createGizmoWorld(scene: THREE.Scene) {
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const environment = pmrem.fromEquirectangular(sky)
+  scene.environment = environment.texture
+  sky.dispose(); pmrem.dispose()
+
+  const owned: { dispose(): void }[] = [environment, plate, deskMap, propsMap]
+  const own = <T extends { dispose(): void }>(item: T) => { owned.push(item); return item }
+  const baked = (map: THREE.Texture) => {
+    map.colorSpace = THREE.SRGBColorSpace
+    map.anisotropy = 8
+    const material = own(new THREE.MeshBasicMaterial({ map }))
+    material.color.setScalar(BAKED_RANGE)
+    return material
+  }
+  // glTF counts texture rows from the top.
+  deskMap.flipY = propsMap.flipY = false
+
   const world = new THREE.Group()
-  const sky = skyTexture()
-  scene.background = sky
-  scene.fog = new THREE.Fog(0x2b3158, 14, 46)
   scene.add(world)
+  const mesh = (name: string) => {
+    const node = desk.getObjectByName(name)
+    if (!(node instanceof THREE.Mesh)) throw new Error(`Desk model has no "${name}"`)
+    return node as THREE.Mesh
+  }
+  // The baked light already holds the scenery's own shadows; a second skin only catches what moves.
+  const catcher = own(new THREE.ShadowMaterial({ color: 0x1c0f0a, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))
+  for (const [name, map] of [['desk_top', deskMap], ['props', propsMap]] as const) {
+    const part = mesh(name)
+    ;(part.material as THREE.Material).dispose()
+    part.material = baked(map)
+    own(part.geometry)
+    const skin = new THREE.Mesh(part.geometry, catcher)
+    skin.receiveShadow = true
+    world.add(part, skin)
+  }
+  // Window and far end of the desk, rendered out of focus for a plane this far behind his path.
+  const backdrop = new THREE.Mesh(own(new THREE.PlaneGeometry(32, 13)), baked(plate))
+  backdrop.position.set(0, 4.2, -7)
+  world.add(backdrop)
 
-  const matte = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true, envMapIntensity: 0.5 })
-  const glow = (color: number, strength: number) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: strength, roughness: 0.4, flatShading: true })
-  const materials = { stone: matte(STONE), pale: matte(0x747c9a), rock: matte(ROCK), moss: matte(0x365a4e), pine: matte(0x1b3f44), trunk: matte(0x4a3428), gold: matte(GOLD), lamp: glow(0xff9d3a, 0.9), crystal: glow(TEAL, 0.6) }
-  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number, parent: THREE.Object3D = world) => {
-    const mesh = new THREE.Mesh(geometry, material)
-    mesh.position.set(x, y, z)
-    parent.add(mesh)
-    return mesh
+  // ---- loose things ----
+  const physics = new CANNON.World({ gravity: new CANNON.Vec3(0, -20, 0), allowSleep: true })
+  const surface = new CANNON.Material('desk')
+  physics.addContactMaterial(new CANNON.ContactMaterial(surface, surface, { friction: 0.35, restitution: 0.32 }))
+  const fixed = (shape: CANNON.Shape, x: number, y: number, z: number) => physics.addBody(new CANNON.Body({ mass: 0, material: surface, shape, position: new CANNON.Vec3(x, y, z) }))
+  fixed(new CANNON.Box(new CANNON.Vec3(14, 1, 6)), 0, -1, 0)
+  for (const { left, right, top, solid } of PLATFORMS) {
+    const half = solid ? top / 2 : 0.065
+    fixed(new CANNON.Box(new CANNON.Vec3((right - left) / 2, half, 1)), (left + right) / 2, top - half, 0)
   }
-
-  // An island is a mossy slab over a rough, tapering underside.
-  function island(left: number, right: number, top: number, depth: number, drop: number, z = 0) {
-    const width = right - left, x = (left + right) / 2
-    add(new THREE.BoxGeometry(width, 0.12, depth), materials.moss, x, top - 0.06, z)
-    add(new THREE.BoxGeometry(width - 0.08, 0.26, depth - 0.08), materials.stone, x, top - 0.25, z)
-    const under = add(new THREE.ConeGeometry(0.72, 1, 7, 2), materials.rock, x, top - 0.38 - drop / 2, z)
-    under.rotation.x = Math.PI
-    under.scale.set(width * 0.68, drop, depth * 0.68)
-  }
-  function column(x: number, z: number, base: number, height: number, broken: boolean) {
-    add(new THREE.BoxGeometry(0.72, 0.18, 0.72), materials.pale, x, base + 0.09, z)
-    add(new THREE.CylinderGeometry(0.23, 0.27, height, 10), materials.pale, x, base + 0.18 + height / 2, z)
-    if (broken) add(new THREE.CylinderGeometry(0.05, 0.23, 0.25, 6), materials.pale, x, base + 0.3 + height, z).rotation.z = 0.35
-    else add(new THREE.BoxGeometry(0.7, 0.2, 0.7), materials.pale, x, base + 0.28 + height, z)
-  }
-  function lantern(x: number, z: number) {
-    add(new THREE.CylinderGeometry(0.035, 0.05, 1.7, 6), materials.gold, x, 0.85, z)
-    add(new THREE.OctahedronGeometry(0.15), materials.lamp, x, 1.85, z)
-    add(new THREE.ConeGeometry(0.19, 0.16, 6), materials.gold, x, 2.05, z)
-    const light = new THREE.PointLight(0xffb45c, 5, 5)
-    light.position.set(x, 1.8, z + 0.5)
-    world.add(light)
-  }
-  function crystals(x: number, y: number, z: number, size: number) {
-    for (const [dx, tilt, scale] of [[0, 0, 1], [-0.22, 0.4, 0.6], [0.24, -0.35, 0.7]]) {
-      const shard = add(new THREE.OctahedronGeometry(0.2), materials.crystal, x + dx * size, y + 0.34 * scale * size, z)
-      shard.scale.set(0.7 * scale * size, 2 * scale * size, 0.7 * scale * size)
-      shard.rotation.z = tilt
-    }
-  }
-  function pine(x: number, z: number, size: number) {
-    add(new THREE.CylinderGeometry(0.08 * size, 0.11 * size, 0.6 * size, 5), materials.trunk, x, 0.3 * size, z)
-    for (const tier of [0, 1, 2]) add(new THREE.ConeGeometry((0.75 - tier * 0.18) * size, 0.95 * size, 7), materials.pine, x, (0.95 + tier * 0.52) * size, z)
+  // Unseen edges keep everything within reach of his path.
+  for (const side of [-1, 1]) {
+    fixed(new CANNON.Box(new CANNON.Vec3(14, 6, 0.5)), 0, 6, side * (LANE + 0.5))
+    fixed(new CANNON.Box(new CANNON.Vec3(0.5, 6, 6)), side * (WORLD.right + 1.1), 6, 0)
   }
 
-  island(WORLD.left - 1, WORLD.right + 1, 0, 5, 5, -1.1)
-  for (let x = WORLD.left - 0.5, i = 0; x < WORLD.right + 0.8; x += 0.95, i++) {
-    add(new THREE.BoxGeometry(0.86, 0.05, 1.1 + scatter(i) * 0.3), i % 3 ? materials.stone : materials.pale, x, 0.001, 0.05 + scatter(i + 40) * 0.12).rotation.y = (scatter(i + 80) - 0.5) * 0.08
+  const loose: Loose[] = []
+  function drop(object: THREE.Object3D, shapes: [CANNON.Shape, CANNON.Vec3?][], mass: number, at: [number, number, number], turn: [number, number, number]) {
+    const body = new CANNON.Body({ mass, material: surface, position: new CANNON.Vec3(...at), linearDamping: 0.12, angularDamping: 0.25, sleepSpeedLimit: 0.12, sleepTimeLimit: 0.5 })
+    for (const [shape, offset] of shapes) body.addShape(shape, offset)
+    body.quaternion.setFromEuler(...turn)
+    physics.addBody(body)
+    object.traverse(node => { node.castShadow = true; node.receiveShadow = true })
+    world.add(object)
+    loose.push({ mesh: object, body, home: body.position.clone(), turn: body.quaternion.clone() })
   }
-  for (const { left, right, top } of PLATFORMS) island(left, right, top, 1.7, Math.min(0.7 + (right - left) * 0.28, top - 0.6))
 
-  for (const [x, height, broken] of [[-1.9, 2.5, 0], [1.9, 2.5, 0], [-11.4, 1.5, 1], [-6, 1.1, 1], [8.2, 2.1, 1], [12.2, 2.6, 0]]) column(x, -2.2, 0, height, !!broken)
-  add(new THREE.BoxGeometry(4.6, 0.3, 0.8), materials.pale, 0, 3.02, -2.2)
-  add(new THREE.OctahedronGeometry(0.24), materials.crystal, 0, 3.5, -2.2)
-  for (const x of [-2.75, 5.1, -8.4]) lantern(x, -1.5)
-  for (const [x, z, size] of [[-4.4, -2.7, 1.5], [-9.6, -2.8, 1.9], [3.6, -2.9, 1.7], [6.7, -2.6, 1.3], [10.3, -2.8, 1.8]]) pine(x, z, size)
-  crystals(10.4, 3.6, -0.55, 1.1)
-  crystals(-8.6, 2.7, -0.55, 1.1)
-  crystals(12.9, 0, -1.3, 0.8)
-  crystals(-12.8, 0, -1.2, 0.8)
+  const die = desk.getObjectByName('die'), d20 = desk.getObjectByName('d20'), pencil = desk.getObjectByName('pencil')
+  if (!die || !d20 || !pencil) throw new Error('Desk model is missing its loose props')
+  const cube = () => new CANNON.Box(new CANNON.Vec3(0.17, 0.17, 0.17))
+  drop(die, [[cube()]], 0.5, [1.1, 0.17, 0.12], [0, 0.4, 0])
+  drop(die.clone(), [[cube()]], 0.5, [3.2, 0.72, 0.1], [Math.PI / 2, 0.9, 0])
+  drop(die.clone(), [[cube()]], 0.5, [-3.9, 0.97, 0.25], [0, 0.2, Math.PI / 2])
+  // A sphere rolls like a twenty-sided die does and is far steadier than its exact hull.
+  drop(d20, [[new CANNON.Sphere(0.21)]], 0.6, [-1.15, 0.21, 0.15], [0.3, 0.2, 0])
+  drop(pencil, [[new CANNON.Cylinder(0.075, 0.075, 2.3, 6)]], 0.35, [0.1, 0.08, 1.0], [0, 0.16, -Math.PI / 2])
+  // The flasks stand on their own origin; the body's origin sits at their middle.
+  const standing = (flask: THREE.Object3D) => { const holder = new THREE.Group(); flask.position.set(0, -0.1, 0); flask.scale.setScalar(1.5); holder.add(flask); return holder }
+  const bottle = (): [CANNON.Shape, CANNON.Vec3][] => [[new CANNON.Cylinder(0.07, 0.105, 0.2, 10), new CANNON.Vec3(0, 0, 0)], [new CANNON.Cylinder(0.035, 0.045, 0.11, 8), new CANNON.Vec3(0, 0.155, 0)]]
+  drop(standing(flasks.green), bottle(), 0.3, [-1.75, 0.1, 0.2], [0, 0, 0])
+  drop(standing(flasks.red), bottle(), 0.3, [6.3, 1.61, 0.15], [0, 0, 0])
 
-  // Far scenery. Real depth gives the parallax as the camera follows him.
-  const ridge = (z: number, base: number, height: number, color: number, seed: number) => {
-    const shape = new THREE.Shape()
-    shape.moveTo(-60, -30)
-    for (let x = -60, i = 0; x <= 60; x += 3, i++) shape.lineTo(x, base + height * (0.35 + 0.65 * scatter(i + seed)) * (i % 2 ? 1 : 0.55))
-    shape.lineTo(60, -30)
-    add(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color, fog: false }), 0, 0, z)
-  }
-  ridge(-34, -2.5, 9, 0x39406a, 1)
-  ridge(-24, -4, 6.5, 0x28305a, 50)
-  ridge(-16, -4.5, 4.4, 0x1b2446, 90)
-  add(new THREE.CircleGeometry(2.6, 48), new THREE.MeshBasicMaterial({ color: 0xf6e7c4, fog: false }), 4, 11, -40)
-  add(new THREE.CircleGeometry(4.2, 48), new THREE.MeshBasicMaterial({ color: 0xf6e7c4, fog: false, transparent: true, opacity: 0.1 }), 4, 11, -39.9)
-  const stars = new Float32Array(420 * 3)
-  for (let i = 0; i < 420; i++) stars.set([(scatter(i) - 0.5) * 100, 1 + scatter(i + 500) * 26, -42], i * 3)
-  const starField = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(stars, 3))
-  world.add(new THREE.Points(starField, new THREE.PointsMaterial({ color: 0xfff4d6, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.75 })))
+  // He is not simulated: he follows his own movement rules and shoves whatever is in the way.
+  const pusher = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, material: surface })
+  for (const y of [0.2, 0.5, 0.8, 1.1, 1.4]) pusher.addShape(new CANNON.Sphere(0.19), new CANNON.Vec3(0, y, 0))
+  physics.addBody(pusher)
 
-  return () => {
-    world.traverse(node => {
-      if (!(node instanceof THREE.Mesh || node instanceof THREE.Points)) return
-      node.geometry.dispose()
-      for (const material of [node.material].flat()) material.dispose()
-    })
-    sky.dispose()
+  return {
+    /** One fixed step. `landing` is the speed he hit the ground with, or 0. */
+    step(gizmo: GizmoBody, landing: number) {
+      pusher.position.set(gizmo.x, gizmo.y + 0.02, 0)
+      pusher.velocity.set(gizmo.vx, gizmo.grounded ? 0 : gizmo.vy, 0)
+      for (const { body, home, turn } of loose) {
+        const dx = body.position.x - gizmo.x, dy = gizmo.y - body.position.y
+        const near = Math.abs(dx) < 1.3
+        if (near && Math.abs(gizmo.vx) + Math.abs(gizmo.vy) > 0.05) body.wakeUp()
+        // Boot exhaust sweeps things aside; a hard landing makes them hop.
+        if (near && gizmo.thrust > 0 && dy > -0.1 && dy < 2) {
+          const push = gizmo.thrust * body.mass * 26 * (1 - Math.abs(dx) / 1.3) * (1 - Math.max(0, dy) / 2)
+          body.applyForce(new CANNON.Vec3(Math.sign(dx || 1) * push, push * 0.25, (body.position.z || 0.1) * push * 0.5), new CANNON.Vec3(0, 0.05, 0))
+        }
+        if (near && landing > 4 && Math.abs(dy) < 0.4) body.applyImpulse(new CANNON.Vec3(Math.sign(dx) * 0.3 * body.mass, landing * 0.22 * body.mass, 0), new CANNON.Vec3(0.04, 0, 0.03))
+        if (body.position.y < -1 || Math.abs(body.position.x) > 12 || !Number.isFinite(body.position.x)) {
+          body.position.copy(home); body.quaternion.copy(turn); body.velocity.setZero(); body.angularVelocity.setZero()
+        }
+      }
+      physics.step(STEP)
+    },
+    sync() {
+      for (const { mesh: object, body } of loose) { object.position.copy(body.position); object.quaternion.copy(body.quaternion) }
+    },
+    dispose() {
+      world.removeFromParent()
+      for (const { mesh: object } of loose) object.traverse(node => {
+        if (!(node instanceof THREE.Mesh)) return
+        node.geometry.dispose()
+        for (const material of [node.material].flat()) material.dispose()
+      })
+      for (const item of owned) item.dispose()
+    },
   }
 }

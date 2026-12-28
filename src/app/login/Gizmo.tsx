@@ -19,7 +19,7 @@ function typingPoint(field: HTMLInputElement) {
 const WALK_KEYS: Record<string, number> = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }
 
 // Shared with the loading placeholder so the form does not jump when Gizmo mounts.
-export const gizmoStage = 'order-first h-72 w-full min-w-0 rounded-xl border border-amber-200/20 bg-[#141f3d] md:h-[30rem] md:flex-1'
+export const gizmoStage = 'order-first h-72 w-full min-w-0 rounded-xl border border-amber-200/20 bg-[#8d7a68] md:h-[30rem] md:flex-1'
 
 const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-slate-950/60 text-amber-100 hover:bg-slate-950/80 focus-visible:outline-2 focus-visible:outline-amber-300'
 
@@ -32,6 +32,8 @@ export default function Gizmo({ mood }: { mood: GizmoMood }) {
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  // On a phone the keyboard scrolls the page, so his face stays pinned above the field in use.
+  const [typing, setTyping] = useState(false)
 
   // The latest direction pressed wins while both are held.
   const walk = useCallback(() => { engine.current?.walk([...held.current.values()].at(-1) ?? 0) }, [])
@@ -60,7 +62,8 @@ export default function Gizmo({ mood }: { mood: GizmoMood }) {
     function follow() {
       const field = document.activeElement
       if (field instanceof HTMLInputElement) release()
-      engine.current?.setCovering(field instanceof HTMLInputElement && field.name === 'password')
+      setTyping(field instanceof HTMLInputElement)
+      engine.current?.attend(field instanceof HTMLInputElement ? field.name === 'password' ? 'password' : 'text' : null)
       if (field instanceof HTMLInputElement && field.name === 'email') engine.current?.lookAt(typingPoint(field))
       else engine.current?.lookAt(null)
     }
@@ -76,7 +79,7 @@ export default function Gizmo({ mood }: { mood: GizmoMood }) {
       if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) engine.current?.jump() }
       else if (event.code in WALK_KEYS) { event.preventDefault(); if (!event.repeat) hold(event.code, WALK_KEYS[event.code]) }
     }
-    const keyUp = (event: KeyboardEvent) => { if (held.current.has(event.code)) release(event.code) }
+    const keyUp = (event: KeyboardEvent) => { if (event.code === 'Space') engine.current?.letGoJump(); if (held.current.has(event.code)) release(event.code) }
     const letGo = () => release()
     // focusout fires before the next field is active, so read the focus on the following task.
     const settle = () => { setTimeout(follow) }
@@ -144,22 +147,22 @@ export default function Gizmo({ mood }: { mood: GizmoMood }) {
     onLostPointerCapture: () => release(key),
   })
 
-  return <dialog ref={stage} open role={expanded ? 'dialog' : 'region'} aria-modal={expanded || undefined} aria-label="Gizmo nas ruínas"
+  return <dialog ref={stage} open role={expanded ? 'dialog' : 'region'} aria-modal={expanded || undefined} aria-label="Gizmo na escrivaninha"
     onCancel={event => { event.preventDefault(); if (expanded) void toggle() }}
-    className={`overflow-hidden p-0 text-amber-50 ${expanded ? 'fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-[#141f3d]' : `relative m-0 max-w-none ${gizmoStage}`}`}>
-    <div ref={host} tabIndex={-1} role="img" aria-label="Gizmo, o autômato, entre ruínas flutuantes à noite" onClick={() => engine.current?.jump()}
+    className={`overflow-hidden p-0 text-amber-50 ${expanded ? 'fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-[#8d7a68]' : `m-0 max-w-none ${typing ? 'sticky top-2 z-40 md:relative md:top-0 md:z-auto' : 'relative'} ${gizmoStage}`}`}>
+    <div ref={host} tabIndex={-1} role="img" aria-label="Gizmo, o autômato, sobre uma escrivaninha junto à janela com neve" onClick={() => engine.current?.jump()}
       className={`absolute inset-0 select-none outline-none transition-opacity duration-500 motion-reduce:transition-none ${expanded ? 'touch-none' : 'touch-manipulation'} ${ready ? 'opacity-100' : 'opacity-0'}`} />
     {ready && <>
       <button type="button" onClick={() => void toggle()} aria-label={expanded ? 'Sair da tela cheia' : 'Jogar em tela cheia'} className={`${controlClass} absolute right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))]`}>
         {expanded ? <Minimize size={20} aria-hidden="true" /> : <Maximize size={20} aria-hidden="true" />}
       </button>
-      <p className="pointer-events-none absolute inset-x-3 bottom-3 text-center text-xs text-amber-50/85 [text-shadow:0_1px_3px_#0a1628] pointer-coarse:hidden">← → andar · Espaço pular · Espaço no ar: botas-foguete</p>
-      <div className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] hidden touch-none select-none justify-between pointer-coarse:flex">
+      {!typing && <p className="pointer-events-none absolute inset-x-3 bottom-3 text-center text-xs text-amber-50/85 [text-shadow:0_1px_4px_#1c0f0a,0_0_2px_#1c0f0a] pointer-coarse:hidden">← → andar · Espaço pular · Espaço no ar: botas-foguete</p>}
+      <div className={`pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] hidden touch-none select-none justify-between ${typing ? '' : 'pointer-coarse:flex'}`}>
         <div className="pointer-events-auto flex gap-2">
           <button type="button" tabIndex={-1} aria-label="Andar para a esquerda" className={controlClass} {...steer('touch-left', -1)}><ArrowLeft size={22} aria-hidden="true" /></button>
           <button type="button" tabIndex={-1} aria-label="Andar para a direita" className={controlClass} {...steer('touch-right', 1)}><ArrowRight size={22} aria-hidden="true" /></button>
         </div>
-        <button type="button" tabIndex={-1} aria-label="Pular; no ar, ligar as botas-foguete" className={`${controlClass} pointer-events-auto`} onPointerDown={() => engine.current?.jump()}><ArrowUp size={22} aria-hidden="true" /></button>
+        <button type="button" tabIndex={-1} aria-label="Pular; no ar, ligar as botas-foguete" className={`${controlClass} pointer-events-auto`} onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); engine.current?.jump() }} onLostPointerCapture={() => engine.current?.letGoJump()}><ArrowUp size={22} aria-hidden="true" /></button>
       </div>
     </>}
   </dialog>

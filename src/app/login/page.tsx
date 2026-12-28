@@ -244,7 +244,7 @@ export default function LoginPage() {
     <div className={`mx-auto ${signingIn ? 'max-w-lg md:max-w-5xl' : 'max-w-3xl'}`}>
       <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded text-sm text-amber-200 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300"><ArrowLeft size={16} aria-hidden="true" />Voltar à wiki</Link>
       <div className="mt-4 flex flex-col gap-6 md:flex-row md:items-center md:justify-center">
-      <section className={`w-full min-w-0 rounded-xl border border-amber-200/20 bg-slate-900/80 p-5 sm:p-8 ${signingIn ? 'md:w-[27rem] md:shrink-0' : ''}`}>
+      <section className={`w-full min-w-0 rounded-xl border border-amber-200/20 bg-slate-900/80 p-5 sm:p-8 ${signingIn ? 'md:w-[27rem] md:shrink-0 max-md:[&_input]:scroll-mt-84' : ''}`}>
         <h1 className="font-cinzel text-3xl text-[#c6a862]">{user ? 'Meu perfil' : mode === 'signup' ? 'Criar conta' : 'Entrar na wiki'}</h1>
         <p className="mt-3 text-sm text-slate-300">{user ? 'Escolha como você aparece nas crônicas de Átrias.' : 'Faça parte das crônicas de Átrias. A leitura continua aberta a todos.'}</p>
         {loading ? <p role="status" className="mt-6">Carregando conta…</p> : <>
