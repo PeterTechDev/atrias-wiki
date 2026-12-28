@@ -80,7 +80,7 @@ export default async function Home() {
           <Link href="/dice" className={styles.secondary}><Icon icon="game-icons:rolling-dices" aria-hidden="true" />Mesa de Dados</Link>
         </div>
       </div>
-      <a href="#arquivos" className={styles.scrollHint} aria-label="Ver categorias dos arquivos"><Icon icon="mdi:arrow-down" aria-hidden="true" /></a>
+      <Link href="#arquivos" className={styles.scrollHint} aria-label="Ver categorias dos arquivos"><Icon icon="mdi:arrow-down" aria-hidden="true" /></Link>
     </section>
 
     <div id="arquivos" className={`${styles.container} ${styles.directory}`}>
