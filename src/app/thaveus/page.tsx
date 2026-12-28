@@ -13,7 +13,7 @@ import { WikiText } from '@/components/WikiText'
 import { suggestSubject } from '@/lib/thaveusIntent'
 import { Desk, guides, Lookup, type Subject } from './Desk'
 import { greetings } from '@/lib/thaveusGreetings'
-import { labels, type Change } from '@/lib/thaveus'
+import { labels, pageUrl, type Entry, type Change } from '@/lib/thaveus'
 import Link from 'next/link'
 import { Portrait, useSpeech, greeting } from './Portrait'
 import { engineNames, type Narrator, type Engine } from '@/lib/thaveus'
@@ -89,6 +89,8 @@ function Workshop({ userId }: { userId: string }) {
   const lookup = section && section !== 'session' && !target
   const ledger = useLedger(userId)
   const voiceKey = 'thaveus.voice.' + userId
+  const [source, setSource] = useState<Entry>()
+  const messageBox = useRef<HTMLTextAreaElement>(null)
   const [catalog, setCatalog] = useState<Catalog>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
@@ -159,6 +161,8 @@ function Workshop({ userId }: { userId: string }) {
       .then((c) => {
         if (active) {
           setIntro(Math.floor(Math.random() * greetings.length))
+          const path = new URLSearchParams(location.search).get('pagina')
+          setSource(c.entries.find((entry) => pageUrl(entry.type, entry.slug) === path))
           setCatalog(c)
           let saved = null
           try {
@@ -595,6 +599,11 @@ function Workshop({ userId }: { userId: string }) {
       </button>
     )
   }
+  function appendTo({ type, name, id, revision }: Entry) {
+    setName(name)
+    open(type, { type, name, id, revision, note: '', action: 'append' })
+  }
+
   function open(s?: Subject, entry?: Change) {
     speech.stop()
     if (followup.trim()) setOriginal([original, followup].join('\n\n'))
@@ -708,6 +717,29 @@ function Workshop({ userId }: { userId: string }) {
             {settings}
           </div>
           {memory}
+          {source && !original && !last && !voice && !busy && (
+            <div className={styles.suggestion}>
+              <p>Quer falar sobre <strong>{source.name}</strong>?</p>
+              <div className={styles.row}>
+                {engine !== 'local' && (
+                  <button
+                    className={styles.primary}
+                    onClick={() => {
+                      setOriginal('O que sabemos sobre ' + source.name + '?')
+                      messageBox.current?.focus()
+                    }}
+                  >
+                    Preparar pergunta
+                  </button>
+                )}
+                <button onClick={() => appendTo(source)}>Acrescentar à página</button>
+                <button onClick={() => {
+                  setSource(undefined)
+                  messageBox.current?.focus()
+                }}>Outro assunto</button>
+              </div>
+            </div>
+          )}
           {c.canReadArchive && <ThaveusArchive />}
           {last && (
             <div className={styles.dialog} aria-live="polite">
@@ -741,6 +773,7 @@ function Workshop({ userId }: { userId: string }) {
             <label>
               {last ? 'Continuar a conversa' : 'Conte do seu jeito'}
               <textarea
+                ref={messageBox}
                 rows={3}
                 placeholder="O Idris emprestou a bússola ao Gizmo…"
                 value={message}
@@ -769,18 +802,7 @@ function Workshop({ userId }: { userId: string }) {
                   {suggestion.entry ? (
                     <button
                       className={styles.primary}
-                      onClick={() => {
-                        const e = suggestion.entry!
-                        setName(e.name)
-                        open(e.type, {
-                          type: e.type,
-                          name: e.name,
-                          id: e.id,
-                          revision: e.revision,
-                          note: '',
-                          action: 'append',
-                        })
-                      }}
+                      onClick={() => appendTo(suggestion.entry!)}
                     >
                       Acrescentar a {suggestion.entry.name}
                     </button>

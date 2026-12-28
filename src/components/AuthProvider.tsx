@@ -30,6 +30,9 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const pathname = usePathname()
+  const thaveusHref = /^\/(characters|places|items|factions|lore|monsters|deities|others)\/[^/]+$/.test(pathname)
+    ? '/thaveus?pagina=' + encodeURIComponent(pathname)
+    : '/thaveus'
   const [menuPath, setMenuPath] = useState<string | null>(null)
   if (menuPath !== null && menuPath !== pathname) setMenuPath(null)
   const menuOpen = menuPath === pathname
@@ -100,7 +103,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       </Link>
       <GlobalSearch key={user?.id ?? 'visitor'} />
       {loading ? <span role="status">Carregando conta…</span> : user ? <>
-        <Link href="/thaveus" aria-label="Falar com Thaveus" title="Falar com Thaveus" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded text-amber-200 hover:bg-amber-100/10 focus-visible:outline-2 focus-visible:outline-amber-400">
+        <Link href={thaveusHref} aria-label="Falar com Thaveus" title="Falar com Thaveus" className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded text-amber-200 hover:bg-amber-100/10 focus-visible:outline-2 focus-visible:outline-amber-400">
           <Feather aria-hidden="true" size={19} /><span className="hidden lg:inline">Falar com Thaveus</span>
         </Link>
         <div ref={menuRef} className="relative">
@@ -109,7 +112,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
           <span className="sr-only md:not-sr-only md:max-w-20 sm:truncate lg:max-w-40">{user.user_metadata.display_name || 'Meu perfil'}</span>
           <ChevronDown aria-hidden="true" size={14} className="shrink-0 text-amber-100/70 group-aria-expanded:rotate-180" />
         </button>
-        {menuOpen && <div id="account-menu" className="absolute right-0 top-full z-50 mt-2 w-44 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 rounded border border-amber-200/30 bg-[#0a1628] p-1 shadow-xl"><Link href="/login" onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Meu perfil</Link><Link href="/wiki/favorites" onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Favoritos</Link><Link href="/thaveus" onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Thaveus</Link><Link href="/wiki/archived" onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Páginas arquivadas</Link><button onClick={logout} disabled={busy} className="block w-full rounded px-3 py-2 text-left hover:bg-amber-100/10 disabled:opacity-50">{busy ? 'Saindo…' : 'Sair'}</button></div>}
+        {menuOpen && <div id="account-menu" className="absolute right-0 top-full z-50 mt-2 w-44 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 rounded border border-amber-200/30 bg-[#0a1628] p-1 shadow-xl"><Link href="/login" onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Meu perfil</Link><Link href="/wiki/favorites" onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Favoritos</Link><Link href={thaveusHref} onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Thaveus</Link><Link href="/wiki/archived" onClick={() => setMenuPath(null)} className="block rounded px-3 py-2 hover:bg-amber-100/10">Páginas arquivadas</Link><button onClick={logout} disabled={busy} className="block w-full rounded px-3 py-2 text-left hover:bg-amber-100/10 disabled:opacity-50">{busy ? 'Saindo…' : 'Sair'}</button></div>}
         </div>
       </> : <Link href="/login" className="inline-flex min-h-11 shrink-0 items-center rounded border border-amber-200/40 px-3 py-2 hover:bg-amber-100/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">Entrar</Link>}
     </nav>
