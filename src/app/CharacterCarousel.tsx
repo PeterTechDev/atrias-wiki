@@ -1,15 +1,68 @@
 'use client'
 
+import AutoScroll from 'embla-carousel-auto-scroll'
 import useEmblaCarousel from 'embla-carousel-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import styles from './home.module.css'
 
 export default function CharacterCarousel({ children }: { children: ReactNode }) {
+  const [paused, setPaused] = useState(false)
+  const [autoScroll] = useState(() => AutoScroll({
+    speed: 0.3, startDelay: 1200, playOnInit: false,
+  }))
   const [viewport, api] = useEmblaCarousel({
     loop: true, align: 'start', duration: 28,
     breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
-  })
+  }, [autoScroll])
   const [available, setAvailable] = useState([false, false])
+  useEffect(() => {
+    if (!api) return
+    const root = api.rootNode().parentElement!
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let visible = false
+    let dragging = false
+    let hovering = matchMedia('(hover: hover)').matches && root.matches(':hover')
+
+    function sync() {
+      if (!visible || paused || motion.matches || dragging || hovering ||
+          root.querySelector(':focus-visible') || document.hidden || !api?.internalEngine().options.loop) {
+        autoScroll.stop()
+      } else {
+        autoScroll.play()
+      }
+    }
+    function hover(event: PointerEvent) {
+      if (event.pointerType !== 'mouse') return
+      hovering = event.type === 'pointerenter'
+      sync()
+    }
+    function down() { dragging = true; sync() }
+    function up() { dragging = false; sync() }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    observer.observe(api.rootNode())
+    api.on('pointerDown', down).on('pointerUp', up).on('reInit', sync)
+    root.addEventListener('pointerenter', hover)
+    root.addEventListener('pointerleave', hover)
+    root.addEventListener('focusin', sync)
+    root.addEventListener('focusout', sync)
+    motion.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      observer.disconnect()
+      api.off('pointerDown', down).off('pointerUp', up).off('reInit', sync)
+      root.removeEventListener('pointerenter', hover)
+      root.removeEventListener('pointerleave', hover)
+      root.removeEventListener('focusin', sync)
+      root.removeEventListener('focusout', sync)
+      motion.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+      autoScroll.stop()
+    }
+  }, [api, autoScroll, paused])
+
   useEffect(() => {
     if (!api) return
     const sync = () => setAvailable([api.canScrollPrev(), api.canScrollNext()])
@@ -50,13 +103,15 @@ export default function CharacterCarousel({ children }: { children: ReactNode })
     }
   }, [api])
 
-  return <>
+  return <div>
     <div ref={viewport} className={styles.carouselViewport}>
       <div className={styles.characters}>{children}</div>
     </div>
     {available.some(Boolean) && <div className={styles.controls}>
+      <button className={styles.autoToggle} aria-label={paused ? 'Retomar rolagem automática' : 'Pausar rolagem automática'}
+        onClick={() => setPaused(value => !value)}>{paused ? '▶' : 'Ⅱ'}</button>
       <button disabled={!available[0]} aria-label="Personagem anterior" onClick={() => api?.scrollPrev()}>←</button>
       <button disabled={!available[1]} aria-label="Próximo personagem" onClick={() => api?.scrollNext()}>→</button>
     </div>}
-  </>
+  </div>
 }
