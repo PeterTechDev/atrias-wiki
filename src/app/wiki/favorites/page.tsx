@@ -24,7 +24,7 @@ export default function FavoritesPage() {
 }
 
 const action = 'min-h-11 rounded px-3 text-sm text-amber-300 underline underline-offset-4 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-amber-400 disabled:opacity-50'
-const field = 'mt-1 block min-h-11 w-full rounded-md border border-zinc-400 bg-zinc-800 px-2 text-base text-zinc-100 placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400'
+const field = 'mt-1 block min-h-11 w-full rounded-md border border-zinc-400 bg-zinc-800 px-2 text-base text-zinc-100 wiki-dark-search focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400'
 
 function Favorites({ userId }: { userId: string }) {
   const [items, setItems] = useState<Favorite[]>([])

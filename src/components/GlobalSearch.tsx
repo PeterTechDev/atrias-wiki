@@ -99,7 +99,7 @@ function SearchContents({ recent, onSelect, onClose }: { recent: string[]; onSel
           if (event.key === 'Enter') first?.click()
           else first?.focus()
         }
-      }} placeholder="O que você procura em Átrias?" className="min-h-11 min-w-0 flex-1 rounded bg-transparent text-base text-amber-50 caret-amber-300 placeholder:text-amber-100/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400" />
+      }} placeholder="O que você procura em Átrias?" className="min-h-11 min-w-0 flex-1 rounded bg-transparent text-base text-amber-50 caret-amber-300 wiki-dark-search focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400" />
       <button type="button" aria-label="Fechar busca" onClick={onClose} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-amber-100/70 hover:bg-white/10 hover:text-amber-50 focus-visible:outline-2 focus-visible:outline-amber-400"><X aria-hidden="true" size={20} /></button>
     </div>
     <div className="overflow-y-auto overscroll-contain px-4 py-5 sm:px-6" style={{ scrollbarColor: '#a8935a #0a1628', scrollbarWidth: 'thin' }}>

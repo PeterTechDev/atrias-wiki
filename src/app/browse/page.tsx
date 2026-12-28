@@ -37,7 +37,7 @@ export default async function BrowsePage() {
       <div className="w-full max-w-6xl mx-auto px-6 pt-6 pb-12 sm:pb-16">
         {/* Breadcrumb */}
         <nav aria-label="Navegação estrutural" className="mb-6 flex items-center gap-2 text-sm text-slate-600">
-          <Link href="/" className="hover:text-amber-700">Home</Link>
+          <Link href="/" className="hover:text-amber-900">Home</Link>
           <span>›</span>
           <span aria-current="page" className="text-slate-800">Arquivos</span>
         </nav>

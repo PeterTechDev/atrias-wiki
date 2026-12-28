@@ -332,9 +332,9 @@ export default function NewSessionPage() {
       <main className="min-h-screen bg-[#e8dcc8] text-slate-800">
         <div className="max-w-4xl mx-auto px-6 py-4">
           <nav className="flex items-center gap-2 text-sm text-slate-600">
-            <Link href="/" className="hover:text-amber-700">Home</Link>
+            <Link href="/" className="hover:text-amber-900">Home</Link>
             <span>›</span>
-            <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
+            <Link href="/sessions" className="hover:text-amber-900">Sessões</Link>
             <span>›</span>
             <span className="text-slate-800">Nova Sessão</span>
           </nav>
@@ -353,9 +353,9 @@ export default function NewSessionPage() {
       {/* Breadcrumb */}
       <div className="max-w-4xl mx-auto px-6 py-4">
         <nav className="flex items-center gap-2 text-sm text-slate-600">
-          <Link href="/" className="hover:text-amber-700">Home</Link>
+          <Link href="/" className="hover:text-amber-900">Home</Link>
           <span>›</span>
-          <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
+          <Link href="/sessions" className="hover:text-amber-900">Sessões</Link>
           <span>›</span>
           <span className="text-slate-800">Nova Sessão</span>
         </nav>

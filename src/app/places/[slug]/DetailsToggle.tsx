@@ -18,7 +18,7 @@ export default function DetailsToggle({ population, government, dangerLevel, cli
       {/* Quick Stats Toggle */}
       <button
         onClick={() => setShowDetails(!showDetails)}
-        className="flex items-center gap-2 text-amber-700 hover:text-amber-600 text-sm font-medium transition-colors"
+        className="flex items-center gap-2 text-amber-800 hover:text-amber-950 text-sm font-medium transition-colors"
       >
         <Icon icon="game-icons:info" className="w-4 h-4" />
         {showDetails ? 'Ocultar detalhes' : 'Ver detalhes rápidos'}

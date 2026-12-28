@@ -245,26 +245,19 @@ body {
 
 /* Comet animations now handled by CinematicComet component */
 
-/* Allow component hints to override the default on dark surfaces. */
-@layer base {
-::placeholder {
+/* Search controls sit on navy, while the article editors use parchment. */
+:where(input, textarea)::placeholder {
   color: #605647;
   opacity: 1;
 }
-
-}
-
-/* Dark search surfaces need lighter hints than the parchment editors. */
 .wiki-dark-search::placeholder { color: #bcc9db; }
 
-/* Date input placeholder (browser-native) */
 input[type="date"]::-webkit-datetime-edit-text,
 input[type="date"]::-webkit-datetime-edit-month-field,
 input[type="date"]::-webkit-datetime-edit-day-field,
 input[type="date"]::-webkit-datetime-edit-year-field {
   color: inherit;
 }
-
 @keyframes quillWrite {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
