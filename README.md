@@ -2,6 +2,12 @@
 
 A Wikipedia-style wiki for the Átrias RPG universe, built as a surprise gift for the DM who created this world.
 
+## Revisão semanal do Drive de Átrias
+
+**Toda segunda-feira às 9h, no horário local**, o Codex verifica o Drive e usa o Jev para revisar apenas o conteúdo novo ou alterado. As propostas para a Wiki e o mapa ficam preparadas localmente para o próximo deploy. A publicação é uma etapa separada.
+
+Consulte o [guia local de revisão](scripts/acervo/DRIVE.md) para conferir a última execução e a fila do próximo deploy.
+
 ## Lint local
 
 Use `npm run lint:local` para repetir o lint durante a edição. O ESLint compara o
