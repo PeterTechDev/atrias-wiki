@@ -14,6 +14,7 @@ import { CharacterCardEditor } from '@/components/CharacterCardEditor'
 import { getCharacterCard, validateCharacterCard, type CharacterCard } from '@/lib/characterCard'
 import { WikiSectionsEditor } from '@/components/WikiSectionsEditor'
 import { getWikiSections, validateWikiSections } from '@/lib/wikiSections'
+import { WikiTitleEditor } from '@/components/WikiTitleEditor'
 import { WikiTextEditor } from '@/components/WikiTextEditor'
 import { WikiCreationSuccess } from '@/components/WikiCreationSuccess'
 import { useUnsavedChanges } from '@/components/useUnsavedChanges'
@@ -447,6 +448,27 @@ export type AdminEntityFormValues = {
   data?: Record<string, unknown>
 }
 
+const articleLabels = {
+  character: 'Personagem', place: 'Lugar', faction: 'Facção', item: 'Item',
+  lore: 'Conhecimento', monster: 'Criatura', deity: 'Divindade', other: 'Outro registro', session: 'Sessão',
+}
+
+const detailLabels = {
+  character: 'Ficha do personagem e ilustrações', place: 'Ficha do lugar, pessoas e mapas',
+  faction: 'Ficha da facção', item: 'Ficha do item', lore: 'Detalhes do conhecimento',
+  monster: 'Ficha da criatura', deity: 'Ficha da divindade', session: 'Detalhes da sessão',
+}
+
+const sheetHints = {
+  character: 'Raça, classe, combate e cartão 3D',
+  place: 'Região, habitantes e localização',
+  faction: 'Sede, liderança e objetivos',
+  item: 'Raridade, sintonização e efeitos',
+  lore: 'Época, dogmas e provérbios',
+  monster: 'Tamanho, ambientes e habilidades',
+  deity: 'Alinhamento, domínios e símbolo',
+}
+
 export function AdminEntityForm({
   mode,
   collection,
@@ -481,6 +503,9 @@ export function AdminEntityForm({
   const [slugEdited, setSlugEdited] = useState(false)
   const [created, setCreated] = useState(false)
   const memberCreate = audience === 'member' && mode === 'create'
+  const mediaRef = useRef<HTMLDetailsElement>(null)
+  const article = audience === 'member' && mode === 'edit'
+  const [saved, setSaved] = useState(false)
 
   useEffect(() => {
     if (error && !isSaving) errorRef.current?.focus()
@@ -488,9 +513,9 @@ export function AdminEntityForm({
 
   const [isMagicPenLoading, setIsMagicPenLoading] = useState(false)
   const [original] = useState(() => JSON.stringify({ values, dataFields, media, sections }))
-  const { allowLeave, markSaved } = useUnsavedChanges(
-    original !== JSON.stringify({ values, dataFields, media, sections }) || isUploading || isMagicPenLoading
-  )
+  const dirty = original !== JSON.stringify({ values, dataFields, media, sections })
+  const { allowLeave, markSaved } = useUnsavedChanges(dirty || isUploading || isMagicPenLoading)
+
   const [magicPenError, setMagicPenError] = useState<string | null>(null)
   const [magicPenSuccessStage, setMagicPenSuccessStage] = useState<'hidden' | 'shown' | 'fading'>('hidden')
 
@@ -562,7 +587,7 @@ export function AdminEntityForm({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (isUploading || isSaving || created) return
+    if (isUploading || isSaving || created || saved || (article && !dirty)) return
     setError(null)
     if (values.type === 'place') {
       try { validatePlaceData({ ...assembleData('place', dataFields), sections }) }
@@ -571,7 +596,10 @@ export function AdminEntityForm({
 
     try {
       validateWikiSections(sections)
-      validateCharacterMedia(media)
+      try { validateCharacterMedia(media) } catch (error) {
+        if (mediaRef.current) mediaRef.current.open = true
+        throw error
+      }
       if (values.type === 'character') {
         const character = dataFields as CharacterFields
         validateCharacterCard(character.card3d)
@@ -589,6 +617,7 @@ export function AdminEntityForm({
         if(values.type==='character')await checkNewArt((dataFields as CharacterFields).illustrations,getCharacterMedia({media:initial.data?.illustrations}))
         if(values.type==='place')await checkNewArt((dataFields as PlaceFields).maps??[],getCharacterMedia({media:initial.data?.maps,image:initial.data?.map}))
       } catch(error) {
+        if (mediaRef.current) mediaRef.current.open = true
         if(detailsRef.current)detailsRef.current.open=true
         setError(error instanceof Error?error.message:'Verifique as dimensões da imagem.')
         return
@@ -635,7 +664,7 @@ export function AdminEntityForm({
           if (addressRef.current) addressRef.current.open = true
           setError('Já existe uma página com esse endereço. Escolha outro no campo “Endereço da página”.')
         } else {
-          setError(res.status === 401 ? 'Sua sessão expirou. Entre novamente e tente salvar.' : res.status >= 500 ? 'Não foi possível salvar. Seu texto foi mantido; tente novamente.' : out?.error ?? 'Não foi possível salvar. Revise os campos e tente novamente.')
+          setError(res.status === 401 ? 'Sua sessão expirou. Entre novamente e tente salvar.' : res.status >= 500 ? 'Não foi possível salvar. Seu texto foi mantido. Tente novamente.' : out?.error ?? 'Não foi possível salvar. Revise os campos e tente novamente.')
         }
         setIsSaving(false)
         return
@@ -647,6 +676,7 @@ export function AdminEntityForm({
         return
       }
       if (audience === 'member') {
+        setSaved(true)
         router.push(`/${entityTypeToCollection[values.type]}/${values.slug.trim()}`)
       } else {
         const success = mode === 'create' ? 'created' : 'updated'
@@ -654,7 +684,7 @@ export function AdminEntityForm({
       }
       router.refresh()
     } catch {
-      setError('Não foi possível salvar. Sua edição foi mantida; tente novamente.')
+      setError('Não foi possível salvar. Sua edição foi mantida. Tente novamente.')
     } finally {
       setIsSaving(false)
     }
@@ -684,9 +714,12 @@ export function AdminEntityForm({
       for (let parent = field.parentElement; parent; parent = parent.parentElement) {
         if (parent instanceof HTMLDetailsElement) parent.open = true
       }
-    }} className="space-y-5">
-      <fieldset disabled={isSaving || isUploading || (audience === 'member' && authLoading)} className="space-y-5">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    }} className={article ? "wiki-manuscript" : "space-y-5"}>
+      <fieldset disabled={saved || isSaving || isUploading || (audience === 'member' && authLoading)} className="space-y-5">
+      {article ? <h1 className="flex items-center gap-2 text-sm font-semibold tracking-widest text-amber-900 uppercase">
+        <Icon icon="game-icons:quill-ink" width={21} />
+        Em edição · {articleLabels[values.type]}
+      </h1> : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="block">
           <span className="text-sm font-semibold text-slate-700">Categoria</span>
           {mode === 'create' && audience === 'member' ? <select value={values.type} onChange={(e) => changeType(e.target.value as EntityType)} className="mt-1 min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
@@ -706,12 +739,13 @@ export function AdminEntityForm({
             <option value="published">Publicado</option>
           </select>
         </label> : null}
-      </div>
+      </div>}
 
-      <div className={memberCreate ? "space-y-3" : "grid grid-cols-1 md:grid-cols-2 gap-4"}>
+      <div className={article || memberCreate ? "space-y-3" : "grid grid-cols-1 md:grid-cols-2 gap-4"}>
         <label className="block">
-          <span className="text-sm font-semibold text-slate-700">Nome <span className="font-normal">(obrigatório)</span></span>
-          <input
+          <span className={article ? "sr-only" : "text-sm font-semibold text-slate-700"}>Nome <span className="font-normal">(obrigatório)</span></span>
+          {article ? <WikiTitleEditor value={values.name} textId="entity-description" onChange={name => update('name', name)} /> : <input
+            placeholder="Nome da página"
             maxLength={200}
             pattern={'.*\\S.*'}
             title="Digite um nome, além de espaços."
@@ -723,10 +757,10 @@ export function AdminEntityForm({
             }}
             className="mt-1 min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
             required
-          />
+          />}
         </label>
 
-        <details ref={addressRef} open={memberCreate ? undefined : true} className="min-w-0 text-sm">
+        {!article && <details ref={addressRef} open={memberCreate ? undefined : true} className="min-w-0 text-sm">
           <summary className="min-h-11 cursor-pointer py-3 text-slate-700 underline decoration-slate-400 underline-offset-4 focus-visible:outline-2">Endereço da página <span className="font-normal">{memberCreate ? slugEdited ? '· personalizado' : '· gerado pelo nome' : ''}</span></summary>
           <p className="mb-2 break-all text-slate-600">/{entityTypeToCollection[values.type]}/{values.slug || "nome-da-pagina"}</p>
           <label className="block">
@@ -745,12 +779,12 @@ export function AdminEntityForm({
           />
         </label>
         <p id="entity-address-help" className="mt-2 text-slate-600">Use letras minúsculas sem acentos, números e hífens entre palavras.</p>
-        </details>
+        </details>}
       </div>
 
       <div className="block">
         <div className="flex items-center justify-between">
-          <label htmlFor="entity-description" className="text-sm font-semibold text-slate-700">Introdução <span className="font-normal">(opcional)</span></label>
+          <label htmlFor="entity-description" className={article ? "sr-only" : "text-sm font-semibold text-slate-700"}>Introdução <span className="font-normal">(opcional)</span></label>
           {audience === 'admin' ? <button
             type="button"
             onClick={onMagicPen}
@@ -771,9 +805,10 @@ export function AdminEntityForm({
             )}
           </button> : null}
         </div>
-        <p id="entity-description-help" className="mt-1 text-sm text-slate-600">Quem ou o que é? Conte o que o grupo já sabe.</p>
+        <p hidden={article} id="entity-description-help" className="mt-1 text-sm text-slate-600">Quem ou o que é? Conte o que o grupo já sabe.</p>
         <WikiTextEditor
-          aria-describedby="entity-description-help"
+          placeholder={article ? 'Escreva a introdução…' : undefined}
+          aria-describedby={article ? undefined : 'entity-description-help'}
           maxLength={100000}
           id="entity-description"
           value={values.description}
@@ -797,18 +832,26 @@ export function AdminEntityForm({
         ) : null}
       </div>
 
-      <WikiSectionsEditor value={sections} onChange={setSections} />
+      <WikiSectionsEditor article={article} value={sections} onChange={setSections} />
 
       {/* Typed data fields */}
       {isDM && <label className="flex cursor-pointer items-center gap-3 border-t border-stone-400/50 pt-4 text-slate-800">
         <input type="checkbox" checked={values.isSpoiler === true} onChange={event => update('isSpoiler', event.target.checked)} className="h-5 w-5" />
         <span><span className="block font-semibold">Restringir a mestres (spoiler)</span><span className="text-sm text-slate-600" role="status">{values.isSpoiler ? "Somente mestres podem acessar esta página." : "Visível para todos, incluindo visitantes sem conta."}</span></span>
       </label>}
-      <div className="border-t border-stone-400/50 py-5"><CharacterMediaEditor media={media} onChange={setMedia} onBusyChange={setIsUploading} /></div>
+      {article ? <details ref={mediaRef} className="border-t border-stone-400/50 py-2">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">Imagens e vídeos ({media.length})</summary>
+        <CharacterMediaEditor media={media} onChange={setMedia} onBusyChange={setIsUploading} />
+      </details> : <div className="border-t border-stone-400/50 py-5">
+        <CharacterMediaEditor media={media} onChange={setMedia} onBusyChange={setIsUploading} />
+      </div>}
 
-      {values.type !== 'other' && <details ref={detailsRef} open={memberCreate ? undefined : true} className="border-t border-stone-400/50 pt-2">
-        <summary className="min-h-11 cursor-pointer py-3 font-semibold text-slate-800 focus-visible:outline-2">Adicionar detalhes <span className="font-normal text-slate-600">(opcional)</span></summary>
-        <p className="mb-5 text-sm text-slate-600">Preencha somente o que você sabe. Os detalhes podem ficar para depois.</p>
+      {values.type !== 'other' && <details ref={detailsRef} open={article || memberCreate ? undefined : true} className="border-t border-stone-400/50 pt-2">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold text-slate-800 focus-visible:outline-2">
+          {article ? detailLabels[values.type] : 'Adicionar detalhes (opcional)'}
+          {article && values.type !== 'session' && <span className="sheet-hint">{sheetHints[values.type]}</span>}
+        </summary>
+        {!article && <p className="mb-5 text-sm text-slate-600">Preencha somente o que você sabe. Os detalhes podem ficar para depois.</p>}
       {values.type === 'character' ? (
         <div className="space-y-5 py-4">
           <CharacterMediaEditor title="Ilustrações após a história" media={(dataFields as CharacterFields).illustrations}
@@ -980,7 +1023,7 @@ export function AdminEntityForm({
       ) : null}
 
       {values.type === 'deity' && <div className="space-y-5 py-4">
-        <h2 className="text-sm font-semibold text-slate-800">Detalhes da divindade</h2>
+        {!article && <h2 className="text-sm font-semibold text-slate-800">Detalhes da divindade</h2>}
         <div className="grid gap-4 sm:grid-cols-2">
           {([['alignment', 'Alinhamento'], ['domains', 'Domínios (separados por vírgulas)'], ['symbol', 'Símbolo']] as const).map(([key, label]) => <label key={key} className="block text-sm font-semibold text-slate-700">{label}<input value={(dataFields as DeityFields)[key]} onChange={event => updateDataField(key, event.target.value)} className="mt-1 min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-amber-800" /></label>)}
         </div>
@@ -988,7 +1031,7 @@ export function AdminEntityForm({
 
       {values.type === 'faction' ? (
         <div className="space-y-5 py-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes da facção</h2>
+          {!article && <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes da facção</h2>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Alinhamento</span>
@@ -1049,7 +1092,7 @@ export function AdminEntityForm({
 
       {values.type === 'item' ? (
         <div className="space-y-5 py-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes do item</h2>
+          {!article && <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes do item</h2>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Raridade</span>
@@ -1101,7 +1144,7 @@ export function AdminEntityForm({
 
       {values.type === 'lore' ? (
         <div className="space-y-5 py-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes do conhecimento</h2>
+          {!article && <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes do conhecimento</h2>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-sm font-semibold text-slate-700">Categoria</span>
@@ -1153,7 +1196,7 @@ export function AdminEntityForm({
 
       {values.type === 'monster' ? (
         <div className="space-y-5 py-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes da criatura</h2>
+          {!article && <h2 className="mb-3 text-sm font-semibold text-slate-800">Detalhes da criatura</h2>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {(
               [
@@ -1195,17 +1238,22 @@ export function AdminEntityForm({
       ) : null}
 
       </details>}
-
-      <div className="space-y-3 border-t border-stone-400/50 pt-5">
+      {article && <details className="border-t border-stone-400/50">
+        <summary className="cursor-pointer py-3 font-semibold">Endereço da página</summary>
+        <p className="break-all text-sm">/{collection}/{values.slug}</p>
+        <p className="text-sm text-slate-600">Editar o nome mantém este endereço.</p>
+      </details>}
+      <div className={article ? "manuscript-footer" : "space-y-3 border-t border-stone-400/50 pt-5"}>
       {memberCreate && <p className="text-sm text-slate-700">{values.isSpoiler ? 'Ao criar, a página fica disponível somente para mestres.' : 'Ao criar, a página fica pública na wiki.'} Você pode editar depois.</p>}
       {error && <div ref={errorRef} role="alert" tabIndex={-1} className="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 focus-visible:outline-2 focus-visible:outline-red-800">{error}</div>}
-      <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+      <div className={article ? "manuscript-actions" : "flex flex-col sm:flex-row gap-3 sm:items-center"}>
+        {article && <span role="status">{saved ? 'Alterações salvas' : isSaving ? 'Salvando…' : isUploading ? 'Enviando imagem…' : dirty ? 'Alterações não salvas' : 'Sem alterações'}</span>}
         <button
-          disabled={isSaving}
+          disabled={isSaving || isUploading || (article && !dirty)}
           className="wiki-button wiki-button-primary"
         >
           <Icon icon="game-icons:save" className="w-5 h-5" />
-          {isSaving ? 'Salvando…' : isUploading ? 'Aguarde o envio da foto…' : mode === 'create' ? 'Criar página' : 'Salvar alterações'}
+          {saved ? 'Salvo' : isSaving ? 'Salvando…' : isUploading ? 'Aguarde o envio da foto…' : mode === 'create' ? 'Criar página' : 'Salvar alterações'}
         </button>
         <button
           type="button"
