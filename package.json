@@ -36,6 +36,7 @@
     "better-auth": "^1.7.32",
     "cannon-es": "0.20.0",
     "drizzle-orm": "^0.45.1",
+    "embla-carousel-react": "^8.6.0",
     "google-auth-library": "^10.9.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.576.0",

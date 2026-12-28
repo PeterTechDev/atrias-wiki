@@ -139,9 +139,18 @@
 .place .readLink { color: #92400e; }
 .page :is(.place, .character, .faction):hover .readLink { text-decoration: underline; }
 .section { padding-block: 80px; }
-.characters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; }
-.character { display: block; min-width: 0; }
-.frame { overflow: hidden; border-radius: 12px; margin-bottom: 24px; aspect-ratio: 5/4; }
+.carouselViewport { overflow: hidden; margin-inline: min(-24px, calc(660px - 50vw)); padding-inline: max(24px, calc(50vw - 660px)); }
+.characters { display: flex; touch-action: pan-y pinch-zoom; user-select: none; }
+.character { display: block; min-width: 0; flex: 0 0 80vw; padding-right: 16px; }
+.character img { pointer-events: none; }
+.character:focus-visible { outline-offset: -3px; }
+@media (min-width: 768px) { .character { flex-basis: 42vw; } }
+@media (min-width: 1100px) { .character { flex-basis: min(28vw, 500px); } }
+.controls { display: flex; justify-content: end; gap: 12px; margin-top: 24px; }
+.controls button { border: 1px solid #c6a862; color: #e8dcc8; border-radius: 50%; width: 48px; height: 48px; font-size: 24px; cursor: pointer; }
+.controls button:is(:hover, :focus-visible) { background: #c6a862; color: #0a1628; }
+.controls button:disabled { opacity: .4; cursor: default; }
+.frame { overflow: hidden; border-radius: 12px; margin-bottom: 24px; aspect-ratio: 24/25; }
 .portrait { width: 100%; height: 100%; object-fit: cover; object-position: center 14%; }
 .character h3 { font-size: clamp(26px, 2.2vw, 36px); }
 .character > div { min-width: 0; }
@@ -307,4 +316,19 @@
 }
 @media (max-width: 540px) {
   .inscription { top: 2%; width: min(30vw, 128px); }
+}
+@keyframes approach {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .landscape { view-timeline: --pedraluna block; }
+    .engraving {
+      transform-origin: 55% 65%;
+      animation: approach linear both;
+      animation-timeline: --pedraluna;
+      animation-range: entry 0% entry 100%;
+    }
+  }
 }

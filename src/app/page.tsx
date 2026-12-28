@@ -1,3 +1,5 @@
+import { fullArtwork, controlBelowArt } from '@/lib/artwork'
+import CharacterCarousel from './CharacterCarousel'
 import WikiImage from '@/components/WikiImage'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
@@ -29,7 +31,13 @@ export default async function Home() {
   })
   const portraits = ['idris-rucandel', 'thaveus']
   const selected = portraits.flatMap(slug => characters.filter(item => item.slug === slug))
-  const featured = selected.length ? selected : characters.slice(0, 2)
+  const featured = [...selected, ...characters.filter(item => !portraits.includes(item.slug))]
+    .flatMap(character => {
+      const image = getCharacterMedia(character.data ?? {}, character.image).find(item => item.type === 'image')
+      if (!image) return []
+      const portrait = fullArtwork(image)
+      return selected.includes(character) || controlBelowArt(portrait.src) ? [{ character, portrait }] : []
+    })
   const navigation = [
     { title: 'O mundo', links: [
       { label: 'Personagens', href: '/characters', count: stats.characters },
@@ -101,16 +109,15 @@ export default async function Home() {
 
     <section className={`${styles.container} ${styles.section}`} aria-labelledby="characters-title">
       <div className={styles.sectionHeading}><h2 id="characters-title">Personagens em destaque</h2><Link href="/characters">Todos os personagens <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
-      <div className={styles.characters}>
-        {featured.map(character => {
-          const portrait = getCharacterMedia(character.data ?? {}, character.image).find(item => item.type === 'image')
+      <CharacterCarousel>
+        {featured.map(({ character, portrait }) => {
           return <Link key={character.id} href={`/characters/${character.slug}`} aria-label={`Conhecer ${character.name}`} className={styles.character}>
             {portrait && <div className={styles.frame}><WikiImage src={portrait.src} alt={portrait.alt || `Retrato de ${character.name}`} width={480} height={560} loading="lazy" className={styles.portrait} /></div>}
             <div><h3>{character.name}</h3><p>{wikiLinkText(character.description ?? '') || 'A história deste personagem ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {character.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
           </Link>
         })}
-        {!characters.length && <p className={styles.empty}>Ainda não há personagens registrados. Consulte as outras categorias nos arquivos.</p>}
-      </div>
+        {!featured.length && <p className={styles.empty}>Veja todos os personagens nos arquivos.</p>}
+      </CharacterCarousel>
     </section>
 
     <section className={`${styles.container} ${styles.section} ${styles.factions}`} aria-labelledby="factions-title">
