@@ -340,7 +340,14 @@ export async function createGizmoScene(host: HTMLDivElement, onLost: () => void)
   resize()
   const contextLost = () => { cancelAnimationFrame(frame); onLost() }
   renderer.domElement.addEventListener('webglcontextlost', contextLost)
-  frame = requestAnimationFrame(tick)
+  // Drawing costs battery, so it stops while he is scrolled out of view. This also starts the first frame.
+  const watcher = new IntersectionObserver(entries => {
+    cancelAnimationFrame(frame)
+    if (!entries[entries.length - 1].isIntersecting) return
+    last = performance.now()
+    frame = requestAnimationFrame(tick)
+  })
+  watcher.observe(host)
 
   return {
     lookAt(point: { x: number; y: number } | null) { target = point },
@@ -353,7 +360,7 @@ export async function createGizmoScene(host: HTMLDivElement, onLost: () => void)
     setExpanded(value: boolean) { expanded = value },
     dispose() {
       cancelAnimationFrame(frame)
-      observer.disconnect()
+      observer.disconnect(); watcher.disconnect()
       renderer.domElement.removeEventListener('webglcontextlost', contextLost)
       boots.dispose(); coat.dispose(); eyes.dispose(); soft.dispose(); world.dispose()
       sun.shadow.dispose()
