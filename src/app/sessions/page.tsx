@@ -49,7 +49,7 @@ export default async function SessionsCampaignsPage() {
                 />
                 <div className="p-6">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="font-cinzel text-xl text-slate-800 group-hover:text-amber-800 transition-colors">
+                    <h2 className="font-crimson font-semibold text-xl text-slate-800 group-hover:text-amber-800 transition-colors">
                       {c.name}
                     </h2>
                     <span className="shrink-0 text-sm text-amber-900">

@@ -20,7 +20,7 @@ export function WikiCreationSuccess({ name, destination, collection, isSpoiler }
       <h2 id="creation-success" ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">Página criada</h2>
     </div>
     <div className="space-y-3">
-      <p className="font-cinzel text-3xl leading-snug [overflow-wrap:anywhere] sm:text-4xl">{name}</p>
+      <p className="font-crimson font-semibold text-3xl leading-snug [overflow-wrap:anywhere] sm:text-4xl">{name}</p>
       <p className="font-crimson text-xl italic">Mais uma página na história de Átrias. Obrigado por registrá-la.</p>
     </div>
     <div className="space-y-2 border-y border-[#9b814d]/50 py-4 text-sm leading-relaxed">

@@ -1,6 +1,7 @@
 'use client'
 
 import { Icon } from '@iconify/react'
+import { ChevronsUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 export function slideDistance(startY: number, currentY: number) {
@@ -15,7 +16,7 @@ export default function RollSlider({ disabled, busy, onRoll }: { disabled: boole
 
   return <div className="mx-auto flex max-w-sm flex-row-reverse items-center justify-between gap-4">
     <div className="relative h-24 w-14 shrink-0 rounded-full border border-[#ad8c4d] bg-[#172b40]">
-      <Icon icon="mdi:chevron-double-up" width={26} className="absolute left-1/2 top-3 -translate-x-1/2 text-[#dbc799]" aria-hidden="true" />
+      <ChevronsUp size={26} className="absolute left-1/2 top-3 -translate-x-1/2 text-[#dbc799]" aria-hidden="true" />
       <button type="button" aria-label="Rolar os dados" aria-describedby="roll-gesture-hint" disabled={disabled}
         className="absolute bottom-1 left-1 h-12 w-12 touch-none select-none rounded-full bg-[#bda262] text-[#111e2f] shadow-md disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200"
         style={{ transform: `translateY(-${distance}px)` }}

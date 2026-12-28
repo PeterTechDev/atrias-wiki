@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Icon } from '@iconify/react'
+import { Plus } from 'lucide-react'
 import { getEntitiesByType } from '@/db/queries/entities'
 import { AdminShell } from '../_components/AdminShell'
 import { AdminEntityTable } from '../_components/AdminEntityTable'
@@ -38,9 +38,9 @@ export default async function AdminCollectionPage({
         </div>
         <Link
           href={`/admin/${collection}/new`}
-          className="inline-flex items-center justify-center gap-2 rounded bg-[#0a1628] px-4 py-2 text-sm font-semibold text-amber-300 hover:text-amber-200"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded bg-[#0a1628] px-4 py-2 text-sm font-semibold text-amber-300 hover:text-amber-200"
         >
-          <Icon icon="game-icons:plus" className="w-5 h-5" />
+          <Plus className="w-5 h-5" />
           New
         </Link>
       </div>

@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Mouse, MousePointerClick, Search, X } from 'lucide-react'
 import type { Map as LeafletMap } from 'leaflet'
 import type { MapLocation, LocationCategory } from '@/lib/mapLocations'
 import { atlas, mapSearchRank } from '@/lib/mapLocations'
@@ -243,7 +244,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
           <div className="p-4">
             {/* Search Input */}
             <div className="relative mb-3">
-              <Icon icon="game-icons:magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="Lugar, pessoa ou ofício"
@@ -322,11 +323,8 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                             className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-slate-800/40 transition-colors"
                           >
                             <div className="flex items-center gap-2">
-                              <Icon
-                                icon={isLocalExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'}
-                                className="w-5 h-5 text-amber-400"
-                              />
-                              <span className="font-cinzel text-amber-300 text-sm tracking-wide">Lugares</span>
+                              {isLocalExpanded ? <ChevronDown className="w-5 h-5 text-amber-400" /> : <ChevronRight className="w-5 h-5 text-amber-400" />}
+                              <span className="font-crimson font-semibold text-amber-300 text-sm tracking-wide">Lugares</span>
                             </div>
                             <span className="text-xs text-slate-400">{localLocations.length}</span>
                           </button>
@@ -338,7 +336,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
 
                       {(!activeCategory || activeCategory === 'natureza') && (
                         <div>
-                          <h3 className="font-cinzel text-teal-300 text-sm p-2">Natureza</h3>
+                          <h3 className="font-crimson font-semibold text-teal-300 text-sm p-2">Natureza</h3>
                           <div className="space-y-1 pl-2">{filteredLocations.filter(l => l.category === 'natureza').map(renderLocation)}</div>
                         </div>
                       )}
@@ -349,11 +347,8 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                             className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-slate-800/40 transition-colors"
                           >
                             <div className="flex items-center gap-2">
-                              <Icon
-                                icon={isReinoExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'}
-                                className="w-5 h-5 text-amber-400"
-                              />
-                              <span className="font-cinzel text-amber-300 text-sm tracking-wide">Reinos</span>
+                              {isReinoExpanded ? <ChevronDown className="w-5 h-5 text-amber-400" /> : <ChevronRight className="w-5 h-5 text-amber-400" />}
+                              <span className="font-crimson font-semibold text-amber-300 text-sm tracking-wide">Reinos</span>
                             </div>
                             <span className="text-xs text-slate-400">{reinoLocations.length}</span>
                           </button>
@@ -371,20 +366,20 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
 
           {/* Legend */}
           <div className="p-4 border-t border-amber-900/30">
-            <h3 className="font-cinzel text-amber-400 text-xs uppercase tracking-wider mb-3">
+            <h3 className="font-crimson font-semibold text-amber-400 text-xs uppercase tracking-wider mb-3">
               Controles
             </h3>
             <ul className="space-y-2 text-xs text-slate-400">
               <li className="flex items-center gap-2">
-                <Icon icon="game-icons:mouse" className="w-4 h-4" />
+                <Mouse className="w-4 h-4" />
                 Arraste para mover
               </li>
               <li className="flex items-center gap-2">
-                <Icon icon="game-icons:magnifying-glass" className="w-4 h-4" />
+                <Search className="w-4 h-4" />
                 Scroll para zoom
               </li>
               <li className="flex items-center gap-2">
-                <Icon icon="game-icons:click" className="w-4 h-4" />
+                <MousePointerClick className="w-4 h-4" />
                 Clique nos marcadores
               </li>
             </ul>
@@ -398,7 +393,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
             <div className="absolute inset-0 flex items-center justify-center bg-[#0a1628] z-20">
               <div className="text-center">
                 <Icon icon="game-icons:compass" className="w-12 h-12 text-amber-400 animate-spin mx-auto mb-4" />
-                <p className="text-amber-400 font-cinzel">Carregando mapa...</p>
+                <p className="text-amber-400 font-crimson font-semibold">Carregando mapa...</p>
               </div>
             </div>
           )}
@@ -411,10 +406,10 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                 aria-label="Fechar informações do lugar" onClick={closePlace}
                 className="absolute top-1 right-1 flex h-11 w-11 items-center justify-center text-2xl text-slate-300 hover:text-white"
               >
-                <span aria-hidden="true">×</span>
+                <X aria-hidden="true" size={20} />
               </button>
               <span className="text-amber-500 text-xs uppercase tracking-wider">{selectedLocation.type}</span>
-              <h3 className="font-cinzel text-xl text-white mt-1 pr-6">{selectedLocation.name}</h3>
+              <h3 className="font-crimson font-semibold text-xl text-white mt-1 pr-6">{selectedLocation.name}</h3>
               <p className="text-slate-300 text-sm mt-2">{selectedLocation.description}</p>
               {guide?.image && (
                 <a href={`/images/maps/${guide.image}.jpg`} target="_blank" rel="noopener noreferrer"
@@ -437,12 +432,12 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
               {guide?.related?.map(id => {
                 const target = locations.find(place => place.id === id)
                 return target && <button key={id} onClick={() => flyToLocation(target)}
-                  className="mr-4 min-h-11 text-sm text-amber-300 hover:underline">→ {target.name}</button>
+                  className="mr-4 min-h-11 text-sm text-amber-300 hover:underline"><ArrowRight aria-hidden="true" size="1em" className="inline-block" /> {target.name}</button>
               })}
-              {selectedLocation.pages.map(place => <Link key={place.slug} href={`/places/${place.slug}`} className="mt-3 flex min-h-11 items-center gap-2 text-sm text-amber-300 underline-offset-4 hover:underline">{selectedLocation.pages.length === 1 ? 'Ver página completa' : place.name}<Icon icon="mdi:arrow-top-right" className="h-4 w-4" /></Link>)}
+              {selectedLocation.pages.map(place => <Link key={place.slug} href={`/places/${place.slug}`} className="mt-3 flex min-h-11 items-center gap-2 text-sm text-amber-300 underline-offset-4 hover:underline">{selectedLocation.pages.length === 1 ? 'Ver página completa' : place.name}<ArrowUpRight className="h-4 w-4" /></Link>)}
               {!!selectedLocation.readings?.length && <nav aria-label="Leituras relacionadas" className="mt-3 border-t border-amber-200/20 pt-3">
                 <h3 className="text-sm font-semibold text-amber-100">Leituras relacionadas</h3>
-                {selectedLocation.readings.map(page => <Link key={page.href} href={page.href} className="flex min-h-11 items-center gap-2 text-sm text-amber-300 hover:underline">{page.name}<Icon icon="mdi:arrow-top-right" aria-hidden="true" /></Link>)}
+                {selectedLocation.readings.map(page => <Link key={page.href} href={page.href} className="flex min-h-11 items-center gap-2 text-sm text-amber-300 hover:underline">{page.name}<ArrowUpRight aria-hidden="true" size="1em" /></Link>)}
               </nav>}
             </div>
           )}
@@ -498,12 +493,12 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                 </div>
 
                           <div className="flex items-center justify-between px-4 pb-3 border-b border-amber-900/30">
-                  <h2 className="font-cinzel text-amber-400 text-lg">Locais Conhecidos</h2>
+                  <h2 className="font-crimson font-semibold text-amber-400 text-lg">Locais Conhecidos</h2>
                   <button 
                     onClick={() => setShowMobileLocations(false)}
                     className="text-slate-400 hover:text-white p-1"
                   >
-                    <Icon icon="game-icons:cross-mark" className="w-6 h-6" />
+                    <X className="w-6 h-6" />
                   </button>
                 </div>
 
@@ -532,7 +527,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                 {/* Search Input */}
                 <div className="px-4 py-3">
                   <div className="relative">
-                    <Icon icon="game-icons:magnifying-glass" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
                       type="text"
                       placeholder="Lugar, pessoa ou ofício"
@@ -594,11 +589,8 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                                   className="w-full flex items-center justify-between px-2 py-2 rounded-lg hover:bg-slate-800/40 transition-colors"
                                 >
                                   <div className="flex items-center gap-2">
-                                    <Icon
-                                      icon={isLocalExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'}
-                                      className="w-6 h-6 text-amber-400"
-                                    />
-                                    <span className="font-cinzel text-amber-300 text-base tracking-wide">Lugares</span>
+                                    {isLocalExpanded ? <ChevronDown className="w-6 h-6 text-amber-400" /> : <ChevronRight className="w-6 h-6 text-amber-400" />}
+                                    <span className="font-crimson font-semibold text-amber-300 text-base tracking-wide">Lugares</span>
                                   </div>
                                   <span className="text-sm text-slate-400">{localLocations.length}</span>
                                 </button>
@@ -610,7 +602,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
 
                             {(!activeCategory || activeCategory === 'natureza') && (
                               <div>
-                                <h3 className="font-cinzel text-teal-300 text-sm p-2">Natureza</h3>
+                                <h3 className="font-crimson font-semibold text-teal-300 text-sm p-2">Natureza</h3>
                                 <div className="space-y-1 pl-2">{filteredLocations.filter(l => l.category === 'natureza').map(renderLocation)}</div>
                               </div>
                             )}
@@ -621,11 +613,8 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                                   className="w-full flex items-center justify-between px-2 py-2 rounded-lg hover:bg-slate-800/40 transition-colors"
                                 >
                                   <div className="flex items-center gap-2">
-                                    <Icon
-                                      icon={isReinoExpanded ? 'mdi:chevron-down' : 'mdi:chevron-right'}
-                                      className="w-6 h-6 text-amber-400"
-                                    />
-                                    <span className="font-cinzel text-amber-300 text-base tracking-wide">Reinos</span>
+                                    {isReinoExpanded ? <ChevronDown className="w-6 h-6 text-amber-400" /> : <ChevronRight className="w-6 h-6 text-amber-400" />}
+                                    <span className="font-crimson font-semibold text-amber-300 text-base tracking-wide">Reinos</span>
                                   </div>
                                   <span className="text-sm text-slate-400">{reinoLocations.length}</span>
                                 </button>
@@ -703,7 +692,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
         }
         .map-popup strong {
           display: block;
-          font-family: var(--font-cinzel), serif;
+          font-family: var(--font-crimson), serif;
           color: #0a1628;
           font-size: 14px;
         }

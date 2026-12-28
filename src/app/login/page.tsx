@@ -72,13 +72,13 @@ function ProfileFields({ user, children }: { user?: User; children?: React.React
     </fieldset>
     <div className="space-y-6">
       <div>
-        <h2 className="mb-4 font-semibold">Identidade na wiki</h2>
+        <h2 className="mb-4 font-crimson text-xl font-semibold">Identidade na wiki</h2>
         <label htmlFor="display-name" className="block text-sm">Nome exibido na wiki</label>
         <input id="display-name" name="display_name" required minLength={2} maxLength={50} value={displayName} onChange={event => setDisplayName(event.target.value)} aria-describedby="display-name-help" className={inputClass} />
         <p id="display-name-help" className="mt-2 text-xs leading-relaxed text-slate-300">Pode ser seu nome ou apelido. Aparece na autoria e nas edições dos posts.</p>
       </div>
       <div className="border-t border-amber-200/15 pt-6">
-        <h2 className="mb-4 font-semibold">Dados da conta</h2>
+        <h2 className="mb-4 font-crimson text-xl font-semibold">Dados da conta</h2>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           <label className="text-sm">Nome<input name="first_name" autoComplete="given-name" required maxLength={80} defaultValue={user?.user_metadata.first_name || ''} className={inputClass} /></label>
           <label className="text-sm">Sobrenome<input name="last_name" autoComplete="family-name" required maxLength={80} defaultValue={user?.user_metadata.last_name || ''} className={inputClass} /></label>

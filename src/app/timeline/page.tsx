@@ -5,6 +5,7 @@ import motion from '@/components/Chronicle.module.css'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
+import { ChevronDown, ChevronUp, ListFilter, X } from 'lucide-react'
 import { uiCopy } from '@/lib/uiLabels'
 
 // Timeline data - events organized by era
@@ -740,12 +741,9 @@ export default function TimelinePage() {
               onClick={() => setShowFilters(!showFilters)}
               className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-amber-100/70 text-sm font-medium transition-all"
             >
-              <Icon icon="game-icons:funnel" className="w-4 h-4" />
+              <ListFilter className="w-4 h-4" />
               Filtros
-              <Icon 
-                icon={showFilters ? "game-icons:arrow-up" : "game-icons:arrow-down"} 
-                className="w-3 h-3 ml-1" 
-              />
+              {showFilters ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" /> }
               {(selectedEra || selectedCategories.length > 0) && (
                 <span className="ml-2 px-2 py-0.5 bg-amber-500 text-slate-950 text-xs rounded-full">
                   {(selectedEra ? 1 : 0) + selectedCategories.length}
@@ -833,7 +831,7 @@ export default function TimelinePage() {
                     }}
                     className="mt-4 text-amber-500/70 hover:text-amber-400 text-sm flex items-center gap-1"
                   >
-                    <Icon icon="game-icons:cancel" className="w-4 h-4" />
+                    <X className="w-4 h-4" />
                     Limpar filtros
                   </button>
                 )}
@@ -864,7 +862,7 @@ export default function TimelinePage() {
                     <Icon icon={era.icon} className="w-10 h-10" style={{ color: era.color }} />
                     <div>
                       <h2
-                        className="font-cinzel text-2xl font-bold"
+                        className="font-crimson text-2xl font-semibold"
                         style={{ color: era.color }}
                       >
                         {era.name}
@@ -959,7 +957,7 @@ export default function TimelinePage() {
                               </div>
 
                               {/* Title */}
-                              <h3 className="font-cinzel text-xl font-bold text-amber-100 mb-2">
+                              <h3 className="font-crimson font-semibold text-xl text-amber-100 mb-2">
                                 {event.title}
                               </h3>
 
@@ -1088,7 +1086,7 @@ export default function TimelinePage() {
           {witnessMode && witnessIndex >= timelineData.events.length && (
             <div className="fixed inset-0 flex items-center justify-center bg-black/80 z-50 animate-fadeIn">
               <div className="text-center">
-                <h2 className="font-cinzel text-4xl text-amber-400 mb-4">
+                <h2 className="font-crimson font-semibold text-4xl text-amber-400 mb-4">
                   Você Testemunhou a História
                 </h2>
                 <p className="text-amber-100/60 text-lg mb-8">
@@ -1112,25 +1110,25 @@ export default function TimelinePage() {
           <div className={motion.stats}>
             <div className="max-w-6xl mx-auto px-4 flex justify-center gap-8">
               <div className="text-center">
-                <div className="text-2xl font-cinzel font-bold text-amber-400">
+                <div className="text-2xl font-crimson font-semibold text-amber-400">
                   {timelineData.eras.length}
                 </div>
                 <div className="text-amber-100/50 text-xs">Eras</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-cinzel font-bold text-amber-400">
+                <div className="text-2xl font-crimson font-semibold text-amber-400">
                   {filteredEvents.length}
                 </div>
                 <div className="text-amber-100/50 text-xs">Eventos</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-cinzel font-bold text-amber-400">
+                <div className="text-2xl font-crimson font-semibold text-amber-400">
                   {filteredEvents.filter((e) => e.importance === 'legendary').length}
                 </div>
                 <div className="text-amber-100/50 text-xs">Lendários</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-cinzel font-bold text-amber-400">7</div>
+                <div className="text-2xl font-crimson font-semibold text-amber-400">7</div>
                 <div className="text-amber-100/50 text-xs">Continentes</div>
               </div>
             </div>

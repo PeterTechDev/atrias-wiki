@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Icon } from '@iconify/react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 
 interface MechanicsToggleProps {
   title?: string
@@ -19,7 +20,7 @@ export default function MechanicsToggle({ title = 'Estatísticas de Jogo', child
       >
         <Icon icon="game-icons:dice-twenty-faces-twenty" className="w-4 h-4" />
         {showMechanics ? `Ocultar ${title}` : `Ver ${title}`}
-        <Icon icon={showMechanics ? "game-icons:arrow-up" : "game-icons:arrow-down"} className="w-3 h-3" />
+        {showMechanics ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" /> }
       </button>
 
       {showMechanics && (

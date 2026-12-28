@@ -57,8 +57,8 @@ export default async function LorePage({ params }: PageProps) {
           <div className="flex-1 basis-96 min-w-0 space-y-6 empty:hidden">
             {/* Dogma */}
             {lore.dogma.length > 0 && (
-              <section className="bg-white/80 rounded-lg shadow-lg p-6">
-                <h2 className="font-cinzel text-2xl text-slate-800 mb-4 flex items-center gap-2">
+              <section className="wiki-panel wiki-inset">
+                <h2 className="font-crimson font-semibold text-2xl text-slate-800 mb-4 flex items-center gap-2">
                   <Icon icon="game-icons:book-aura" className="w-6 h-6 text-amber-700" />
                   Dogma
                 </h2>
@@ -74,8 +74,8 @@ export default async function LorePage({ params }: PageProps) {
 
             {/* Proverbs */}
             {lore.proverbs.length > 0 && (
-              <section className="bg-white/80 rounded-lg shadow-lg p-6">
-                <h2 className="font-cinzel text-2xl text-slate-800 mb-4 flex items-center gap-2">
+              <section className="wiki-panel wiki-inset">
+                <h2 className="font-crimson font-semibold text-2xl text-slate-800 mb-4 flex items-center gap-2">
                   <Icon icon="game-icons:quill-ink" className="w-6 h-6 text-amber-700" />
                   Provérbios
                 </h2>
@@ -93,8 +93,8 @@ export default async function LorePage({ params }: PageProps) {
           {/* Sidebar */}
           <div className="grow basis-60">
             {/* Quick Info */}
-            <div className="bg-white/80 rounded-lg shadow-lg p-6">
-              <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informações</h3>
+            <div className="wiki-panel wiki-inset">
+              <h3 className="font-crimson font-semibold text-lg text-slate-800 mb-4">Informações</h3>
               <dl className="space-y-3 text-sm">
                 <div>
                   <dt className="text-slate-500">Categoria</dt>

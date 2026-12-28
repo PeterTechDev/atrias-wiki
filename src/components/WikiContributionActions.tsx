@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Icon } from '@iconify/react'
+import { Archive } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import { useRef, useState } from 'react'
 import { memberHeaders } from '@/lib/memberClient'
@@ -34,13 +34,13 @@ export function WikiContributionActions({ collection, slug, entityId, enabled = 
         {slug ? 'Editar página' : 'Adicionar página'}
       </Link>
       {entityId && slug && <>
-        <button type="button" aria-label="Arquivar página" onClick={() => dialog.current?.showModal()} className="wiki-button wiki-button-icon"><Icon icon="mdi:archive-outline" aria-hidden="true" className="h-5 w-5" /></button>
-        <dialog ref={dialog} aria-labelledby="archive-title" className="rounded-lg bg-slate-900 p-6 text-slate-100 backdrop:bg-black/60">
-          <h2 id="archive-title" className="text-lg font-semibold">Arquivar página</h2>
+        <button type="button" aria-label="Arquivar página" onClick={() => dialog.current?.showModal()} className="wiki-button wiki-button-icon"><Archive aria-hidden="true" className="h-5 w-5" /></button>
+        <dialog ref={dialog} aria-labelledby="archive-title" className="wiki-confirmation">
+          <h2 id="archive-title" className="font-crimson text-xl font-semibold">Arquivar página</h2>
           <p className="mt-3">{slug}</p>
           <p className="mt-2 text-sm text-slate-300">Esta página ficará visível apenas para usuários logados.</p>
           {message && <p role="alert" className="mt-3 text-red-300">{message}</p>}
-          <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => dialog.current?.close()} disabled={busy} className="wiki-button">Cancelar</button><button type="button" onClick={archive} disabled={busy} className="wiki-button wiki-button-primary">{busy ? 'Arquivando…' : 'Arquivar'}</button></div>
+          <div className="mt-6 flex flex-wrap justify-end gap-2"><button type="button" onClick={() => dialog.current?.close()} disabled={busy} className="wiki-button">Cancelar</button><button type="button" onClick={archive} disabled={busy} className="wiki-button wiki-button-primary">{busy ? 'Arquivando…' : 'Arquivar'}</button></div>
         </dialog>
       </>}
     </div>

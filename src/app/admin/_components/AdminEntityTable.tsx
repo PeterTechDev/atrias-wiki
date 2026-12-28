@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
+import { Pencil, Trash2 } from 'lucide-react'
 import type { Entity } from '@/db/schema'
 import { collectionLabels, isAdminCollection } from '../_lib/entityTypes'
 
@@ -34,21 +35,21 @@ export function AdminEntityTable({
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white/70">
-        <table className="min-w-full text-sm">
-          <thead className="bg-slate-100/70 text-slate-700">
+        <table className="w-full table-fixed text-sm max-md:block">
+          <thead className="max-md:sr-only bg-slate-100/70 text-slate-700">
             <tr>
-              <th className="text-left px-4 py-3 font-semibold font-cinzel">Name</th>
-              <th className="hidden sm:table-cell text-left px-4 py-3 font-semibold font-cinzel">Slug</th>
-              <th className="text-left px-4 py-3 font-semibold font-cinzel">Status</th>
-              <th className="text-right px-4 py-3 font-semibold font-cinzel">Actions</th>
+              <th className="text-left px-4 py-3 font-crimson font-semibold">Name</th>
+              <th className="hidden md:table-cell text-left px-4 py-3 font-crimson font-semibold">Slug</th>
+              <th className="text-left px-4 py-3 font-crimson font-semibold">Status</th>
+              <th className="w-56 text-right px-4 py-3 font-crimson font-semibold">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-md:block">
             {entities.map((e) => (
-              <tr key={e.id} className="border-t border-slate-200">
-                <td className="px-4 py-3 font-medium text-slate-900">{e.name}</td>
-                <td className="hidden sm:table-cell px-4 py-3 text-slate-700">{e.slug}</td>
-                <td className="px-4 py-3">
+              <tr key={e.id} className="border-t border-slate-200 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-3 max-md:p-4">
+                <td className="wrap-anywhere md:px-4 md:py-3 font-medium text-slate-900">{e.name}</td>
+                <td className="hidden md:table-cell wrap-anywhere px-4 py-3 text-slate-700">{e.slug}</td>
+                <td className="md:px-4 md:py-3">
                   <span
                     className={`inline-flex items-center rounded-full px-2 py-1 text-xs ${
                       e.status === 'draft'
@@ -63,21 +64,21 @@ export function AdminEntityTable({
                     {e.status}
                   </span>
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-end gap-2">
+                <td className="max-md:col-span-full md:px-4 md:py-3">
+                  <div className="grid grid-cols-2 gap-2 md:flex md:justify-end">
                     <Link
-                      href={`/admin/${collection}/${e.slug}/edit`}
-                      className="inline-flex items-center gap-1 rounded bg-[#0a1628] px-3 py-3 text-xs font-semibold text-amber-300 hover:text-amber-200"
+                      aria-label={`Edit ${e.name}`} href={`/admin/${collection}/${e.slug}/edit`}
+                      className="inline-flex min-h-11 items-center justify-center gap-1 rounded-md bg-[#0a1628] px-3 py-3 text-xs font-semibold text-amber-300 hover:text-amber-200"
                     >
-                      <Icon icon="game-icons:quill" className="w-4 h-4" />
+                      <Pencil className="w-4 h-4" />
                       Edit
                     </Link>
                     <button
                       type="button"
-                      onClick={() => onDelete(e)}
-                      className="inline-flex items-center gap-1 rounded bg-red-900/80 px-3 py-3 text-xs font-semibold text-white hover:bg-red-800"
+                      aria-label={`Delete ${e.name}`} onClick={() => onDelete(e)}
+                      className="inline-flex min-h-11 items-center justify-center gap-1 rounded-md bg-red-900/80 px-3 py-3 text-xs font-semibold text-white hover:bg-red-800"
                     >
-                      <Icon icon="game-icons:trash-can" className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" />
                       Delete
                     </button>
                   </div>

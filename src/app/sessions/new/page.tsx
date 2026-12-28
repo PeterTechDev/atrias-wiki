@@ -9,6 +9,7 @@ import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
+import { Check, CloudUpload, Info, LoaderCircle, MousePointer2, Trash2, Undo2 } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import { SessionCreateWall, sessionCreateView } from '@/components/SessionCreateAccess'
 import { memberHeaders } from '@/lib/memberClient'
@@ -330,8 +331,8 @@ export default function NewSessionPage() {
   if (sessionCreateView(authLoading, user) !== 'form') {
     return (
       <main className="min-h-screen bg-[#e8dcc8]">
-        <div className="max-w-4xl mx-auto px-6 py-4">
-          <nav className="flex items-center gap-2 text-sm text-slate-600">
+        <div className="wiki-reader py-4">
+          <nav aria-label="Navegação estrutural" className="wiki-crumbs text-sm text-slate-600">
             <Link href="/" className="hover:text-amber-700">Home</Link>
             <span>›</span>
             <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
@@ -339,7 +340,7 @@ export default function NewSessionPage() {
             <span className="text-slate-800">Nova Sessão</span>
           </nav>
         </div>
-        <div className="max-w-4xl mx-auto px-6 pb-12">
+        <div className="wiki-reader pb-12">
           {sessionCreateView(authLoading, user) === 'wall' ? <SessionCreateWall /> : <p role="status">Carregando conta…</p>}
         </div>
       </main>
@@ -351,8 +352,8 @@ export default function NewSessionPage() {
 
 
       {/* Breadcrumb */}
-      <div className="max-w-4xl mx-auto px-6 py-4">
-        <nav className="flex items-center gap-2 text-sm text-slate-600">
+      <div className="wiki-reader py-4">
+        <nav aria-label="Navegação estrutural" className="wiki-crumbs text-sm text-slate-600">
           <Link href="/" className="hover:text-amber-700">Home</Link>
           <span>›</span>
           <Link href="/sessions" className="hover:text-amber-700">Sessões</Link>
@@ -362,8 +363,8 @@ export default function NewSessionPage() {
       </div>
 
       {/* Page Header */}
-      <div className="max-w-4xl mx-auto px-6 mb-8">
-        <div className="bg-white/80 rounded-lg shadow-lg p-8">
+      <div className="wiki-reader mb-8">
+        <div className="wiki-panel wiki-inset">
           <div className="flex items-center gap-4 mb-4">
             <Icon icon="game-icons:quill-ink" className="w-12 h-12 text-amber-700" />
             <div>
@@ -375,7 +376,7 @@ export default function NewSessionPage() {
       </div>
 
       {/* Input Mode Selector */}
-      <div className="max-w-4xl mx-auto px-6 mb-6">
+      <div className="wiki-reader mb-6">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           <button
             onClick={() => setInputMode('quick')}
@@ -386,7 +387,7 @@ export default function NewSessionPage() {
             }`}
           >
             <Icon icon="game-icons:lightning-helix" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
-            <p className="font-cinzel text-sm text-slate-800">Rápido</p>
+            <p className="font-crimson font-semibold text-base text-slate-800">Rápido</p>
             <p className="text-xs text-slate-500 mt-1">Responda perguntas</p>
           </button>
 
@@ -399,7 +400,7 @@ export default function NewSessionPage() {
             }`}
           >
             <Icon icon="game-icons:scroll-unfurled" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
-            <p className="font-cinzel text-sm text-slate-800">Texto Livre</p>
+            <p className="font-crimson font-semibold text-base text-slate-800">Texto Livre</p>
             <p className="text-xs text-slate-500 mt-1">Cole notas, AI estrutura</p>
           </button>
 
@@ -412,7 +413,7 @@ export default function NewSessionPage() {
             }`}
           >
             <Icon icon="game-icons:audio-cassette" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
-            <p className="font-cinzel text-sm text-slate-800">Áudio</p>
+            <p className="font-crimson font-semibold text-base text-slate-800">Áudio</p>
             <p className="text-xs text-slate-500 mt-1">Upload → transcrição</p>
           </button>
 
@@ -425,17 +426,17 @@ export default function NewSessionPage() {
             }`}
           >
             <Icon icon="game-icons:feather" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
-            <p className="font-cinzel text-sm text-slate-800">Manual</p>
+            <p className="font-crimson font-semibold text-base text-slate-800">Manual</p>
             <p className="text-xs text-slate-500 mt-1">Escreva você mesmo</p>
           </button>
         </div>
       </div>
 
       {/* Basic Info */}
-      <div className="max-w-4xl mx-auto px-6 mb-6">
-        <div className="bg-white/80 rounded-lg shadow-lg p-6">
-          <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
-            <Icon icon="game-icons:info" className="w-5 h-5 text-amber-600" />
+      <div className="wiki-reader mb-6">
+        <div className="wiki-panel wiki-inset">
+          <h2 className="font-crimson font-semibold text-lg text-slate-800 mb-4 flex items-center gap-2">
+            <Info className="w-5 h-5 text-amber-600" />
             Informações Básicas
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -444,7 +445,7 @@ export default function NewSessionPage() {
               <select
                 value={campaign}
                 onChange={(e) => setCampaign(e.target.value)}
-                className={`w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 ${campaign ? 'text-slate-700' : 'text-stone-500'}`}
+                className={`w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 ${campaign ? 'text-slate-700' : 'text-stone-500'}`}
               >
                 <option value="">Selecione...</option>
                 {campaigns.map((c) => (
@@ -461,7 +462,7 @@ export default function NewSessionPage() {
                 value={sessionNumber}
                 onChange={(e) => setSessionNumber(e.target.value ? Number.parseInt(e.target.value, 10) : '')}
                 placeholder="Ex: 42"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               />
             </div>
             <div>
@@ -470,7 +471,7 @@ export default function NewSessionPage() {
                 type="date"
                 value={playDate}
                 onChange={(e) => setPlayDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
               />
             </div>
           </div>
@@ -485,11 +486,11 @@ export default function NewSessionPage() {
       </div>
 
       {/* Input Form based on mode */}
-      <div className="max-w-4xl mx-auto px-6 mb-6">
-        <div className="bg-white/80 rounded-lg shadow-lg p-6">
+      <div className="wiki-reader mb-6">
+        <div className="wiki-panel wiki-inset">
           {inputMode === 'quick' && (
             <>
-              <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
+              <h2 className="font-crimson font-semibold text-lg text-slate-800 mb-4 flex items-center gap-2">
                 <Icon icon="game-icons:lightning-helix" className="w-5 h-5 text-amber-600" />
                 Perguntas Rápidas
               </h2>
@@ -506,7 +507,7 @@ export default function NewSessionPage() {
                     onChange={(e) => setQuickWhat(e.target.value)}
                     placeholder="Ex: O grupo explorou as ruínas, encontrou uma armadilha e lutou contra goblins"
                     rows={3}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
                 <div>
@@ -516,7 +517,7 @@ export default function NewSessionPage() {
                     value={quickWho}
                     onChange={(e) => setQuickWho(e.target.value)}
                     placeholder="Ex: Idris, Aria, Theron"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
                 <div>
@@ -526,7 +527,7 @@ export default function NewSessionPage() {
                     value={quickFound}
                     onChange={(e) => setQuickFound(e.target.value)}
                     placeholder="Ex: Um mapa antigo e uma espada mágica"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
                 <div>
@@ -536,7 +537,7 @@ export default function NewSessionPage() {
                     value={quickNext}
                     onChange={(e) => setQuickNext(e.target.value)}
                     placeholder="Ex: Precisam decidir se seguem o mapa ou voltam à cidade"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
               </div>
@@ -545,7 +546,7 @@ export default function NewSessionPage() {
 
           {inputMode === 'text' && (
             <>
-              <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
+              <h2 className="font-crimson font-semibold text-lg text-slate-800 mb-4 flex items-center gap-2">
                 <Icon icon="game-icons:scroll-unfurled" className="w-5 h-5 text-amber-600" />
                 Texto Livre
               </h2>
@@ -557,14 +558,14 @@ export default function NewSessionPage() {
                 onChange={(e) => setRawText(e.target.value)}
                 placeholder="Cole aqui suas anotações da sessão..."
                 rows={10}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 font-mono text-sm"
+                className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 font-mono text-sm"
               />
             </>
           )}
 
           {inputMode === 'audio' && (
             <>
-              <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
+              <h2 className="font-crimson font-semibold text-lg text-slate-800 mb-4 flex items-center gap-2">
                 <Icon icon="game-icons:audio-cassette" className="w-5 h-5 text-amber-600" />
                 Upload de Áudio
               </h2>
@@ -599,16 +600,16 @@ export default function NewSessionPage() {
               >
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-lg bg-amber-100 flex items-center justify-center">
-                    <Icon icon="game-icons:cloud-upload" className="w-7 h-7 text-amber-700" />
+                    <CloudUpload className="w-7 h-7 text-amber-700" />
                   </div>
                   <div className="flex-1">
                     <p className="text-slate-800 font-medium">Clique para enviar ou arraste e solte</p>
                     <p className="text-slate-600 text-sm">.mp3 • .m4a • .wav • .ogg</p>
                   </div>
                   {audioFile ? (
-                    <Icon icon="game-icons:check-mark" className="w-6 h-6 text-green-700" />
+                    <Check className="w-6 h-6 text-green-700" />
                   ) : (
-                    <Icon icon="game-icons:cursor" className="w-6 h-6 text-slate-500" />
+                    <MousePointer2 className="w-6 h-6 text-slate-500" />
                   )}
                 </div>
 
@@ -627,7 +628,7 @@ export default function NewSessionPage() {
                       }}
                       className="flex items-center gap-2 text-slate-600 hover:text-slate-800 text-sm"
                     >
-                      <Icon icon="game-icons:trash-can" className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" />
                       Remover
                     </button>
                   </div>
@@ -638,7 +639,7 @@ export default function NewSessionPage() {
 
           {inputMode === 'manual' && (
             <>
-              <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
+              <h2 className="font-crimson font-semibold text-lg text-slate-800 mb-4 flex items-center gap-2">
                 <Icon icon="game-icons:feather" className="w-5 h-5 text-amber-600" />
                 Escrita Manual
               </h2>
@@ -651,7 +652,7 @@ export default function NewSessionPage() {
                     value={manualTitle}
                     onChange={(e) => setManualTitle(e.target.value)}
                     placeholder="Ex: A Queda de Solaria"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
                 <div>
@@ -661,7 +662,7 @@ export default function NewSessionPage() {
                     onChange={(e) => setManualSummary(e.target.value)}
                     placeholder="Descreva o que aconteceu na sessão..."
                     rows={10}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full min-h-11 px-3 py-2 rounded-md border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
               </div>
@@ -679,7 +680,7 @@ export default function NewSessionPage() {
               >
                 {isProcessing ? (
                   <>
-                    <Icon icon="game-icons:spinning-blades" className="w-5 h-5 animate-spin" />
+                    <LoaderCircle className="w-5 h-5 animate-spin" />
                     <span className="whitespace-pre-line">
                       {'Thaveus desperta de seu bolsão extradimensional...\nA Pena começa a se mover.'}
                     </span>
@@ -698,15 +699,15 @@ export default function NewSessionPage() {
 
       {/* Generated Preview */}
       {generatedContent && (
-        <div className="max-w-4xl mx-auto px-6 mb-6">
-          <div className="bg-white/80 rounded-lg shadow-lg p-6 border-2 border-amber-400">
-            <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
+        <div className="wiki-reader mb-6">
+          <div className="wiki-panel wiki-inset border-2 border-amber-400">
+            <h2 className="font-crimson font-semibold text-lg text-slate-800 mb-4 flex items-center gap-2">
               <Icon icon="game-icons:crystal-ball" className="w-5 h-5 text-amber-600" />
               Preview do Log Gerado
             </h2>
 
             <div className="bg-[#faf8f5] rounded-lg p-6 border border-amber-200">
-              <h3 className="font-cinzel text-2xl text-slate-800 mb-2 quill-reveal quill-reveal-1">
+              <h3 className="font-crimson font-semibold text-2xl text-slate-800 mb-2 quill-reveal quill-reveal-1">
                 {generatedContent.title}
               </h3>
 
@@ -728,7 +729,7 @@ export default function NewSessionPage() {
 
               {generatedContent.keyEvents.length > 0 && (
                 <div className="mb-4 quill-reveal quill-reveal-3">
-                  <h4 className="font-cinzel text-sm text-slate-600 mb-2">Eventos Principais</h4>
+                  <h4 className="font-crimson font-semibold text-sm text-slate-600 mb-2">Eventos Principais</h4>
                   <ul className="list-disc list-inside text-slate-700 space-y-1">
                     {generatedContent.keyEvents.map((event, i) => (
                       <li
@@ -745,7 +746,7 @@ export default function NewSessionPage() {
 
               {generatedContent.quotes.length > 0 && (
                 <div className="mb-4">
-                  <h4 className="font-cinzel text-sm text-slate-600 mb-2">Citações Memoráveis</h4>
+                  <h4 className="font-crimson font-semibold text-sm text-slate-600 mb-2">Citações Memoráveis</h4>
                   <ul className="list-disc list-inside text-slate-700 space-y-1">
                     {generatedContent.quotes.map((q, i) => (
                       <li key={i} className="font-crimson italic">{`"${q}"`}</li>
@@ -764,7 +765,7 @@ export default function NewSessionPage() {
 
               {generatedContent.matchedEntities.length > 0 && (
                 <div className="mt-4 quill-reveal quill-reveal-5">
-                  <h4 className="font-cinzel text-sm text-slate-600 mb-2">Entidades detectadas</h4>
+                  <h4 className="font-crimson font-semibold text-sm text-slate-600 mb-2">Entidades detectadas</h4>
                   <div className="flex flex-wrap gap-2">
                     {generatedContent.matchedEntities.map((m, i) => (
                       <span
@@ -786,14 +787,14 @@ export default function NewSessionPage() {
                 onClick={handleSave}
                 className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors"
               >
-                <Icon icon="game-icons:check-mark" className="w-5 h-5" />
+                <Check className="w-5 h-5" />
                 <span>Salvar Sessão</span>
               </button>
               <button
                 onClick={() => setGeneratedContent(null)}
                 className="flex items-center gap-2 bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-3 rounded-lg transition-colors"
               >
-                <Icon icon="game-icons:return-arrow" className="w-5 h-5" />
+                <Undo2 className="w-5 h-5" />
                 <span>Editar</span>
               </button>
             </div>
@@ -803,12 +804,12 @@ export default function NewSessionPage() {
 
       {/* Manual Save */}
       {inputMode === 'manual' && (
-        <div className="max-w-4xl mx-auto px-6 mb-6">
+        <div className="wiki-reader mb-6">
           <button
             onClick={handleSave}
             className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors"
           >
-            <Icon icon="game-icons:check-mark" className="w-5 h-5" />
+            <Check className="w-5 h-5" />
             <span>Salvar Sessão</span>
           </button>
         </div>

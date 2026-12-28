@@ -73,7 +73,69 @@
   to { background-position: calc(100% + 7px) -10px; }
 }
 
+@layer base {
+  :root {
+    --wiki-gutter: 1rem;
+    --wiki-width: 72rem;
+    --wiki-target: 44px;
+    --wiki-rule: #bdae95;
+    --wiki-control-radius: 6px;
+  }
+  @media (min-width: 40rem) {
+    :root { --wiki-gutter: 1.5rem; }
+  }
+}
+
 @layer components {
+  .wiki-frame, .wiki-reader {
+    width: 100%;
+    max-width: var(--wiki-width);
+    margin-inline: auto;
+    padding-inline: var(--wiki-gutter);
+    min-width: 0;
+  }
+  .wiki-reader { max-width: 56rem; }
+  .wiki-crumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  .wiki-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--wiki-target);
+    text-underline-offset: 0.25em;
+  }
+  .wiki-crumbs a:hover { text-decoration: underline; }
+  .wiki-confirmation {
+    margin: auto;
+    width: min(32rem, 100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding: var(--wiki-gutter);
+    border-radius: 0.5rem;
+    background: #0f172a;
+    color: #f1f5f9;
+    text-align: left;
+  }
+  .wiki-confirmation::backdrop { background: rgb(0 0 0 / 70%); }
+  .wiki-panel {
+    border: 1px solid var(--wiki-rule);
+    border-radius: 0.5rem;
+    background: rgb(255 255 255 / 80%);
+    overflow-wrap: anywhere;
+  }
+  .wiki-inset { padding: var(--wiki-gutter); }
+  .wiki-control {
+    min-height: var(--wiki-target);
+    border: 1px solid #9b814d;
+    border-radius: var(--wiki-control-radius);
+  }
+
+
   .wiki-button {
     --button-bg: #f5efe5;
     --button-hover: #e8dcc8;
@@ -83,11 +145,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 44px;
-    min-width: 44px;
+    min-height: var(--wiki-target);
+    min-width: var(--wiki-target);
     padding: 0.625rem 1rem;
     border: 1px solid var(--button-border);
-    border-radius: 6px;
+    border-radius: var(--wiki-control-radius);
     background: var(--button-bg);
     color: var(--button-ink);
     font-size: 0.875rem;
@@ -231,6 +293,16 @@ body {
 }
 
 /* Font utilities - Tailwind's font-[] doesn't work with CSS vars */
+.wiki-category-title {
+  font: 600 1.375rem/1.75rem var(--font-crimson);
+  overflow-wrap: anywhere;
+}
+
+@layer base {
+  :where(h1) { font-family: var(--font-cinzel); overflow-wrap: anywhere; }
+  :where(svg.lucide) { stroke-width: 1.75; }
+}
+
 .font-cinzel {
   font-family: var(--font-cinzel);
 }

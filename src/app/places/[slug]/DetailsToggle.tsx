@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Icon } from '@iconify/react'
+import { ChevronDown, ChevronUp, Info } from 'lucide-react'
 
 interface DetailsToggleProps {
   population: string
@@ -20,9 +21,9 @@ export default function DetailsToggle({ population, government, dangerLevel, cli
         onClick={() => setShowDetails(!showDetails)}
         className="flex items-center gap-2 text-amber-700 hover:text-amber-600 text-sm font-medium transition-colors"
       >
-        <Icon icon="game-icons:info" className="w-4 h-4" />
+        <Info className="w-4 h-4" />
         {showDetails ? 'Ocultar detalhes' : 'Ver detalhes rápidos'}
-        <Icon icon={showDetails ? "game-icons:arrow-up" : "game-icons:arrow-down"} className="w-3 h-3" />
+        {showDetails ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" /> }
       </button>
 
       {/* Quick Stats (Collapsible) */}

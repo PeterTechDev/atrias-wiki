@@ -17,7 +17,7 @@ export function WikiSections({
         .filter((s) => !isGameSection(s))
         .map((section, index) => (
           <section key={index} className="min-w-0 break-words">
-            <h2 className="mb-4 border-b border-stone-400/50 pb-2 font-cinzel text-2xl">{section.title}</h2>
+            <h2 className="mb-4 border-b border-stone-400/50 pb-2 font-crimson font-semibold text-2xl">{section.title}</h2>
             <div className="max-w-[70ch] space-y-4 whitespace-pre-wrap font-crimson text-xl leading-relaxed">
               {section.content
                 .split(/\r?\n\s*\r?\n/)

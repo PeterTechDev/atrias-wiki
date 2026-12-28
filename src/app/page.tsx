@@ -3,6 +3,7 @@ import CharacterCarousel from './CharacterCarousel'
 import WikiImage from '@/components/WikiImage'
 import Link from 'next/link'
 import { Icon } from '@iconify/react'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 import Pedraluna from './Pedraluna'
 import LibraryLight from './LibraryLight'
 import HomeAtlas from './HomeAtlas'
@@ -88,32 +89,32 @@ export default async function Home() {
           <Link href="/dice" className={`wiki-spark ${styles.secondary}`}><Icon icon="game-icons:rolling-dices" aria-hidden="true" />Mesa de Dados</Link>
         </div>
       </div>
-      <Link href="#arquivos" className={styles.scrollHint} aria-label="Ver categorias dos arquivos"><Icon icon="mdi:arrow-down" aria-hidden="true" /></Link>
+      <Link href="#arquivos" className={styles.scrollHint} aria-label="Ver categorias dos arquivos"><ArrowDown aria-hidden="true" size="1em" /></Link>
     </section>
 
     <div id="arquivos" className={`${styles.container} ${styles.directory}`}>
       {navigation.map(group => <nav key={group.title} aria-label={group.title}>
         <h2>{group.title}</h2>
         <ul>{group.links.map(link => <li key={link.href}>
-          <Link href={link.href}><span>{link.label}</span><span className={styles.count}>{'count' in link ? (link.count === 0 ? 'Sem registros' : link.count) : <Icon icon="mdi:arrow-right" aria-hidden="true" />}</span></Link>
+          <Link href={link.href}><span>{link.label}</span><span className={styles.count}>{'count' in link ? (link.count === 0 ? 'Sem registros' : link.count) : <ArrowRight aria-hidden="true" size="1em" />}</span></Link>
         </li>)}</ul>
       </nav>)}
     </div>
 
     <section className={styles.places} aria-labelledby="places-title">
       <div className={styles.container}>
-        <div className={styles.sectionHeading}><h2 id="places-title">Lugares em destaque</h2><Link href="/places">Todos os lugares <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
+        <div className={styles.sectionHeading}><h2 id="places-title">Lugares em destaque</h2><Link href="/places">Todos os lugares <ArrowRight aria-hidden="true" size="1em" /></Link></div>
         {stops.length ? <HomeAtlas stops={stops} /> : <p>Explore os lugares no <Link href="/map">mapa do mundo</Link>.</p>}
       </div>
     </section>
 
     <section className={styles.section} aria-labelledby="characters-title">
-      <div className={`${styles.container} ${styles.sectionHeading}`}><h2 id="characters-title">Personagens em destaque</h2><Link href="/characters">Todos os personagens <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
+      <div className={`${styles.container} ${styles.sectionHeading}`}><h2 id="characters-title">Personagens em destaque</h2><Link href="/characters">Todos os personagens <ArrowRight aria-hidden="true" size="1em" /></Link></div>
       <CharacterCarousel>
         {featured.map(({ character, portrait }) => {
           return <Link key={character.id} href={`/characters/${character.slug}`} aria-label={`Conhecer ${character.name}`} className={`wiki-card ${styles.character}`}>
             {portrait && <div className={styles.frame}><WikiImage src={portrait.src} alt={portrait.alt || `Retrato de ${character.name}`} width={480} height={560} loading="lazy" className={styles.portrait} /></div>}
-            <div className={styles.characterText}><h3>{character.name}</h3><p>{wikiLinkText(character.description ?? '') || 'A história deste personagem ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {character.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
+            <div className={styles.characterText}><h3>{character.name}</h3><p>{wikiLinkText(character.description ?? '') || 'A história deste personagem ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {character.name} <ArrowRight aria-hidden="true" size="1em" /></span></div>
           </Link>
         })}
         {!featured.length && <p className={styles.empty}>Veja todos os personagens nos arquivos.</p>}
@@ -121,11 +122,11 @@ export default async function Home() {
     </section>
 
     <section className={`${styles.container} ${styles.section} ${styles.factions}`} aria-labelledby="factions-title">
-      <div className={styles.sectionHeading}><h2 id="factions-title">Ordens e facções</h2><Link href="/factions">Todas as facções <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
+      <div className={styles.sectionHeading}><h2 id="factions-title">Ordens e facções</h2><Link href="/factions">Todas as facções <ArrowRight aria-hidden="true" size="1em" /></Link></div>
       <div className={styles.factionList}>
         {factions.slice(0, 3).map(faction => <Link key={faction.id} href={`/factions/${faction.slug}`} aria-label={`Conhecer ${faction.name}`} className={`wiki-card ${styles.faction}`}>
           <Icon icon="game-icons:rally-the-troops" className={styles.factionIcon} aria-hidden="true" />
-          <div><h3>{faction.name}</h3><p>{wikiLinkText(faction.description ?? '') || 'A história desta facção ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {faction.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
+          <div><h3>{faction.name}</h3><p>{wikiLinkText(faction.description ?? '') || 'A história desta facção ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {faction.name} <ArrowRight aria-hidden="true" size="1em" /></span></div>
         </Link>)}
         {!factions.length && <p className={styles.empty}>Ainda não há facções registradas. Consulte as outras categorias nos arquivos.</p>}
       </div>
@@ -135,7 +136,7 @@ export default async function Home() {
       <div className={`${styles.container} ${styles.aboutContent}`}>
         <div><h2 id="about-title">O arquivo continua com a mesa.</h2><p>A Wiki Átrias reúne o universo criado pelo Mestre e os registros das campanhas. São <strong className={styles.total}>{stats.total}</strong> entradas para consultar e explorar, mesmo sem uma conta.</p></div>
         <div className={styles.contribute}>
-          {process.env.WIKI_EDITING_ENABLED !== 'false' ? <><p>Para contribuir, entre na sua conta e abra a página que deseja editar, ou adicione um novo registro.</p><Link href="/wiki/others/new" className={`wiki-spark ${styles.secondary}`}>Adicionar registro <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></> : <><p>Encontre um nome, um lugar ou uma história para continuar sua leitura.</p><Link href="/search" className={`wiki-spark ${styles.secondary}`}>Pesquisar na wiki <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></>}
+          {process.env.WIKI_EDITING_ENABLED !== 'false' ? <><p>Para contribuir, entre na sua conta e abra a página que deseja editar, ou adicione um novo registro.</p><Link href="/wiki/others/new" className={`wiki-spark ${styles.secondary}`}>Adicionar registro <ArrowRight aria-hidden="true" size="1em" /></Link></> : <><p>Encontre um nome, um lugar ou uma história para continuar sua leitura.</p><Link href="/search" className={`wiki-spark ${styles.secondary}`}>Pesquisar na wiki <ArrowRight aria-hidden="true" size="1em" /></Link></>}
         </div>
       </div>
     </section>
