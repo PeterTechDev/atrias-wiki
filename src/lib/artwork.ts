@@ -6,7 +6,12 @@ const portraits = new Map<string,string>([
   'abigail', 'bertrand', 'marcellus-stone', 'lysandra', 'gwendolyn-de-roccia',
   'isadora', 'barao-aric-valtor', 'thorne-ravenwood',
 ].map(slug => [`/images/characters/solaria/${slug}.png`, `/images/characters/${slug}.png`] as const))
-const originals = new Set<string>(portraits.values())
+const originals = new Set<string>([
+  ...portraits.values(),
+  '/images/characters/lysandra-inteira.png',
+  '/images/characters/gwendolyn-de-roccia-inteira.png',
+  '/images/characters/isadora-inteira.png',
+])
 
 export const controlBelowArt=(src:string)=>originals.has(src)
 

@@ -85,3 +85,9 @@
 .gallery .viewer .links svg {width:15px;height:15px}
 .gallery .viewer :is(button,a):focus-visible {outline:2px solid #ffe7ac;outline-offset:3px}
 .gallery .preview:focus-visible,.gallery .thumbs button:focus-visible { outline: 3px solid #885224; outline-offset:5px }
+
+/* Taller adjacent portraits must leave the navigation row clear. */
+.viewer .stage:has(.sheet [data-portrait=true]) :is(.left,.right) {
+  max-height: 100%;
+  overflow: clip;
+}
