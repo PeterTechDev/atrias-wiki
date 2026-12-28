@@ -123,3 +123,9 @@ O iniciador local com `-VertexAI` usa `THAVEUS_VERTEX_DRAFT_MODEL=gemini-3.1-pro
 
 Em **Configurações → Consumo dos rascunhos**, confira o último pedido e o total estimado dos últimos 30 dias (até 200 pedidos por usuário, navegador e endereço). O registro local guarda métricas por etapa, sem o relato. Inclui chamadas que retornaram contagens mesmo se a revisão não terminou. Fechar a aba antes de receber os dados pode deixar o total incompleto. Voz, transcrição e conversa livre ficam de fora. As tarifas estão em `src/lib/thaveusUsage.ts`. Confira os [preços do Vertex AI](https://cloud.google.com/model-garden/pricing) e use o faturamento do Google Cloud para reconciliar créditos, descontos e impostos.
 
+
+## Consumo do Thaveus no painel administrativo
+
+Aplique db/migrations/20261228000000_thaveus_meter.sql antes de publicar. Em /admin/thaveus, use o acesso administrativo da wiki. Confira o saldo do Google Cloud e salve a conferência inicial. Repita ao renovar o benefício ou identificar consumo externo. O mês civil segue America/Sao_Paulo. THAVEUS_MONTHLY_BRL e THAVEUS_BRL_PER_USD permitem ajustar as referências iniciais. A conferência substitui esses valores no mês selecionado e recalcula os custos em reais. Se houver atraso na cobrança do Google, confira o saldo novamente após a atualização do extrato.
+
+Cada pedido de conversa ou revisão com chamadas Vertex gera uma linha. Transcrição é uma operação separada. O histórico mostra todas as etapas, inclusive o custo conhecido de tentativas com falha. Sem metadados ou preço reconhecido, a estimativa fica parcial. A narração e outros provedores não entram no saldo Vertex. Não há importação retroativa, consulta automática ao Google, bloqueio de uso ou armazenamento de prompts e respostas pelo medidor. Se a gravação falhar, a conversa prossegue e o servidor registra o erro.

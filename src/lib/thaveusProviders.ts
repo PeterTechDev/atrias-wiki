@@ -1,4 +1,5 @@
 import { getVercelOidcToken } from '@vercel/oidc'
+import { meterVertex } from './thaveusMeter'
 import { measure, type Stage, type Notify } from './thaveusUsage'
 import { GoogleAuth } from 'google-auth-library'
 import OpenAI from 'openai'
@@ -110,7 +111,7 @@ export async function vertexRequest(model: string, body: object, timeout = 80000
   const token = await vertexToken().catch(() => null)
   if (!token) throw new ProviderError(401)
   const project = projectId()
-  return post(
+  return meterVertex(model, () => post(
     'https://aiplatform.googleapis.com/v1/projects/' +
       project +
       '/locations/global/publishers/google/models/' +
@@ -119,7 +120,7 @@ export async function vertexRequest(model: string, body: object, timeout = 80000
     { Authorization: 'Bearer ' + token, 'X-Goog-User-Project': project },
     body,
     timeout,
-  )
+  ))
 }
 
 export function draftModel() {

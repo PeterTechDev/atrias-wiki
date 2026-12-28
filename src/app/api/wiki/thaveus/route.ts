@@ -1,3 +1,4 @@
+import { metered } from '@/db/queries/thaveusMeter'
 import { db } from '@/db'
 import { sql } from 'drizzle-orm'
 
@@ -75,18 +76,20 @@ async function handle(req: Request) {
       !/^audio\//i.test(audio.type)
     )
       return fail('Use um áudio de até 4 MB.')
-    try {
-      const [entries, campaigns] = await Promise.all([
-        publicIndex().catch(() => []),
-        destinations().catch(() => []),
-      ])
-      const names = speechVocabulary(entries, campaigns)
-      const raw = await transcribe(audio, names, focus)
-      const result = restoreWikiNames(restoreFocus(raw, focus, names), entries, focus)
-      return result.text ? ok(result) : fail('Não ouvi palavras. Confira a gravação e tente novamente.')
-    } catch {
-      return fail('Não consegui transcrever agora. Tente novamente ou escreva o relato.', 503)
-    }
+    return metered(member.user.id, 'audio', async () => {
+      try {
+        const [entries, campaigns] = await Promise.all([
+          publicIndex().catch(() => []),
+          destinations().catch(() => []),
+        ])
+        const names = speechVocabulary(entries, campaigns)
+        const raw = await transcribe(audio, names, focus)
+        const result = restoreWikiNames(restoreFocus(raw, focus, names), entries, focus)
+        return result.text ? ok(result) : fail('Não ouvi palavras. Confira a gravação e tente novamente.')
+      } catch {
+        return fail('Não consegui transcrever agora. Tente novamente ou escreva o relato.', 503)
+      }
+    })
   }
   const body = await req.json().catch(() => null)
   const owner = member.user.id
@@ -112,30 +115,32 @@ async function handle(req: Request) {
     const input = reviseSchema.parse(body)
     const engine = models().find((o) => o.enabled && o.id === body.engine)?.id
     if (!engine || engine === 'local') return fail('Escolha um modelo para conversar.')
-    try {
-      const fontes = await publicSources([input.original, input.instruction].join(' '), input.focus?.name)
-      const raw = await complete(
-        engine,
-        body.mode === 'single' ? await soulConversation() : conversation,
-        JSON.stringify({ ...input, fontes }),
-      )
-      const result = z
-        .object({ reply: z.string().trim().min(1).max(1200), repetido: z.boolean().default(false) })
-        .parse(JSON.parse(raw))
-      if (result.repetido) {
-        if (input.focus?.action !== 'append' || !fontes.some((f) => f.name === input.focus?.name))
-          result.repetido = false
-        else
-          result.reply =
-            'Encontrei esse detalhe na ficha de ' +
-            input.focus.name +
-            '. Não há nada novo para acrescentar. Se quiser, conte o que mudou.'
+    return metered(owner, 'talk', async () => {
+      try {
+        const fontes = await publicSources([input.original, input.instruction].join(' '), input.focus?.name)
+        const raw = await complete(
+          engine,
+          body.mode === 'single' ? await soulConversation() : conversation,
+          JSON.stringify({ ...input, fontes }),
+        )
+        const result = z
+          .object({ reply: z.string().trim().min(1).max(1200), repetido: z.boolean().default(false) })
+          .parse(JSON.parse(raw))
+        if (result.repetido) {
+          if (input.focus?.action !== 'append' || !fontes.some((f) => f.name === input.focus?.name))
+            result.repetido = false
+          else
+            result.reply =
+              'Encontrei esse detalhe na ficha de ' +
+              input.focus.name +
+              '. Não há nada novo para acrescentar. Se quiser, conte o que mudou.'
+        }
+        const speech = body.narrator === 'windows' ? await windowsSpeech(result.reply) : null
+        return ok({ ...result, speech, sources: fontes.map(({ name, href }) => ({ name, href })) })
+      } catch (error) {
+        return fail(revisionError(engine, error), 503)
       }
-      const speech = body.narrator === 'windows' ? await windowsSpeech(result.reply) : null
-      return ok({ ...result, speech, sources: fontes.map(({ name, href }) => ({ name, href })) })
-    } catch (error) {
-      return fail(revisionError(engine, error), 503)
-    }
+    })
   }
   if (body?.action === 'revise') {
     const input = reviseSchema.parse(body)
@@ -145,7 +150,7 @@ async function handle(req: Request) {
         ? choices.find((o) => o.enabled)
         : choices.find((o) => o.id === body.engine && o.enabled)
     if (!choice) return fail('Modelo não configurado. Escolha outro na lista.')
-    const prepare = async (notify?: Notify) => {
+    const prepare = (notify?: Notify) => metered(owner, 'revise', async () => {
       try {
         const sources =
           input.focus?.action === 'append' && choice.id !== 'local'
@@ -183,7 +188,7 @@ async function handle(req: Request) {
       } catch (error) {
         return fail(revisionError(choice.id, error), 503)
       }
-    }
+    })
     if (choice.id !== 'vertex' || !draftModel() || req.headers.get('accept') !== 'application/x-ndjson')
       return prepare()
     const enc = new TextEncoder()
