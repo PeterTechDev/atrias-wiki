@@ -3,6 +3,7 @@
  */
 
 import Link from 'next/link'
+import styles from './browse.module.css'
 import { Icon } from '@iconify/react'
 import { getEntityCounts } from '@/db/queries/entities'
 
@@ -56,7 +57,7 @@ export default async function BrowsePage() {
             <Link
               key={cat.type}
               href={cat.href}
-              className="group bg-white/80 rounded-lg p-4 sm:p-6 border border-amber-800/20 hover:border-amber-700 hover:bg-white transition-colors last:col-span-full last:border-transparent last:bg-transparent last:py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800"
+              className={`wiki-spark ${styles.card} group bg-white/80 rounded-lg p-4 sm:p-6 border border-amber-800/20 hover:border-amber-700 hover:bg-white transition-colors last:col-span-full last:border-transparent last:bg-transparent last:py-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800`}
             >
               <div className="flex items-start gap-4">
                 <Icon icon={cat.icon} className="mt-1 h-8 w-8 shrink-0 text-amber-800" />
@@ -82,7 +83,7 @@ export default async function BrowsePage() {
             <Link
               key={item.href}
               href={item.href}
-              className="group rounded-lg p-4 sm:px-6 hover:bg-white/40 transition-colors last:col-span-full last:rounded-none last:border-t last:border-amber-800/20 last:pt-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800"
+              className={`wiki-spark ${styles.card} group rounded-lg p-4 sm:px-6 hover:bg-white/40 transition-colors last:col-span-full last:rounded-none last:border-t last:border-amber-800/20 last:pt-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800`}
             >
               <div className="flex items-start gap-4">
                 <Icon icon={item.icon} className="h-8 w-8 shrink-0 text-amber-800" />
