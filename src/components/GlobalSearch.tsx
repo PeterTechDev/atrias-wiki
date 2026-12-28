@@ -117,7 +117,7 @@ function SearchContents({ recent, onSelect, onClose }: { recent: string[]; onSel
         if (event.key === 'ArrowUp' && index === 0) input.current?.focus()
         else links[Math.min(links.length - 1, Math.max(0, index + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus()
       }}>{results.map(result => <li key={result.id}>
-        <Link href={`/${categories[result.type][1]}/${result.slug}`} onClick={() => onSelect(term)} className="block rounded-lg px-3 py-3 hover:bg-amber-100/10 focus-visible:bg-amber-100/10 focus-visible:outline-2 focus-visible:outline-amber-400">
+        <Link href={`/${categories[result.type][1]}/${result.slug}`} onClick={() => onSelect(term)} className="wiki-card block rounded-lg px-3 py-3 hover:bg-amber-100/10 focus-visible:bg-amber-100/10 focus-visible:outline-2 focus-visible:outline-amber-400">
           <span className="text-xs text-amber-100/65">Arquivos › {categories[result.type][0]}</span>
           <span className="mt-1 block break-words font-crimson text-xl font-semibold text-amber-50">{result.name}</span>
           {result.description && <span className="mt-1 line-clamp-2 break-words text-sm leading-6 text-amber-100/75">{wikiLinkText(result.description)}</span>}

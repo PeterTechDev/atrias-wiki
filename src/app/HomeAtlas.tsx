@@ -72,7 +72,7 @@ export default function HomeAtlas({ stops }: { stops: Stop[] }) {
       </div>
     </div>
     <div ref={chapters}>
-      {stops.map((stop, i) => <Link key={stop.slug} className={styles.place} href={`/places/${stop.slug}`}>
+      {stops.map((stop, i) => <Link key={stop.slug} className={`wiki-card ${styles.place}`} href={`/places/${stop.slug}`}>
         <div className={styles.placeText}>
           <span className={styles.step}>0{i + 1} / 0{stops.length}</span>
           <h3>{stop.name}</h3>

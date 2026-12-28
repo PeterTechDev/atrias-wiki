@@ -16,6 +16,7 @@
 .shelf { padding-block:48px 72px; }
 .books { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px; }
 .book { overflow:hidden; border-radius:12px; background:#f8f1e5; }
+.book::before { top: 1px; }
 .jacket { height:clamp(240px,26vw,405px); background-size:cover; background-position:center; }
 .book h2 { font-size:clamp(20px,2vw,30px); line-height:1.2; }
 .book:hover h2,.chapter:hover h3 { color:#844218; }

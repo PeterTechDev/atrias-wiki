@@ -33,7 +33,7 @@ export default async function SessionsCampaignsPage() {
               <Link
                 key={c.id}
                 href={`/sessions/${c.slug}`}
-                className={motion.book}
+                className={`wiki-card ${motion.book}`}
               >
                 <div
                   className={motion.jacket}

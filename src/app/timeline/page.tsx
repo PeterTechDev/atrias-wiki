@@ -919,7 +919,7 @@ export default function TimelinePage() {
                           {/* Event Card */}
                           <div
                             onClick={() => setExpandedEvent(isExpanded ? null : event.id)}
-                            className={`${motion.event} relative cursor-pointer bg-black/40 backdrop-blur-md rounded-2xl border transition-all duration-500 hover:border-opacity-100 ${
+                            className={`wiki-card ${motion.event} relative cursor-pointer bg-black/40 backdrop-blur-md rounded-2xl border transition-all duration-500 hover:border-opacity-100 ${
                               event.importance === 'legendary'
                                 ? 'ring-2 ring-opacity-50'
                                 : ''

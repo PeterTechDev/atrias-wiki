@@ -46,7 +46,7 @@ export function WikiArchiveList({ collection, entries }: { collection: string; e
       {visible.length ? (
         <ul className="divide-y divide-amber-900/20 border-y border-amber-900/30">
           {visible.map((entry) => (
-            <li key={entry.slug} className="relative flex items-start gap-4 py-5 sm:gap-5">
+            <li key={entry.slug} className="wiki-card wiki-card-wide relative flex items-start gap-4 py-5 sm:gap-5">
               <div className="min-w-0 flex-1">
                 <h2 className="font-crimson text-2xl leading-7 font-semibold break-words">
                   <Link href={`/${collection}/${entry.slug}`} className="underline-offset-4 after:absolute after:inset-0 hover:text-amber-800 hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-amber-800">{entry.name}<LinkFeedback /></Link>

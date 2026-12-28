@@ -158,7 +158,7 @@ export default function SearchPage() {
               <Link
                 key={result.id}
                 href={`/${typeToPath[result.type] || result.type}/${result.slug}`}
-                className="block bg-zinc-800 border border-zinc-700 rounded-lg p-4 hover:border-amber-400/50 transition-colors"
+                className="wiki-card block bg-zinc-800 border border-zinc-700 rounded-lg p-4 hover:border-amber-400/50 transition-colors"
               >
                 <div className="flex items-center gap-4">
                   {/* Entity image or fallback icon */}

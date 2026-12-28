@@ -77,7 +77,7 @@ const EntryRow = memo(function EntryRow({ entry, collection, current, index, set
   setActive: (index: number) => void
 }) {
   const places = collection === 'places'
-  return <li data-current={current}
+  return <li className="wiki-card wiki-card-wide" data-current={current}
     onPointerEnter={places ? event => { if (event.pointerType === 'mouse') setActive(index) } : undefined}
     onFocus={places ? () => setActive(index) : undefined}>
     {(collection !== 'places' && collection !== 'characters') && !entry.image

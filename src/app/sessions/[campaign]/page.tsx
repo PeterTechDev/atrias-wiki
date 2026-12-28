@@ -60,7 +60,7 @@ export default async function CampaignPage({ params }: PageProps) {
                   <Link
                     key={ch.id}
                     href={`/sessions/${campaign.slug}/${ch.chapterNumber}`}
-                    className={motion.chapter}
+                    className={`wiki-card ${motion.chapter}`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">

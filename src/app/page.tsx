@@ -111,7 +111,7 @@ export default async function Home() {
       <div className={styles.sectionHeading}><h2 id="characters-title">Personagens em destaque</h2><Link href="/characters">Todos os personagens <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
       <CharacterCarousel>
         {featured.map(({ character, portrait }) => {
-          return <Link key={character.id} href={`/characters/${character.slug}`} aria-label={`Conhecer ${character.name}`} className={styles.character}>
+          return <Link key={character.id} href={`/characters/${character.slug}`} aria-label={`Conhecer ${character.name}`} className={`wiki-card ${styles.character}`}>
             {portrait && <div className={styles.frame}><WikiImage src={portrait.src} alt={portrait.alt || `Retrato de ${character.name}`} width={480} height={560} loading="lazy" className={styles.portrait} /></div>}
             <div><h3>{character.name}</h3><p>{wikiLinkText(character.description ?? '') || 'A história deste personagem ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {character.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
           </Link>
@@ -123,7 +123,7 @@ export default async function Home() {
     <section className={`${styles.container} ${styles.section} ${styles.factions}`} aria-labelledby="factions-title">
       <div className={styles.sectionHeading}><h2 id="factions-title">Ordens e facções</h2><Link href="/factions">Todas as facções <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></div>
       <div className={styles.factionList}>
-        {factions.slice(0, 3).map(faction => <Link key={faction.id} href={`/factions/${faction.slug}`} aria-label={`Conhecer ${faction.name}`} className={styles.faction}>
+        {factions.slice(0, 3).map(faction => <Link key={faction.id} href={`/factions/${faction.slug}`} aria-label={`Conhecer ${faction.name}`} className={`wiki-card ${styles.faction}`}>
           <Icon icon="game-icons:rally-the-troops" className={styles.factionIcon} aria-hidden="true" />
           <div><h3>{faction.name}</h3><p>{wikiLinkText(faction.description ?? '') || 'A história desta facção ainda não foi registrada.'}</p><span className={styles.readLink}>Conhecer {faction.name} <Icon icon="mdi:arrow-right" aria-hidden="true" /></span></div>
         </Link>)}
