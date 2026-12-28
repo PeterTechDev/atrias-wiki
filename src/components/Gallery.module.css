@@ -22,7 +22,7 @@
 .seal>svg,.seal>img {width:100%;height:auto;display:block}
 .seal>svg {mask-image:linear-gradient(#000c,#000c),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.38' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 0 0 0 -1.75'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");}
 .paper[data-portrait=true] .seal {margin-top:-36px;transform:rotate(-22deg);background:radial-gradient(circle,#eedcbfca 45%,#ead9b990 65%,transparent 69%)}
-.caption {margin:6px auto 16px;font:18px/1.4 var(--font-crimson)}
+.caption {color:#402615;margin:6px auto 16px;font:18px/1.4 var(--font-crimson)}
 .atlas {display:block;width:100%;cursor:zoom-in}
 .preview,.sheet,.left,.right { filter:drop-shadow(1px 4px 3px #28160438) drop-shadow(3px 14px 15px #160d0538); }
 .preview { position:relative; transform:rotate(-1.5deg); }
