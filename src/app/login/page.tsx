@@ -9,6 +9,7 @@ import { profilePhotoError } from '@/lib/profilePhoto'
 import { Avatar, useAuth } from '@/components/AuthProvider'
 import { avatars, authError } from '@/lib/accountUi'
 import { signupPasswordError } from '@/lib/signupPassword'
+import Gizmo, { gizmoStage } from './Gizmo'
 
 const inputClass = 'mt-2 min-h-11 w-full rounded-md border border-amber-200/30 bg-slate-950/50 px-3 py-2 text-white focus:border-amber-400 focus:outline-2 focus:outline-amber-400'
 const buttonClass = 'wiki-button wiki-button-primary'
@@ -156,6 +157,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [signedIn, setSignedIn] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const confirmationRef = useRef<HTMLInputElement>(null)
@@ -220,6 +222,7 @@ export default function LoginPage() {
       } else {
         const { error } = await (await neonClient()).signIn.email({ email, password })
         if (error) throw error
+        setSignedIn(true)
         window.location.assign(nextPath)
       }
     } catch (error) {
@@ -235,10 +238,14 @@ export default function LoginPage() {
               {!user && mode === 'signup' && <div className="block"><label htmlFor="confirm_password">Confirmar senha</label><div className="relative mt-1"><input ref={confirmationRef} id="confirm_password" name="confirm_password" type={showConfirmation ? 'text' : 'password'} autoComplete="new-password" required minLength={8} maxLength={128} aria-invalid={error === 'As senhas não coincidem.'} aria-describedby={error === 'As senhas não coincidem.' ? 'confirm-password-error' : undefined} className={`${inputClass} pr-24`} /><button type="button" onClick={() => setShowConfirmation(value => !value)} aria-label={showConfirmation ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'} className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs text-amber-300 hover:bg-amber-100/10 focus-visible:outline-2 focus-visible:outline-amber-400">{showConfirmation ? 'Ocultar' : 'Mostrar'}</button></div>{error === 'As senhas não coincidem.' && <span id="confirm-password-error" role="alert" className="mt-1 block text-sm text-red-200">As senhas não coincidem.</span>}</div>}
   </>
 
+  const signingIn = !user && mode === 'login'
+
   return <main className="min-h-screen bg-[#0a1628] px-4 py-10 text-amber-50">
-    <div className={`mx-auto ${user || mode === 'signup' ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className={`mx-auto ${signingIn ? 'max-w-lg md:max-w-4xl' : 'max-w-3xl'}`}>
       <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded text-sm text-amber-200 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300"><ArrowLeft size={16} aria-hidden="true" />Voltar à wiki</Link>
-      <section className="mt-4 rounded-xl border border-amber-200/20 bg-slate-900/80 p-5 sm:p-8">
+      <div className="mt-4 md:flex md:items-center md:justify-center md:gap-8">
+      {signingIn && (loading ? <div className={gizmoStage} /> : <Gizmo mood={signedIn ? 'success' : error ? 'error' : 'idle'} />)}
+      <section className={`w-full min-w-0 rounded-xl border border-amber-200/20 bg-slate-900/80 p-5 sm:p-8 ${signingIn ? 'md:max-w-lg' : ''}`}>
         <h1 className="font-cinzel text-3xl text-[#c6a862]">{user ? 'Meu perfil' : mode === 'signup' ? 'Criar conta' : 'Entrar na wiki'}</h1>
         <p className="mt-3 text-sm text-slate-300">{user ? 'Escolha como você aparece nas crônicas de Átrias.' : 'Faça parte das crônicas de Átrias. A leitura continua aberta a todos.'}</p>
         {loading ? <p role="status" className="mt-6">Carregando conta…</p> : <>
@@ -257,6 +264,7 @@ export default function LoginPage() {
         </>}
         {error && error !== 'As senhas não coincidem.' && <p role="alert" className="mt-5 rounded border border-red-400/40 bg-red-950/30 p-3 text-sm text-red-200">{error}</p>}
       </section>
+      </div>
     </div>
   </main>
 }
