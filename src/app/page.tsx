@@ -83,9 +83,9 @@ export default async function Home() {
         <h1 id="home-title">Wiki Átrias</h1>
         <p className={styles.subtitle}>Desvende as crônicas de Átrias.</p>
         <div className={styles.actions}>
-          <Link href="/browse" className={styles.primary}><Icon icon="game-icons:book-cover" aria-hidden="true" />Explorar os arquivos</Link>
-          <Link href="/map" className={styles.secondary}><Icon icon="game-icons:treasure-map" aria-hidden="true" />Ver o mapa do mundo</Link>
-          <Link href="/dice" className={styles.secondary}><Icon icon="game-icons:rolling-dices" aria-hidden="true" />Mesa de Dados</Link>
+          <Link href="/browse" className={`wiki-spark ${styles.primary}`}><Icon icon="game-icons:book-cover" aria-hidden="true" />Explorar os arquivos</Link>
+          <Link href="/map" className={`wiki-spark ${styles.secondary}`}><Icon icon="game-icons:treasure-map" aria-hidden="true" />Ver o mapa do mundo</Link>
+          <Link href="/dice" className={`wiki-spark ${styles.secondary}`}><Icon icon="game-icons:rolling-dices" aria-hidden="true" />Mesa de Dados</Link>
         </div>
       </div>
       <Link href="#arquivos" className={styles.scrollHint} aria-label="Ver categorias dos arquivos"><Icon icon="mdi:arrow-down" aria-hidden="true" /></Link>
@@ -135,7 +135,7 @@ export default async function Home() {
       <div className={`${styles.container} ${styles.aboutContent}`}>
         <div><h2 id="about-title">O arquivo continua com a mesa.</h2><p>A Wiki Átrias reúne o universo criado pelo Mestre e os registros das campanhas. São <strong className={styles.total}>{stats.total}</strong> entradas para consultar e explorar, mesmo sem uma conta.</p></div>
         <div className={styles.contribute}>
-          {process.env.WIKI_EDITING_ENABLED !== 'false' ? <><p>Para contribuir, entre na sua conta e abra a página que deseja editar, ou adicione um novo registro.</p><Link href="/wiki/others/new" className={styles.secondary}>Adicionar registro <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></> : <><p>Encontre um nome, um lugar ou uma história para continuar sua leitura.</p><Link href="/search" className={styles.secondary}>Pesquisar na wiki <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></>}
+          {process.env.WIKI_EDITING_ENABLED !== 'false' ? <><p>Para contribuir, entre na sua conta e abra a página que deseja editar, ou adicione um novo registro.</p><Link href="/wiki/others/new" className={`wiki-spark ${styles.secondary}`}>Adicionar registro <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></> : <><p>Encontre um nome, um lugar ou uma história para continuar sua leitura.</p><Link href="/search" className={`wiki-spark ${styles.secondary}`}>Pesquisar na wiki <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></>}
         </div>
       </div>
     </section>
