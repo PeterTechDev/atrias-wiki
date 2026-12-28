@@ -94,7 +94,7 @@ export function WikiTextEditor({ value, onChange, ...props }: Omit<TextareaHTMLA
         <input autoFocus value={query} onChange={event => search(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} className="mt-1 min-h-11 w-full rounded border border-slate-300 px-3" />
       </label>
       <p role="status" className="mt-2 text-sm">{status}</p>
-      <ul className="max-h-60 overflow-y-auto">{results.map(page => <li key={page.id}><button type="button" className="min-h-11 w-full rounded px-2 py-2 text-left hover:bg-amber-50 focus-visible:outline-2" onClick={() => insert(page)}>{page.name}<span className="ml-2 break-all text-xs text-slate-500">/{entityTypeToCollection[page.type]}/{page.slug}</span></button></li>)}</ul>
+      <ul className="max-h-60 overflow-y-auto">{results.map(page => <li key={page.id}><button type="button" className="min-h-11 w-full rounded px-2 py-2 text-left hover:bg-amber-50 focus-visible:outline-2" onClick={() => insert(page)}>{page.name}<span className="ml-2 break-all text-xs text-slate-600">/{entityTypeToCollection[page.type]}/{page.slug}</span></button></li>)}</ul>
       <button type="button" className="wiki-button wiki-button-quiet mt-2" onClick={close}>Cancelar</button>
     </div>}
     {preview && <div className="wiki-inline-preview mt-3 whitespace-pre-wrap break-words rounded border border-stone-300 bg-white p-4 text-slate-800">{value.trim() ? <WikiText text={value} /> : <em>Escreva um trecho para visualizar a prévia.</em>}</div>}

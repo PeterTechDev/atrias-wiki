@@ -54,9 +54,9 @@ export function AdminEntityTable({
                       e.status === 'draft'
                         ? 'bg-slate-100 text-slate-600'
                         : e.status === 'review'
-                          ? 'bg-amber-100 text-amber-700'
+                          ? 'bg-amber-100 text-amber-800'
                           : e.status === 'published'
-                            ? 'bg-green-100 text-green-700'
+                            ? 'bg-green-100 text-green-800'
                             : 'bg-slate-100 text-slate-700'
                     }`}
                   >
@@ -97,7 +97,7 @@ export function AdminEntityTable({
               <div className="space-y-2">
                 <p className="text-sm">
                   No {label.toLowerCase()} found.{' '}
-                  <Link href={`/admin/${collection}/new`} className="text-amber-700 hover:text-amber-800 font-semibold">
+                  <Link href={`/admin/${collection}/new`} className="text-amber-800 hover:text-amber-950 font-semibold">
                     Add the first one.
                   </Link>
                 </p>

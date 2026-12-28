@@ -171,7 +171,7 @@
 @keyframes drift { to { transform: translateY(19%) scale(1.08); } }
 @keyframes orbit { to { transform: rotate(62deg) scale(1.22); opacity: 0; } }
 @keyframes approach { to { transform: translateY(7%) scale(1.12); } }
-@keyframes lift { from { transform: translateY(18px); opacity: .6; } }
+@keyframes lift { from { transform: translateY(18px); } }
 @media (prefers-reduced-motion: no-preference) {
   .sheet { transition: transform 650ms cubic-bezier(.22,.75,.22,1); }
   .arrow,.portrait img,.medallion img { transition: transform 350ms cubic-bezier(.16,1,.3,1); }

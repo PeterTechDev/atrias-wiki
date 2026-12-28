@@ -46,7 +46,7 @@ export function AdminShell({
 
       <footer className="mt-auto bg-[#0a1628] text-white py-8 px-6 border-t border-amber-400/10">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-amber-400/60 font-crimson italic">{variant === 'admin' ? 'Admin tools — handle with care.' : 'Contribuição da comunidade Átrias.'}</p>
+          <p className="text-amber-300/80 font-crimson italic">{variant === 'admin' ? 'Admin tools — handle with care.' : 'Contribuição da comunidade Átrias.'}</p>
         </div>
       </footer>
     </main>

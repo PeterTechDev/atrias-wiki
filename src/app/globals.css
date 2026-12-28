@@ -245,18 +245,24 @@ body {
 
 /* Comet animations now handled by CinematicComet component */
 
-/* Placeholder contrast fix */
+/* Allow component hints to override the default on dark surfaces. */
+@layer base {
 ::placeholder {
-  color: #78716c; /* stone-500 — readable on cream background */
+  color: #605647;
   opacity: 1;
 }
+
+}
+
+/* Dark search surfaces need lighter hints than the parchment editors. */
+.wiki-dark-search::placeholder { color: #bcc9db; }
 
 /* Date input placeholder (browser-native) */
 input[type="date"]::-webkit-datetime-edit-text,
 input[type="date"]::-webkit-datetime-edit-month-field,
 input[type="date"]::-webkit-datetime-edit-day-field,
 input[type="date"]::-webkit-datetime-edit-year-field {
-  color: #78716c;
+  color: inherit;
 }
 
 @keyframes quillWrite {

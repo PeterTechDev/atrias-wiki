@@ -831,7 +831,7 @@ export default function TimelinePage() {
                       setSelectedEra(null)
                       setSelectedCategories([])
                     }}
-                    className="mt-4 text-amber-500/70 hover:text-amber-400 text-sm flex items-center gap-1"
+                    className="mt-4 text-amber-300/80 hover:text-amber-400 text-sm flex items-center gap-1"
                   >
                     <Icon icon="game-icons:cancel" className="w-4 h-4" />
                     Limpar filtros
@@ -991,7 +991,7 @@ export default function TimelinePage() {
                                   <div className="flex flex-wrap gap-4 pt-4 border-t border-white/10">
                                     {event.relatedCharacters?.length > 0 && (
                                       <div>
-                                        <span className="text-amber-100/50 text-xs uppercase">
+                                        <span className="text-amber-100/75 text-xs uppercase">
                                           Personagens:
                                         </span>
                                         <div className="flex flex-wrap gap-1 mt-1">
@@ -1010,7 +1010,7 @@ export default function TimelinePage() {
                                     )}
                                     {event.relatedPlaces?.length > 0 && (
                                       <div>
-                                        <span className="text-amber-100/50 text-xs uppercase">
+                                        <span className="text-amber-100/75 text-xs uppercase">
                                           Lugares:
                                         </span>
                                         <div className="flex flex-wrap gap-1 mt-1">
@@ -1029,7 +1029,7 @@ export default function TimelinePage() {
                                     )}
                                     {(relatedFactions?.length ?? 0) > 0 && (
                                       <div>
-                                        <span className="text-amber-100/50 text-xs uppercase">
+                                        <span className="text-amber-100/75 text-xs uppercase">
                                           Facções:
                                         </span>
                                         <div className="flex flex-wrap gap-1 mt-1">
@@ -1077,7 +1077,7 @@ export default function TimelinePage() {
                 <p className="text-amber-100/60 italic text-lg font-serif">
                   "O futuro ainda não foi escrito..."
                 </p>
-                <p className="text-amber-500/60 text-sm mt-2">
+                <p className="text-amber-300/80 text-sm mt-2">
                   — Provérbio da Chama Branca
                 </p>
               </div>
@@ -1098,7 +1098,7 @@ export default function TimelinePage() {
                 </p>
                 <button
                   onClick={stopWitnessMode}
-                  className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg transition-all"
+                  className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold rounded-lg transition-all"
                 >
                   {uiCopy.exploreTimeline}
                 </button>
@@ -1115,23 +1115,23 @@ export default function TimelinePage() {
                 <div className="text-2xl font-cinzel font-bold text-amber-400">
                   {timelineData.eras.length}
                 </div>
-                <div className="text-amber-100/50 text-xs">Eras</div>
+                <div className="text-amber-100/75 text-xs">Eras</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-cinzel font-bold text-amber-400">
                   {filteredEvents.length}
                 </div>
-                <div className="text-amber-100/50 text-xs">Eventos</div>
+                <div className="text-amber-100/75 text-xs">Eventos</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-cinzel font-bold text-amber-400">
                   {filteredEvents.filter((e) => e.importance === 'legendary').length}
                 </div>
-                <div className="text-amber-100/50 text-xs">Lendários</div>
+                <div className="text-amber-100/75 text-xs">Lendários</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-cinzel font-bold text-amber-400">7</div>
-                <div className="text-amber-100/50 text-xs">Continentes</div>
+                <div className="text-amber-100/75 text-xs">Continentes</div>
               </div>
             </div>
           </div>

@@ -46,7 +46,7 @@ function MetadataToggle({ label, items }: { label: string; items: string[] | nul
   if (!items || items.length === 0) return null
   return (
     <div className="flex flex-wrap gap-2">
-      <span className="text-amber-700 font-crimson text-sm font-semibold">{label}:</span>
+      <span className="text-amber-800 font-crimson text-sm font-semibold">{label}:</span>
       {items.map((it, idx) => (
         <span key={`${it}-${idx}`} className="text-sm text-slate-600 font-crimson bg-amber-50 px-2 py-0.5 rounded">
           {it}
@@ -119,15 +119,15 @@ export default async function SessionLogPage({ params }: PageProps) {
             {/* Decorative end */}
             <div className="flex items-center justify-center gap-4 mt-10 mb-6">
               <div className="h-px bg-amber-300/50 flex-1" />
-              <span className="text-amber-400 font-cinzel text-sm">✦</span>
+              <span className="text-amber-800 font-cinzel text-sm">✦</span>
               <div className="h-px bg-amber-300/50 flex-1" />
             </div>
 
             {/* Attribution */}
             <div className="text-center mb-8">
-              <span className="font-crimson italic text-slate-500">
+              <span className="font-crimson italic text-slate-600">
                 Registrado por{' '}
-                <Link href="/characters/thaveus" className="text-amber-700 hover:text-amber-900 transition-colors">
+                <Link href="/characters/thaveus" className="text-amber-800 hover:text-amber-900 transition-colors">
                   Thaveus, O Escriba
                 </Link>
               </span>
@@ -136,14 +136,14 @@ export default async function SessionLogPage({ params }: PageProps) {
             {/* Metadata toggle */}
             {hasMetadata && (
               <details className="border-t border-amber-200 pt-4 mt-4">
-                <summary className="cursor-pointer flex items-center gap-2 text-slate-500 hover:text-amber-700 transition-colors text-sm font-crimson">
+                <summary className="cursor-pointer flex items-center gap-2 text-slate-600 hover:text-amber-800 transition-colors text-sm font-crimson">
                   <Icon icon="game-icons:info" className="w-4 h-4" />
                   <span>Ver detalhes da sessão</span>
                 </summary>
                 <div className="mt-4 space-y-3 pl-6">
               {played && (
                     <div className="flex gap-2 text-sm">
-                      <span className="text-amber-700 font-crimson font-semibold">Data:</span>
+                      <span className="text-amber-800 font-crimson font-semibold">Data:</span>
                       <span className="text-slate-600 font-crimson">{played}</span>
                     </div>
                   )}
@@ -234,14 +234,14 @@ export default async function SessionLogPage({ params }: PageProps) {
 
           {(keyEvents.length > 0 || quotes.length > 0 || cliffhanger || transcript) && (
             <details className="border-t border-amber-200 pt-4 mt-10">
-              <summary className="cursor-pointer flex items-center gap-2 text-slate-500 hover:text-amber-700 transition-colors text-sm font-crimson">
+              <summary className="cursor-pointer flex items-center gap-2 text-slate-600 hover:text-amber-800 transition-colors text-sm font-crimson">
                 <Icon icon="game-icons:info" className="w-4 h-4" />
                 <span>Ver detalhes</span>
               </summary>
               <div className="mt-4 space-y-4 pl-6">
                 {keyEvents.length > 0 && (
                   <div>
-                    <p className="text-amber-700 font-crimson text-sm font-semibold mb-1">Eventos</p>
+                    <p className="text-amber-800 font-crimson text-sm font-semibold mb-1">Eventos</p>
                     <ul className="list-disc list-inside text-slate-600 font-crimson text-sm space-y-1">
                       {keyEvents.map((ev, i) => (
                         <li key={i}>{ev}</li>
@@ -252,7 +252,7 @@ export default async function SessionLogPage({ params }: PageProps) {
 
                 {quotes.length > 0 && (
                   <div>
-                    <p className="text-amber-700 font-crimson text-sm font-semibold mb-1">Citações</p>
+                    <p className="text-amber-800 font-crimson text-sm font-semibold mb-1">Citações</p>
                     <ul className="list-disc list-inside text-slate-600 font-crimson text-sm space-y-1">
                       {quotes.map((q, i) => (
                         <li key={i}>{q}</li>
@@ -269,7 +269,7 @@ export default async function SessionLogPage({ params }: PageProps) {
 
                 {transcript && (
                   <div>
-                    <p className="text-amber-700 font-crimson text-sm font-semibold mb-1">Transcrição</p>
+                    <p className="text-amber-800 font-crimson text-sm font-semibold mb-1">Transcrição</p>
                     <div className="bg-[#faf8f5] border border-amber-200 rounded-lg p-3 text-slate-700 font-crimson text-sm whitespace-pre-wrap">
                       {transcript}
                     </div>

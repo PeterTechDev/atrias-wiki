@@ -329,7 +329,7 @@ export default function NewSessionPage() {
 
   if (sessionCreateView(authLoading, user) !== 'form') {
     return (
-      <main className="min-h-screen bg-[#e8dcc8]">
+      <main className="min-h-screen bg-[#e8dcc8] text-slate-800">
         <div className="max-w-4xl mx-auto px-6 py-4">
           <nav className="flex items-center gap-2 text-sm text-slate-600">
             <Link href="/" className="hover:text-amber-700">Home</Link>
@@ -347,7 +347,7 @@ export default function NewSessionPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#e8dcc8]">
+    <main className="min-h-screen bg-[#e8dcc8] text-slate-800">
 
 
       {/* Breadcrumb */}
@@ -385,9 +385,9 @@ export default function NewSessionPage() {
                 : 'border-transparent bg-white/80 hover:border-amber-300'
             }`}
           >
-            <Icon icon="game-icons:lightning-helix" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
+            <Icon icon="game-icons:lightning-helix" className="w-8 h-8 mx-auto mb-2 text-amber-800" />
             <p className="font-cinzel text-sm text-slate-800">Rápido</p>
-            <p className="text-xs text-slate-500 mt-1">Responda perguntas</p>
+            <p className="text-xs text-slate-600 mt-1">Responda perguntas</p>
           </button>
 
           <button
@@ -398,9 +398,9 @@ export default function NewSessionPage() {
                 : 'border-transparent bg-white/80 hover:border-amber-300'
             }`}
           >
-            <Icon icon="game-icons:scroll-unfurled" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
+            <Icon icon="game-icons:scroll-unfurled" className="w-8 h-8 mx-auto mb-2 text-amber-800" />
             <p className="font-cinzel text-sm text-slate-800">Texto Livre</p>
-            <p className="text-xs text-slate-500 mt-1">Cole notas, AI estrutura</p>
+            <p className="text-xs text-slate-600 mt-1">Cole notas, AI estrutura</p>
           </button>
 
           <button
@@ -411,9 +411,9 @@ export default function NewSessionPage() {
                 : 'border-transparent bg-white/80 hover:border-amber-300'
             }`}
           >
-            <Icon icon="game-icons:audio-cassette" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
+            <Icon icon="game-icons:audio-cassette" className="w-8 h-8 mx-auto mb-2 text-amber-800" />
             <p className="font-cinzel text-sm text-slate-800">Áudio</p>
-            <p className="text-xs text-slate-500 mt-1">Upload → transcrição</p>
+            <p className="text-xs text-slate-600 mt-1">Upload → transcrição</p>
           </button>
 
           <button
@@ -424,9 +424,9 @@ export default function NewSessionPage() {
                 : 'border-transparent bg-white/80 hover:border-amber-300'
             }`}
           >
-            <Icon icon="game-icons:feather" className="w-8 h-8 mx-auto mb-2 text-amber-600" />
+            <Icon icon="game-icons:feather" className="w-8 h-8 mx-auto mb-2 text-amber-800" />
             <p className="font-cinzel text-sm text-slate-800">Manual</p>
-            <p className="text-xs text-slate-500 mt-1">Escreva você mesmo</p>
+            <p className="text-xs text-slate-600 mt-1">Escreva você mesmo</p>
           </button>
         </div>
       </div>
@@ -435,16 +435,16 @@ export default function NewSessionPage() {
       <div className="max-w-4xl mx-auto px-6 mb-6">
         <div className="bg-white/80 rounded-lg shadow-lg p-6">
           <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
-            <Icon icon="game-icons:info" className="w-5 h-5 text-amber-600" />
+            <Icon icon="game-icons:info" className="w-5 h-5 text-amber-800" />
             Informações Básicas
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Campanha <span className="text-red-500">*</span></label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Campanha <span className="text-red-700">*</span></label>
               <select
                 value={campaign}
                 onChange={(e) => setCampaign(e.target.value)}
-                className={`w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 ${campaign ? 'text-slate-700' : 'text-stone-500'}`}
+                className={`w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800 ${campaign ? 'text-slate-700' : 'text-stone-700'}`}
               >
                 <option value="">Selecione...</option>
                 {campaigns.map((c) => (
@@ -455,26 +455,26 @@ export default function NewSessionPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Número da Sessão <span className="text-red-500">*</span></label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Número da Sessão <span className="text-red-700">*</span></label>
               <input
                 type="number"
                 value={sessionNumber}
                 onChange={(e) => setSessionNumber(e.target.value ? Number.parseInt(e.target.value, 10) : '')}
                 placeholder="Ex: 42"
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Data da Sessão <span className="text-red-500">*</span></label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Data da Sessão <span className="text-red-700">*</span></label>
               <input
                 type="date"
                 value={playDate}
                 onChange={(e) => setPlayDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
               />
             </div>
           </div>
-          <p className="text-sm text-slate-500 mt-4">* Campos obrigatórios</p>
+          <p className="text-sm text-slate-600 mt-4">* Campos obrigatórios</p>
 
           {error && (
             <div className="mt-4 p-3 bg-red-50 rounded-lg border border-red-200 text-red-800 text-sm">
@@ -490,7 +490,7 @@ export default function NewSessionPage() {
           {inputMode === 'quick' && (
             <>
               <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
-                <Icon icon="game-icons:lightning-helix" className="w-5 h-5 text-amber-600" />
+                <Icon icon="game-icons:lightning-helix" className="w-5 h-5 text-amber-800" />
                 Perguntas Rápidas
               </h2>
               <p className="text-sm text-slate-600 mb-4">
@@ -499,14 +499,14 @@ export default function NewSessionPage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">
-                    O que aconteceu? <span className="text-slate-400">(resumo rápido)</span>
+                    O que aconteceu? <span className="text-slate-600">(resumo rápido)</span>
                   </label>
                   <textarea
                     value={quickWhat}
                     onChange={(e) => setQuickWhat(e.target.value)}
                     placeholder="Ex: O grupo explorou as ruínas, encontrou uma armadilha e lutou contra goblins"
                     rows={3}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
                   />
                 </div>
                 <div>
@@ -516,7 +516,7 @@ export default function NewSessionPage() {
                     value={quickWho}
                     onChange={(e) => setQuickWho(e.target.value)}
                     placeholder="Ex: Idris, Aria, Theron"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
                   />
                 </div>
                 <div>
@@ -526,7 +526,7 @@ export default function NewSessionPage() {
                     value={quickFound}
                     onChange={(e) => setQuickFound(e.target.value)}
                     placeholder="Ex: Um mapa antigo e uma espada mágica"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
                   />
                 </div>
                 <div>
@@ -536,7 +536,7 @@ export default function NewSessionPage() {
                     value={quickNext}
                     onChange={(e) => setQuickNext(e.target.value)}
                     placeholder="Ex: Precisam decidir se seguem o mapa ou voltam à cidade"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
                   />
                 </div>
               </div>
@@ -546,7 +546,7 @@ export default function NewSessionPage() {
           {inputMode === 'text' && (
             <>
               <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
-                <Icon icon="game-icons:scroll-unfurled" className="w-5 h-5 text-amber-600" />
+                <Icon icon="game-icons:scroll-unfurled" className="w-5 h-5 text-amber-800" />
                 Texto Livre
               </h2>
               <p className="text-sm text-slate-600 mb-4">
@@ -557,7 +557,7 @@ export default function NewSessionPage() {
                 onChange={(e) => setRawText(e.target.value)}
                 placeholder="Cole aqui suas anotações da sessão..."
                 rows={10}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 font-mono text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800 font-mono text-sm"
               />
             </>
           )}
@@ -565,7 +565,7 @@ export default function NewSessionPage() {
           {inputMode === 'audio' && (
             <>
               <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
-                <Icon icon="game-icons:audio-cassette" className="w-5 h-5 text-amber-600" />
+                <Icon icon="game-icons:audio-cassette" className="w-5 h-5 text-amber-800" />
                 Upload de Áudio
               </h2>
               <p className="text-sm text-slate-600 mb-4">
@@ -608,7 +608,7 @@ export default function NewSessionPage() {
                   {audioFile ? (
                     <Icon icon="game-icons:check-mark" className="w-6 h-6 text-green-700" />
                   ) : (
-                    <Icon icon="game-icons:cursor" className="w-6 h-6 text-slate-500" />
+                    <Icon icon="game-icons:cursor" className="w-6 h-6 text-slate-600" />
                   )}
                 </div>
 
@@ -639,33 +639,33 @@ export default function NewSessionPage() {
           {inputMode === 'manual' && (
             <>
               <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
-                <Icon icon="game-icons:feather" className="w-5 h-5 text-amber-600" />
+                <Icon icon="game-icons:feather" className="w-5 h-5 text-amber-800" />
                 Escrita Manual
               </h2>
               <p className="text-sm text-slate-600 mb-4">Escreva o log da sessão do seu jeito.</p>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Título da Sessão <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Título da Sessão <span className="text-red-700">*</span></label>
                   <input
                     type="text"
                     value={manualTitle}
                     onChange={(e) => setManualTitle(e.target.value)}
                     placeholder="Ex: A Queda de Solaria"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Resumo da Sessão <span className="text-red-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Resumo da Sessão <span className="text-red-700">*</span></label>
                   <textarea
                     value={manualSummary}
                     onChange={(e) => setManualSummary(e.target.value)}
                     placeholder="Descreva o que aconteceu na sessão..."
                     rows={10}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-500 focus:border-amber-800 focus:ring-1 focus:ring-amber-800"
                   />
                 </div>
               </div>
-              <p className="text-sm text-slate-500 mt-4">* Campos obrigatórios</p>
+              <p className="text-sm text-slate-600 mt-4">* Campos obrigatórios</p>
             </>
           )}
 
@@ -675,7 +675,7 @@ export default function NewSessionPage() {
               <button
                 onClick={handleGenerate}
                 disabled={isProcessing}
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white px-6 py-3 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-800 to-amber-900 hover:from-amber-900 hover:to-amber-950 text-white px-6 py-3 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <>
@@ -701,7 +701,7 @@ export default function NewSessionPage() {
         <div className="max-w-4xl mx-auto px-6 mb-6">
           <div className="bg-white/80 rounded-lg shadow-lg p-6 border-2 border-amber-400">
             <h2 className="font-cinzel text-lg text-slate-800 mb-4 flex items-center gap-2">
-              <Icon icon="game-icons:crystal-ball" className="w-5 h-5 text-amber-600" />
+              <Icon icon="game-icons:crystal-ball" className="w-5 h-5 text-amber-800" />
               Preview do Log Gerado
             </h2>
 
@@ -784,7 +784,7 @@ export default function NewSessionPage() {
             <div className="mt-4 flex gap-3">
               <button
                 onClick={handleSave}
-                className="flex-1 flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-green-800 hover:bg-green-900 text-white px-6 py-3 rounded-lg transition-colors"
               >
                 <Icon icon="game-icons:check-mark" className="w-5 h-5" />
                 <span>Salvar Sessão</span>
@@ -806,7 +806,7 @@ export default function NewSessionPage() {
         <div className="max-w-4xl mx-auto px-6 mb-6">
           <button
             onClick={handleSave}
-            className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors"
+            className="w-full flex items-center justify-center gap-2 bg-green-800 hover:bg-green-900 text-white px-6 py-3 rounded-lg transition-colors"
           >
             <Icon icon="game-icons:check-mark" className="w-5 h-5" />
             <span>Salvar Sessão</span>
@@ -817,10 +817,10 @@ export default function NewSessionPage() {
       {/* Footer */}
       <footer className="bg-[#0a1628] text-white py-8 px-6">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-amber-400/60 font-crimson italic">
+          <p className="text-amber-300/80 font-crimson italic">
             "Cada sessão é um capítulo. Cada decisão, uma linha na história de Átrias."
           </p>
-          <p className="text-slate-500 text-sm mt-4">Wiki Átrias © 2026</p>
+          <p className="text-slate-300 text-sm mt-4">Wiki Átrias © 2026</p>
         </div>
       </footer>
     </main>

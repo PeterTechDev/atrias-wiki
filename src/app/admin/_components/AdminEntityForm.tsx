@@ -789,7 +789,7 @@ export function AdminEntityForm({
             type="button"
             onClick={onMagicPen}
             disabled={isMagicPenLoading || !values.name.trim()}
-            className="inline-flex shrink-0 items-center gap-2 rounded bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-2 rounded bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-500/20 disabled:opacity-60"
             title={values.description.trim() ? 'Enhance in Thaveus\'s voice' : 'Generate a draft in Thaveus\'s voice'}
           >
             {isMagicPenLoading ? (

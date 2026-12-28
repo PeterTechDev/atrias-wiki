@@ -249,7 +249,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                 placeholder="Lugar, pessoa ou ofício"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-slate-800/50 border border-amber-900/30 rounded-lg text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-600/50"
+                className="w-full pl-9 pr-3 py-2 bg-slate-800/50 border border-amber-900/30 rounded-lg text-white text-sm wiki-dark-search focus:outline-none focus:border-amber-600/50"
               />
             </div>
 
@@ -538,7 +538,7 @@ export default function WorldMap({ locations, initialPlace }: { locations: MapLo
                       placeholder="Lugar, pessoa ou ofício"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 bg-slate-800/50 border border-amber-900/30 rounded-lg text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-600/50"
+                      className="w-full pl-9 pr-3 py-2.5 bg-slate-800/50 border border-amber-900/30 rounded-lg text-white text-sm wiki-dark-search focus:outline-none focus:border-amber-600/50"
                     />
                   </div>
                 </div>

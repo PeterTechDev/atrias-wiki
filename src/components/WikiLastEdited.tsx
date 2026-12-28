@@ -22,7 +22,7 @@ export async function WikiLastEdited({ entity }: { entity: Pick<Entity, 'created
   }).format(date)
 
   return (
-    <div className="mt-8 border-t border-amber-300/50 pt-6 text-sm text-slate-500">
+    <div className="mt-8 border-t border-amber-300/50 pt-6 text-sm text-slate-600">
       {entity.isSpoiler && <p className="mb-3 font-semibold text-amber-800">🔒 Spoiler / Restrito ao DM</p>}
       <span>{created ? 'Criado' : 'Alterado'} em </span>
       <time dateTime={date.toISOString()}>{formatted}</time>

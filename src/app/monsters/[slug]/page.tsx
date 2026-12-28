@@ -124,24 +124,24 @@ export default async function MonsterPage({ params }: PageProps) {
               <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informações</h3>
               <dl className="space-y-3 text-sm">
                 <div>
-                  <dt className="text-slate-500">Tipo</dt>
+                  <dt className="text-slate-600">Tipo</dt>
                   <dd className="text-slate-800 font-medium">{monster.type}</dd>
                 </div>
                 {monster.size && (
                   <div>
-                    <dt className="text-slate-500">Tamanho</dt>
+                    <dt className="text-slate-600">Tamanho</dt>
                     <dd className="text-slate-800 font-medium">{monster.size}</dd>
                   </div>
                 )}
                 {monster.alignment && (
                   <div>
-                    <dt className="text-slate-500">Alinhamento</dt>
+                    <dt className="text-slate-600">Alinhamento</dt>
                     <dd className="text-slate-800 font-medium">{monster.alignment}</dd>
                   </div>
                 )}
                 {monster.cr && (
                   <div>
-                    <dt className="text-slate-500">Nível de desafio</dt>
+                    <dt className="text-slate-600">Nível de desafio</dt>
                     <dd className="text-slate-800 font-medium">{monster.cr}</dd>
                   </div>
                 )}

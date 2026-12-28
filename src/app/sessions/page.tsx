@@ -60,7 +60,7 @@ export default async function SessionsCampaignsPage() {
                     <p className="mt-3 text-slate-600 font-crimson text-xl">{c.description}</p>
                   )}
 
-                  <div className="mt-4 flex items-center gap-2 text-amber-700 font-semibold">
+                  <div className="mt-4 flex items-center gap-2 text-amber-800 font-semibold">
                     <span>Ler campanha</span>
                     <Icon icon="game-icons:arrow-scope" className="w-5 h-5 opacity-60 group-hover:opacity-100" />
                   </div>

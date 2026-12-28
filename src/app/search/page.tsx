@@ -131,7 +131,7 @@ export default function SearchPage() {
             placeholder="Search characters, places, factions..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 text-lg focus:outline-none focus:border-amber-400"
+            className="wiki-dark-search w-full bg-zinc-800 border border-zinc-400 rounded-lg px-4 py-3 text-lg focus:outline-none focus:border-amber-400"
             autoFocus
           />
           {isLoading && (
@@ -148,12 +148,12 @@ export default function SearchPage() {
         )}
 
         {query.length > 0 && query.length < 2 && (
-          <p className="text-zinc-500 text-center mt-8">Type at least 2 characters to search</p>
+          <p className="text-zinc-400 text-center mt-8">Type at least 2 characters to search</p>
         )}
 
         {results.length > 0 && (
           <div className="mt-8 space-y-2">
-            <p className="text-zinc-500 text-sm mb-4">{results.length} results found</p>
+            <p className="text-zinc-400 text-sm mb-4">{results.length} results found</p>
             {results.map((result) => (
               <Link
                 key={result.id}
@@ -180,7 +180,7 @@ export default function SearchPage() {
                     <h3 className={`font-semibold ${typeNameColor[result.type] || 'text-zinc-200'}`}>
                       {result.name}
                     </h3>
-                    <span className="text-xs text-zinc-500 uppercase">{result.type}</span>
+                    <span className="text-xs text-zinc-400 uppercase">{result.type}</span>
                     {result.description && (
                       <p className="text-zinc-400 text-sm mt-1 line-clamp-2">{wikiLinkText(result.description)}</p>
                     )}
@@ -192,7 +192,7 @@ export default function SearchPage() {
         )}
 
         {query.length >= 2 && !isLoading && !error && results.length === 0 && (
-          <p className="text-zinc-500 text-center mt-8">No results found for &quot;{query}&quot;</p>
+          <p className="text-zinc-400 text-center mt-8">No results found for &quot;{query}&quot;</p>
         )}
       </div>
     </main>

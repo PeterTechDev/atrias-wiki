@@ -67,7 +67,7 @@ export default async function CampaignPage({ params }: PageProps) {
                         <h3 className="font-cinzel text-lg text-slate-800 group-hover:text-amber-800 transition-colors wrap-anywhere">
                           {ch.title.startsWith(`Capítulo ${ch.chapterNumber} — `) ? ch.title : `Capítulo ${ch.chapterNumber} — ${ch.title}`}
                         </h3>
-                        <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+                        <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
                           {played && (
                             <span className="flex items-center gap-1">
                               <Icon icon="game-icons:calendar" className="w-3 h-3" />
@@ -83,7 +83,7 @@ export default async function CampaignPage({ params }: PageProps) {
                         </span>
                         <Icon
                           icon="game-icons:arrow-scope"
-                          className="w-5 h-5 text-amber-700/50 group-hover:text-amber-700 transition-colors"
+                          className="w-5 h-5 text-amber-800/50 group-hover:text-amber-800 transition-colors"
                         />
                       </div>
                     </div>

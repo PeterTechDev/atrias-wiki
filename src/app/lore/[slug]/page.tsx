@@ -97,18 +97,18 @@ export default async function LorePage({ params }: PageProps) {
               <h3 className="font-cinzel text-lg text-slate-800 mb-4">Informações</h3>
               <dl className="space-y-3 text-sm">
                 <div>
-                  <dt className="text-slate-500">Categoria</dt>
+                  <dt className="text-slate-600">Categoria</dt>
                   <dd className="text-slate-800 font-medium">{lore.category}</dd>
                 </div>
                 {lore.era && (
                   <div>
-                    <dt className="text-slate-500">Era</dt>
+                    <dt className="text-slate-600">Era</dt>
                     <dd className="text-slate-800 font-medium">{lore.era}</dd>
                   </div>
                 )}
                 {lore.significance && (
                   <div>
-                    <dt className="text-slate-500">Significância</dt>
+                    <dt className="text-slate-600">Significância</dt>
                     <dd className="text-slate-800 font-medium">{lore.significance}</dd>
                   </div>
                 )}

@@ -66,7 +66,7 @@
 @keyframes fly { to { transform:translateY(14%) scale(1.15); } }
 @keyframes turn { to { transform:rotate(60deg) scale(1.22); opacity:0; } }
 @keyframes sweep { to { transform:rotate(340deg); } }
-@keyframes reveal { from { opacity:.5; transform:translateY(22px); } }
+@keyframes reveal { from { transform:translateY(22px); } }
 @keyframes progress { to { scale:1 1; } }
 @media(prefers-reduced-motion:no-preference) {
   .paint { animation:approach 720ms ease-out; }
@@ -90,7 +90,7 @@
 .eraName { display:flex; align-items:center; gap:10px; }
 .eraName svg { flex:none; }
 .event > div:first-child > div:first-child span { color:#f6e6c8!important; }
-.event > div:first-child > div:first-child span:last-child.font-bold { color:#0a1628!important; }
+.event > div:first-child > div:first-child span:last-child:global(.font-bold) { color:#0a1628!important; }
 @media(max-width:560px) {
   .eraName { gap:6px; font-size:16px; }
   .eraName svg { width:20px; }
