@@ -241,11 +241,10 @@ export default function LoginPage() {
   const signingIn = !user && mode === 'login'
 
   return <main className="min-h-screen bg-[#0a1628] px-4 py-10 text-amber-50">
-    <div className={`mx-auto ${signingIn ? 'max-w-lg md:max-w-4xl' : 'max-w-3xl'}`}>
+    <div className={`mx-auto ${signingIn ? 'max-w-lg md:max-w-5xl' : 'max-w-3xl'}`}>
       <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded text-sm text-amber-200 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300"><ArrowLeft size={16} aria-hidden="true" />Voltar à wiki</Link>
-      <div className="mt-4 md:flex md:items-center md:justify-center md:gap-8">
-      {signingIn && (loading ? <div className={gizmoStage} /> : <Gizmo mood={signedIn ? 'success' : error ? 'error' : 'idle'} />)}
-      <section className={`w-full min-w-0 rounded-xl border border-amber-200/20 bg-slate-900/80 p-5 sm:p-8 ${signingIn ? 'md:max-w-lg' : ''}`}>
+      <div className="mt-4 flex flex-col gap-6 md:flex-row md:items-center md:justify-center">
+      <section className={`w-full min-w-0 rounded-xl border border-amber-200/20 bg-slate-900/80 p-5 sm:p-8 ${signingIn ? 'md:w-[27rem] md:shrink-0' : ''}`}>
         <h1 className="font-cinzel text-3xl text-[#c6a862]">{user ? 'Meu perfil' : mode === 'signup' ? 'Criar conta' : 'Entrar na wiki'}</h1>
         <p className="mt-3 text-sm text-slate-300">{user ? 'Escolha como você aparece nas crônicas de Átrias.' : 'Faça parte das crônicas de Átrias. A leitura continua aberta a todos.'}</p>
         {loading ? <p role="status" className="mt-6">Carregando conta…</p> : <>
@@ -264,6 +263,7 @@ export default function LoginPage() {
         </>}
         {error && error !== 'As senhas não coincidem.' && <p role="alert" className="mt-5 rounded border border-red-400/40 bg-red-950/30 p-3 text-sm text-red-200">{error}</p>}
       </section>
+      {signingIn && (loading ? <div className={gizmoStage} /> : <Gizmo mood={signedIn ? 'success' : error ? 'error' : 'idle'} />)}
       </div>
     </div>
   </main>
