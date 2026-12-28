@@ -1,3 +1,4 @@
+import AddRecord from '@/components/AddRecord'
 import { fullArtwork, controlBelowArt } from '@/lib/artwork'
 import CharacterCarousel from './CharacterCarousel'
 import WikiImage from '@/components/WikiImage'
@@ -135,7 +136,7 @@ export default async function Home() {
       <div className={`${styles.container} ${styles.aboutContent}`}>
         <div><h2 id="about-title">O arquivo continua com a mesa.</h2><p>A Wiki Átrias reúne o universo criado pelo Mestre e os registros das campanhas. São <strong className={styles.total}>{stats.total}</strong> entradas para consultar e explorar, mesmo sem uma conta.</p></div>
         <div className={styles.contribute}>
-          {process.env.WIKI_EDITING_ENABLED !== 'false' ? <><p>Para contribuir, entre na sua conta e abra a página que deseja editar, ou adicione um novo registro.</p><Link href="/wiki/others/new" className={`wiki-spark ${styles.secondary}`}>Adicionar registro <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></> : <><p>Encontre um nome, um lugar ou uma história para continuar sua leitura.</p><Link href="/search" className={`wiki-spark ${styles.secondary}`}>Pesquisar na wiki <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></>}
+          {process.env.WIKI_EDITING_ENABLED !== 'false' ? <><p>Para contribuir, entre na sua conta e abra a página que deseja editar, ou adicione um novo registro.</p><AddRecord className={`wiki-spark ${styles.secondary}`}>Adicionar registro <Icon icon="mdi:arrow-right" aria-hidden="true" /></AddRecord></> : <><p>Encontre um nome, um lugar ou uma história para continuar sua leitura.</p><Link href="/search" className={`wiki-spark ${styles.secondary}`}>Pesquisar na wiki <Icon icon="mdi:arrow-right" aria-hidden="true" /></Link></>}
         </div>
       </div>
     </section>

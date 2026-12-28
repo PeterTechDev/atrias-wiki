@@ -1,3 +1,4 @@
+import AddRecord from '@/components/AddRecord'
 /**
  * General browse page — gateway to all wiki content
  */
@@ -47,7 +48,7 @@ export default async function BrowsePage() {
             <h1 className="font-cinzel text-3xl leading-tight text-balance text-slate-800 sm:text-4xl">Arquivos de Átrias</h1>
             <p className="mt-2 font-manuscript text-base leading-relaxed italic text-slate-600">Tudo que foi registrado pelo Escriba</p>
           </div>
-          {process.env.WIKI_EDITING_ENABLED !== 'false' && <Link href="/wiki/others/new" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded border border-amber-800/40 px-4 py-2 font-semibold text-amber-800 hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800">Adicionar registro</Link>}
+          {process.env.WIKI_EDITING_ENABLED !== 'false' && <AddRecord className="inline-flex min-h-11 shrink-0 items-center justify-center rounded border border-amber-800/40 px-4 py-2 font-semibold text-amber-800 hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-800">Adicionar registro</AddRecord>}
         </div>
 
         {/* Entity Categories */}
