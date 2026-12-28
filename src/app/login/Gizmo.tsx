@@ -25,12 +25,18 @@ const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center 
 
 /** Companion and mini game beside the sign-in form. The form keeps working when the model or WebGL is unavailable. */
 export default function Gizmo({ mood }: { mood: GizmoMood }) {
+  const [failed, setFailed] = useState(false)
+  const onFailure = useCallback(() => setFailed(true), [])
+  // Unmount the scene so a lost context also releases input and fullscreen.
+  return failed ? null : <GizmoStage mood={mood} onFailure={onFailure} />
+}
+
+function GizmoStage({ mood, onFailure }: { mood: GizmoMood; onFailure: () => void }) {
   const stage = useRef<HTMLDialogElement>(null)
   const host = useRef<HTMLDivElement>(null)
   const engine = useRef<Awaited<ReturnType<typeof createGizmoScene>> | null>(null)
   const held = useRef(new Map<string, number>())
   const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
   const [expanded, setExpanded] = useState(false)
   // On a phone the keyboard scrolls the page, so his face stays pinned above the field in use.
   const [typing, setTyping] = useState(false)
@@ -43,15 +49,15 @@ export default function Gizmo({ mood }: { mood: GizmoMood }) {
   useEffect(() => {
     let cancelled = false
     void import('./gizmoScene')
-      .then(({ createGizmoScene }) => createGizmoScene(host.current!, () => setFailed(true)))
+      .then(({ createGizmoScene }) => createGizmoScene(host.current!, () => { if (!cancelled) onFailure() }))
       .then(scene => {
         if (cancelled) { scene.dispose(); return }
         engine.current = scene
         setReady(true)
       })
-      .catch(error => { if (!cancelled) { console.warn('Gizmo unavailable', error); setFailed(true) } })
+      .catch(error => { if (!cancelled) { console.warn('Gizmo unavailable', error); onFailure() } })
     return () => { cancelled = true; engine.current?.dispose(); engine.current = null }
-  }, [])
+  }, [onFailure])
 
   useEffect(() => { if (ready) engine.current?.setMood(mood) }, [ready, mood])
 
@@ -139,8 +145,6 @@ export default function Gizmo({ mood }: { mood: GizmoMood }) {
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     }
   }, [expanded, show])
-
-  if (failed) return null
 
   const steer = (key: string, direction: number) => ({
     onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => { event.currentTarget.setPointerCapture(event.pointerId); hold(key, direction) },
