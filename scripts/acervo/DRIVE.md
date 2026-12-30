@@ -1,6 +1,6 @@
 # Drive de Átrias · revisão incremental
 
-A automação local do Codex “Revisar alterações do Drive de Átrias” roda **toda segunda-feira às 9h, no horário local**, neste computador. Requer o Codex ativo, o perfil Pessoal Peter autenticado no ego-browser, Docker e o banco local. O processo não grava no Google Drive, não publica a Wiki e não usa o perfil da NDG.
+A automação local do Codex “Revisar alterações do Drive de Átrias” roda **toda segunda-feira às 9h, no horário local**, neste computador. Requer o Codex ativo, o perfil Peter – Personal autenticado no ego-browser, Docker e o banco local. O processo não grava no Google Drive, não publica a Wiki e não usa o perfil da NDG.
 
 ## Como acompanhar a revisão
 
@@ -14,7 +14,7 @@ O Git guarda os scripts. Os registros privados ficam no computador que executa o
 
 O agendamento pertence ao Codex local. Clonar o projeto não cria outra automação. Mantenha apenas um monitor por espelho e preserve os arquivos locais antes de substituir uma instalação existente.
 
-1. Use PowerShell 7, Node 22, `npm ci` e Python 3.11 ou posterior. Instale `pymupdf striprtf Pillow tesserocr numpy onnxruntime tokenizers`, FFmpeg e FFprobe. Confirme o perfil `Pessoal Peter` no ego-browser e o acesso ao Drive na conta `u/1`.
+1. Use PowerShell 7, Node 22, `npm ci` e Python 3.11 ou posterior. Instale `pymupdf striprtf Pillow tesserocr numpy onnxruntime tokenizers`, FFmpeg e FFprobe. Confirme o perfil `Peter – Personal` no ego-browser e o acesso ao Drive na conta `u/1`.
 2. Restaure `ATRIAS_ACERVO` (diretório absoluto que contém `acervo/inventario.csv`, por padrão `~/Documents/Projects/contos-de-atrias`) e o estado privado `content-inbox/revisao/` da mesma execução, inclusive `fila.json`, `drive/remote.json`, `drive/avulsos.json`, lotes, checkpoints e histórico do Jev. A rotina incremental pressupõe um inventário existente.
 3. Em `content-inbox/revisao/drive/config.local.json`, mantenha um objeto com `root` (ID da raiz), `requiredFolders` (lista de pelo menos dois IDs de controle), `largeVideo` e `largeVideoName` (ID e nome exato do vídeo validado). Nunca versione esses valores. Os IDs avulsos formam uma lista JSON separada.
 4. Restaure o PostgreSQL local em `127.0.0.1:55432` com os bancos `atrias_revisao_22` para leitura da Wiki e `atrias_wiki` para o índice vetorial. Configure `DATABASE_URL` em `.env.audit.local` sem parâmetros de consulta. O código restringe as conexões a essa instância.
@@ -34,7 +34,7 @@ A listagem do navegador não é uma notificação instantânea do Google. Se o D
 
 ## Revisão e recuperação
 
-O diretório privado content-inbox/revisao/drive guarda a lista remota em remote.json, o último resultado em last.json e o lote incompleto em pending.json. Uma nova execução retoma um lote pendente antes de sondar o Drive. Consulte browser.log em caso de erro. Se faltar acesso, recupere o login somente em Pessoal Peter. Para repetir o download de uma pendência persistente, após conferir a origem, zere attempts apenas no ID afetado em remote.json mantendo retry ativo.
+O diretório privado content-inbox/revisao/drive guarda a lista remota em remote.json, o último resultado em last.json e o lote incompleto em pending.json. Uma nova execução retoma um lote pendente antes de sondar o Drive. Consulte browser.log em caso de erro. Se faltar acesso, recupere o login somente em Peter – Personal. Para repetir o download de uma pendência persistente, após conferir a origem, zere attempts apenas no ID afetado em remote.json mantendo retry ativo.
 
 Em batches/<lote>, before.csv e before.json preservam o estado anterior. propostas.json e revisao.md registram fontes, trechos novos, removidos e conflitos. A automação prepara parecer.md e o resumo proximo-deploy.md. Use esses arquivos como registro do lote. A interface na porta 4327 lê uma fotografia e precisa ser reaberta com o servidor atualizado para refletir uma importação.
 

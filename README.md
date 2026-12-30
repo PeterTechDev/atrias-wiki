@@ -6,7 +6,7 @@ A Wikipedia-style wiki for the Átrias RPG universe, built as a surprise gift fo
 
 **Toda segunda-feira às 9h, no horário local**, o Codex verifica o Drive e usa o Jev para revisar apenas o conteúdo novo ou alterado. As propostas para a Wiki e o mapa ficam preparadas localmente para o próximo deploy. A publicação é uma etapa separada.
 
-Consulte o [guia local de revisão](scripts/acervo/DRIVE.md) para conferir a última execução e a fila do próximo deploy.
+Consulte o [guia local de revisão](scripts/acervo/DRIVE.md) para conferir a última execução e a fila do próximo deploy. O [guia do Jev](JEV-HANDOFF.md) explica a integração com o Thaveus e as diferenças entre o monitor instalado e o código do repositório.
 
 ## Lint local
 

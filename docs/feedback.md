@@ -50,7 +50,7 @@ Cada etapa abaixo é um contrato de aceite, não uma indicação de entrega. Cen
 
 ## 09 · Validação
 
-- Executar QA no ego-browser com perfil Pessoal Peter confirmado, em desktop e mobile, registrando resoluções e emulação. Cobrir visitante, duas contas distintas, admin, mestre e Codex. Verificar negações também por API e URL de arquivo.
+- Executar QA no ego-browser com perfil Peter – Personal confirmado, em desktop e mobile, registrando resoluções e emulação. Cobrir visitante, duas contas distintas, admin, mestre e Codex. Verificar negações também por API e URL de arquivo.
 - Conferir teclado, foco e retorno ao fechar, leitor de tela, redução de movimento, alvos de 44 px, contraste, zoom, mapas, 3D, imagens externas, rede instável e impacto na leitura. Seguir DESIGN.md e preservar o layout próprio de cada superfície.
 
 Fora da v1 estão discussão pública, réplicas, votação, Discord, e-mail, vídeo, replay da sessão, correções autônomas e respostas sem aprovação. O provedor e custo da transcrição ainda precisam de validação.

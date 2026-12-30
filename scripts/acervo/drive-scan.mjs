@@ -6,8 +6,8 @@ if(!largeVideoName||typeof largeVideoName!=='string'||!Array.isArray(requiredFol
  ![root,largeVideo,...requiredFolders].every(id=>typeof id==='string'&&/^[\w-]{8,}$/.test(id)))
  throw Error('Configuração local do Drive incompleta')
 await fs.mkdir(base+'incoming',{recursive:true})
-const profile=(await profiles()).find(p=>p.name==='Pessoal Peter')
-if(!profile)throw Error('Perfil Pessoal Peter indisponível')
+const profile=(await profiles()).find(p=>p.name==='Peter – Personal')
+if(!profile)throw Error('Perfil Peter – Personal indisponível')
 const name='Atrias Drive incremental'
 const current=(await listTaskSpaces()).find(t=>t.name===name)
 if(current&&current.profileName!==profile.name)throw Error('Perfil incorreto')
